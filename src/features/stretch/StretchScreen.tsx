@@ -1,8 +1,136 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { STRETCH_REGIONS } from '../../data/seed';
+import { resetRoutine } from '../../data/stretch';
+import { todayISO } from '../../domain/dates';
+import { isLongSession, type RoutineRow } from '../../domain/stretch/routine';
+import type { SessionRegion } from '../../domain/stretch/session';
+import { Button } from '../../ui/Button';
+import { ChoiceChips } from '../../ui/Chips';
+import { Section } from '../../ui/Section';
+import { Sheet } from '../../ui/Sheet';
+import layout from '../../ui/layout.module.css';
+import { useStretchContext } from './hooks';
+import { buildPlan, todaysRegion } from './plan';
+import styles from './StretchScreen.module.css';
+
+const REGION_OPTIONS: { value: SessionRegion; label: string }[] = [
+  ...STRETCH_REGIONS.map((r) => ({ value: r.index as SessionRegion, label: r.title })),
+  { value: 'quick' as SessionRegion, label: 'Quick full body' },
+];
+
+function rowText(row: RoutineRow): string {
+  const rounds = `${row.rounds} ${row.rounds === 1 ? 'round' : 'rounds'}`;
+  return `${row.secs} s · ${rounds} · ${row.sides.join(' / ')}`;
+}
+
 export function StretchScreen() {
+  const ctx = useStretchContext();
+  const navigate = useNavigate();
+  // null means "follow the suggestion". A tap on a chip picks a region for this visit.
+  const [picked, setPicked] = useState<SessionRegion | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [problem, setProblem] = useState('');
+
+  if (!ctx) return null;
+
+  const today = todayISO();
+  const region = picked ?? todaysRegion(ctx);
+  const plan = buildPlan(ctx, region, today);
+  const minutes = Math.max(1, Math.round(plan.totalSec / 60));
+  const quick = region === 'quick';
+
+  async function restoreSuggested() {
+    setProblem('');
+    try {
+      await resetRoutine(region as number);
+      setConfirmReset(false);
+    } catch (e) {
+      setProblem(
+        e instanceof Error ? e.message : 'Could not restore the suggested routine.',
+      );
+    }
+  }
+
   return (
-    <section>
-      <h1>Stretch</h1>
-      <p>Stretch routines will appear here.</p>
-    </section>
+    <div className={layout.page}>
+      <div>
+        <h1>Stretch</h1>
+        <p>
+          {picked === null && !quick
+            ? 'Suggested next. Pick another region any time.'
+            : 'Pick a region, then start.'}
+        </p>
+      </div>
+
+      <Section title="Region">
+        <ChoiceChips
+          label="Region"
+          options={REGION_OPTIONS}
+          value={region}
+          onChange={(value) => setPicked(value)}
+        />
+      </Section>
+
+      <Section>
+        <div className={styles.head}>
+          <h2 className={styles.title}>{plan.title}</h2>
+          {plan.manual ? <span className={styles.badge}>Edited</span> : null}
+        </div>
+        <p className={styles.meta}>
+          {quick ? 'Short holds, one round' : `${plan.bandName} · Week ${plan.week}`}
+          {` · about ${minutes} min with warm-up`}
+        </p>
+        {isLongSession(plan.totalSec) ? (
+          <p className={layout.hint}>
+            This routine is longer than 20 minutes. Shorten it in the editor, or choose a
+            shorter session length in Settings.
+          </p>
+        ) : null}
+        <ol className={styles.rows} aria-label="Routine">
+          {plan.rows.map((row, i) => (
+            <li key={`${row.id}-${i}`}>
+              <span className={styles.rowName}>
+                {plan.exercises[row.id]?.name ?? row.id}
+              </span>
+              <span className={styles.rowMeta}>{rowText(row)}</span>
+            </li>
+          ))}
+        </ol>
+        {problem ? (
+          <p className={layout.error} role="alert">
+            {problem}
+          </p>
+        ) : null}
+        {plan.manual && !quick ? (
+          <Button variant="secondary" onClick={() => setConfirmReset(true)}>
+            Suggested routine
+          </Button>
+        ) : null}
+      </Section>
+
+      <div className={styles.footer}>
+        <Button full onClick={() => navigate(`/stretch/session/${region}`)}>
+          Start session
+        </Button>
+      </div>
+
+      <Sheet
+        open={confirmReset}
+        title="Use the suggested routine?"
+        onClose={() => setConfirmReset(false)}
+      >
+        <p>
+          This replaces your edited routine for this region with the suggested one. Your
+          custom stretches stay in the library.
+        </p>
+        <div className={layout.actions}>
+          <Button onClick={() => void restoreSuggested()}>Use suggested routine</Button>
+          <Button variant="secondary" onClick={() => setConfirmReset(false)}>
+            Cancel
+          </Button>
+        </div>
+      </Sheet>
+    </div>
   );
 }

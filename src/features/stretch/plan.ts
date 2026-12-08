@@ -9,7 +9,7 @@ import {
 } from '../../domain/stretch/routine';
 import type { SessionRegion } from '../../domain/stretch/session';
 import { suggestRegion } from '../../domain/stretch/suggest';
-import { BANDS, STRETCH_REGIONS, seedStretches } from '../../data/seed';
+import { BANDS, STRETCH_REGIONS, STRETCH_SOURCES, seedStretches } from '../../data/seed';
 import type {
   Meta,
   Profile,
@@ -153,5 +153,61 @@ export function buildPlan(
     warmupSec,
     totalSec: totalSeconds(rows, warmupSec),
     exercises,
+  };
+}
+
+export interface StretchDetails {
+  id: string;
+  name: string;
+  target: string;
+  kind: 'Hold' | 'Dynamic';
+  cues: string[];
+  feel: string;
+  easy: string;
+  avoid: string;
+  /** Key for the pose picture. */
+  pose: string;
+  source: { label: string; url: string } | null;
+  custom: boolean;
+}
+
+const SEED_BY_ID = new Map(seedStretches().map((s) => [s.id, s]));
+
+/** Everything the cues sheet and the library show for one stretch. */
+export function stretchDetails(
+  id: string,
+  custom: StretchExercise[],
+): StretchDetails | undefined {
+  const seed = SEED_BY_ID.get(id);
+  if (seed) {
+    const src = seed.source ? STRETCH_SOURCES[seed.source] : undefined;
+    return {
+      id,
+      name: seed.name,
+      target: seed.target,
+      kind: seed.kind,
+      cues: seed.cues,
+      feel: seed.feel,
+      easy: seed.easy,
+      avoid: seed.avoid,
+      pose: seed.pose,
+      source: src ? { label: src[0], url: src[1] } : null,
+      custom: false,
+    };
+  }
+  const own = custom.find((c) => c.id === id);
+  if (!own) return undefined;
+  return {
+    id,
+    name: own.name,
+    target: own.target,
+    kind: own.kind,
+    cues: own.cues,
+    feel: own.feel,
+    easy: own.easy,
+    avoid: own.avoid,
+    pose: own.pose,
+    source: null,
+    custom: true,
   };
 }

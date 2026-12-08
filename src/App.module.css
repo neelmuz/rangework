@@ -10,3 +10,8 @@
     calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-3))
     calc(var(--space-2) + env(safe-area-inset-left));
 }
+
+/* No tab bar in a session, so the page needs less room at the bottom. */
+.session {
+  padding-bottom: var(--space-3);
+}

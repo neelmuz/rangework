@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import { BANDS } from '../../data/seed';
+import { saveFeedback } from '../../data/stretch';
+import type { Rating } from '../../domain/stretch/bands';
+import { Button } from '../../ui/Button';
+import { Section } from '../../ui/Section';
+import { Switch } from '../../ui/Switch';
+import layout from '../../ui/layout.module.css';
+import { bandForRegion, type StretchContext } from './plan';
+import styles from './FeedbackScreen.module.css';
+
+interface Props {
+  ctx: StretchContext;
+  region: number;
+  regionTitle: string;
+  week: number;
+  today: string;
+  onDone: () => void;
+}
+
+const CHOICES: { rating: Rating; label: string }[] = [
+  { rating: 'easy', label: 'Too easy' },
+  { rating: 'right', label: 'Just right' },
+  { rating: 'hard', label: 'Too hard' },
+];
+
+/** After a session: one rating per region per week. It changes next week's band. */
+export function FeedbackScreen({ ctx, region, regionTitle, week, today, onDone }: Props) {
+  const [pain, setPain] = useState(false);
+  const [saved, setSaved] = useState<Rating | null>(null);
+  const [error, setError] = useState('');
+
+  async function rate(rating: Rating) {
+    setError('');
+    try {
+      await saveFeedback({ week, region, rating, pain, date: today });
+      setSaved(rating);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save your rating.');
+    }
+  }
+
+  // The stored feedback updates live, so this reflects the rating just saved.
+  const nextBand = BANDS[bandForRegion(ctx, region, week + 1)];
+
+  return (
+    <div className={styles.screen}>
+      <h1>How did it feel?</h1>
+      <p>Rate how hard the stretches were, rather than how tired you felt.</p>
+
+      <Section>
+        <div className={styles.choices} role="group" aria-label="Rating">
+          {CHOICES.map((c) => (
+            <Button
+              key={c.rating}
+              variant={saved === c.rating ? 'primary' : 'secondary'}
+              aria-pressed={saved === c.rating}
+              onClick={() => rate(c.rating)}
+            >
+              {c.label}
+            </Button>
+          ))}
+        </div>
+        <Switch
+          label="I felt pain, pinching, or tingling."
+          checked={pain}
+          onChange={setPain}
+        />
+      </Section>
+
+      {saved ? (
+        <p className={layout.status} role="status">
+          {`Rating saved for ${regionTitle}. Next week uses ${nextBand}.`}
+        </p>
+      ) : null}
+      {error ? (
+        <p className={layout.error} role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <p className={layout.hint}>
+        Feedback changes next week, not today. Too easy moves one band up. Too hard moves
+        one band down. Just right keeps the band. Pain also moves one band down. At the
+        top band the plan keeps a controlled range and does not push deeper. Skip any
+        painful stretch. Lasting symptoms need a physiotherapist.
+      </p>
+
+      <div className={styles.footer}>
+        {saved ? (
+          <Button onClick={onDone}>Done</Button>
+        ) : (
+          <Button variant="secondary" onClick={onDone}>
+            Skip feedback
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

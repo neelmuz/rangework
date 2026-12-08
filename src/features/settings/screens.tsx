@@ -130,8 +130,8 @@ export function StretchSettings() {
             label="warm-up length"
             value={settings.stretchWarmupSec}
             min={0}
-            max={600}
-            step={30}
+            max={300}
+            step={60}
             format={(v) => `${v} s`}
             onChange={(stretchWarmupSec) => saveSettings({ stretchWarmupSec })}
           />

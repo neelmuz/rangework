@@ -1,11 +1,12 @@
 # Progress
 
-Next phase: **3** (in progress: 3a done, 3b is next)
+Next phase: **3** (in progress: 3a and 3b done, 3c is next)
 
 ### Phase 3 in progress
 
-- 3a done: `src/domain/stretch/` (bands, routine generation, session steps, timer, region suggestion), `src/data/stretch.ts` (save and reset routines, custom stretches, sessions, feedback), `src/features/stretch/plan.ts` and `hooks.ts`. 290 tests pass.
-- 3b next: Stretch home, session player, feedback screen. 3c after: library, custom stretches, routine editor.
+- 3a done: `src/domain/stretch/` (bands, routine generation, session steps, timer, region suggestion), `src/data/stretch.ts` (save and reset routines, custom stretches, sessions, feedback), `src/features/stretch/plan.ts` and `hooks.ts`.
+- 3b done: Stretch home (`StretchScreen`), session player (`SessionRoute`), feedback screen, pose art (`pose.ts`, `PoseGuide.tsx`), deadline timer hook, wake lock, chime and vibration. The tab bar hides in a session. 474 tests pass. Chrome check on `vite preview` with real timers: a 3-step session auto-advanced, the tab bar was hidden, the session was recorded (16 s), "Too hard" saved and the screen said "Next week uses Beginner", no off-origin request, 9 precache entries and an activated service worker. Not checked: real offline reload (the extension cannot go offline).
+- 3c next: library, custom stretches, routine editor.
 
 ## Completed phases
 
