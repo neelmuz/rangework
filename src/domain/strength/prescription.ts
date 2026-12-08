@@ -1,7 +1,7 @@
 import type { WeightUnit } from '../../config/app';
 import { BODYWEIGHT } from '../../config/program';
 import { convertWeight, roundToIncrement } from '../units';
-import { exerciseIncrement } from './increments';
+import { exerciseIncrement, lightestLoad } from './increments';
 import { isFailureWeek, phaseFor, restFor, setsAndReps, type Phase } from './program';
 import type {
   EngineContext,
@@ -9,7 +9,7 @@ import type {
   Measure,
   StrengthExerciseInfo,
 } from './types';
-import type { WarmupSet } from './warmup';
+import { warmupSets, type WarmupSet } from './warmup';
 
 /** The extra final effort on a failure week. */
 export interface FailureSet {
@@ -42,7 +42,7 @@ export interface Prescription {
   increment?: number;
   failureSet: FailureSet | null;
   restSec: number;
-  /** Filled in for the first compound of a phase 3 session. See `withWarmups`. */
+  /** Empty from `prescribe`. `withWarmups` fills it for the first compound of a phase 3 session. */
   warmupSets: WarmupSet[];
 }
 
@@ -169,4 +169,35 @@ export function prescribe(
     needsStart: false,
     loadReason: 'phase_jump',
   };
+}
+
+/**
+ * Adds warm-up sets to a session's prescriptions (TRAINING_RULES 4.5). In phase 3 the first
+ * compound exercise of the session gets a ramp up to its working load, if it is load work and
+ * has a load. If the first compound cannot take one (bodyweight, bands, no load yet), no other
+ * exercise gets it. Everything else is returned as it was. The order is kept and the input
+ * is not changed.
+ */
+export function withWarmups(
+  items: ReadonlyArray<{ exercise: StrengthExerciseInfo; prescription: Prescription }>,
+  ctx: EngineContext,
+): Prescription[] {
+  const first = items.findIndex((i) => i.exercise.kind === 'compound');
+  return items.map((item, index) => {
+    const { exercise, prescription } = item;
+    if (
+      index !== first ||
+      prescription.phase !== 3 ||
+      prescription.scheme !== 'load' ||
+      prescription.load === undefined
+    ) {
+      return prescription;
+    }
+    const sets = warmupSets(
+      prescription.load,
+      lightestLoad(exercise, ctx),
+      exerciseIncrement(exercise, ctx),
+    );
+    return { ...prescription, warmupSets: sets };
+  });
 }

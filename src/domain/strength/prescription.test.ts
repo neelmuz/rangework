@@ -1,6 +1,6 @@
 import { DEFAULT_PROGRAM, type ProgramConfig } from '../../config/program';
 import { ctx, ex } from '../../test/strengthFixtures';
-import { prescribe } from './prescription';
+import { prescribe, withWarmups } from './prescription';
 import type { ExerciseProgress } from './types';
 
 const at = (week: number, over: Parameters<typeof ctx>[0] = {}) => ({
@@ -365,5 +365,128 @@ describe('bodyweight', () => {
     const p = prescribe(ex('reverse_crunch'), progress({ target: 9 }), at(1));
     expect(p.reps).toBe(9);
     expect(p.ladderLevel).toBeUndefined();
+  });
+});
+
+describe('withWarmups (TRAINING_RULES 4.5)', () => {
+  const phase3 = (id: string, load: number, extra: Partial<ExerciseProgress> = {}) => {
+    const exercise = ex(id);
+    return {
+      exercise,
+      prescription: prescribe(exercise, progress({ load, phase: 3, ...extra }), at(6)),
+    };
+  };
+  const loads = (sets: { load: number; reps: number }[]) =>
+    sets.map((s) => [s.load, s.reps]);
+
+  it('gives the first compound a ramp up to its working load', () => {
+    const [squat] = withWarmups([phase3('squat', 225)], ctx());
+    // The empty bar for 8, then about 50, 70 and 85 percent on the 10 lb grid.
+    expect(loads(squat.warmupSets)).toEqual([
+      [45, 8],
+      [110, 5],
+      [160, 3],
+      [190, 1],
+    ]);
+  });
+
+  it('starts a machine lift at one increment', () => {
+    const [press] = withWarmups([phase3('chest_press', 200)], ctx());
+    expect(loads(press.warmupSets)).toEqual([
+      [5, 8],
+      [100, 5],
+      [140, 3],
+      [170, 1],
+    ]);
+  });
+
+  it('uses the dumbbell jump for a dumbbell lift', () => {
+    const dumbbells = ctx({ equipment: { unit: 'lb', dumbbellStep: 5 } });
+    const item = {
+      exercise: ex('db_bench_press'),
+      prescription: prescribe(
+        ex('db_bench_press'),
+        progress({ load: 50, phase: 3 }),
+        at(6, { equipment: { unit: 'lb', dumbbellStep: 5 } }),
+      ),
+    };
+    const [press] = withWarmups([item], dumbbells);
+    expect(loads(press.warmupSets)).toEqual([
+      [5, 8],
+      [25, 5],
+      [35, 3],
+      [45, 1],
+    ]);
+  });
+
+  it('gives warm-ups to the first compound only, and keeps the order', () => {
+    const items = [
+      phase3('biceps_curl', 40),
+      phase3('squat', 225),
+      phase3('chest_press', 200),
+      phase3('triceps_pushdown', 60),
+    ];
+    const out = withWarmups(items, ctx());
+    expect(out.map((p) => p.exerciseId)).toEqual([
+      'biceps_curl',
+      'squat',
+      'chest_press',
+      'triceps_pushdown',
+    ]);
+    expect(out.map((p) => p.warmupSets.length > 0)).toEqual([false, true, false, false]);
+  });
+
+  it('gives none in phases 1 and 2', () => {
+    for (const week of [1, 2, 3, 5]) {
+      const item = {
+        exercise: ex('squat'),
+        prescription: prescribe(
+          ex('squat'),
+          progress({ load: 225, phase: week < 3 ? 1 : 2 }),
+          at(week),
+        ),
+      };
+      expect(withWarmups([item], ctx())[0].warmupSets).toEqual([]);
+    }
+  });
+
+  it('gives none when the first compound has no load yet, and none to a later compound', () => {
+    const noLoad = {
+      exercise: ex('squat'),
+      prescription: prescribe(ex('squat'), undefined, at(6)),
+    };
+    const out = withWarmups([noLoad, phase3('chest_press', 200)], ctx());
+    expect(out.every((p) => p.warmupSets.length === 0)).toBe(true);
+  });
+
+  it('gives none when the first compound is bodyweight or bands', () => {
+    const ladder = {
+      exercise: ex('rr_dip'),
+      prescription: prescribe(
+        ex('rr_dip'),
+        progress({ ladderLevel: 2, target: 6 }),
+        at(6),
+      ),
+    };
+    const out = withWarmups([ladder, phase3('squat', 225)], ctx());
+    expect(out.every((p) => p.warmupSets.length === 0)).toBe(true);
+  });
+
+  it('gives none when the working load is the bar or lighter', () => {
+    const [squat] = withWarmups([phase3('squat', 45)], ctx());
+    expect(squat.warmupSets).toEqual([]);
+  });
+
+  it('does not change what it is given, and can be run again', () => {
+    const items = [phase3('squat', 225)];
+    const before = structuredClone(items);
+    withWarmups(items, ctx());
+    expect(items).toEqual(before);
+    expect(items[0].prescription.warmupSets).toEqual([]);
+    expect(withWarmups(items, ctx())).toEqual(withWarmups(items, ctx()));
+  });
+
+  it('returns nothing for an empty session', () => {
+    expect(withWarmups([], ctx())).toEqual([]);
   });
 });

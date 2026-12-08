@@ -1,5 +1,6 @@
 import { BODYWEIGHT } from '../../config/program';
 import { sameCalendarWeek } from '../dates';
+import { roundToIncrement } from '../units';
 import type { SetKind } from './e1rm';
 import { exerciseIncrement } from './increments';
 import { phaseFor } from './program';
@@ -34,13 +35,19 @@ export const DELOAD_FRACTION = 0.1;
 /**
  * Every required set was done and reached the target, and the user did not rate the session
  * "missed". Warm-up sets and the extra failure set do not count either way.
+ *
+ * Only the first `targetSets` working sets are checked. On a bodyweight failure week the last
+ * set is the max-reps set and is not required to reach the target, so it must not be held
+ * against the user even if it was logged as a plain working set. (Logging it as kind
+ * "failure" is still better, so volume and records see it for what it is.)
  */
 export function hitTargets(result: SessionResult): boolean {
   if (result.effort === 'missed') return false;
   const working = result.sets.filter((s) => s.kind === 'working' && s.done);
+  const required = working.slice(0, result.targetSets);
   return (
-    working.length >= result.targetSets &&
-    working.every((s) => s.reps >= result.targetReps)
+    required.length >= result.targetSets &&
+    required.every((s) => s.reps >= result.targetReps)
   );
 }
 
@@ -59,7 +66,12 @@ function loadProgress(
 
   const inc = exerciseIncrement(exercise, ctx);
   const hit = hitTargets(result);
-  let stall = progress?.stallCount ?? 0;
+  // Misses count only on the same load, in the same phase. A new load (a phase jump, a deload,
+  // or a load the user chose) starts the count again.
+  const continues =
+    (progress?.lastWorkingLoad === undefined || progress.lastWorkingLoad === used) &&
+    (progress?.phase === undefined || progress.phase === phase);
+  let stall = continues ? (progress?.stallCount ?? 0) : 0;
   let next = used;
   let lastIncreaseDate = progress?.lastIncreaseDate;
 
@@ -86,7 +98,10 @@ function loadProgress(
     stall += 1;
     if (stall >= 2) {
       // Two sessions with missed reps in a row: drop 10 percent, round, continue.
-      const dropped = Math.round((used * (1 - DELOAD_FRACTION)) / inc) * inc;
+      let dropped = roundToIncrement(used * (1 - DELOAD_FRACTION), inc, 'nearest');
+      // On a small load, 10 percent is under half an increment and rounds back to the same
+      // load. A deload must take something off, so it drops one increment then.
+      if (dropped >= used) dropped = used - inc;
       next = money(Math.max(inc, dropped));
       stall = 0;
     }
@@ -114,11 +129,24 @@ function bandProgress(
 
   const hit = hitTargets(result);
   let level = used;
-  let stall = progress?.stallCount ?? 0;
+  const continues =
+    (progress?.bandLevel === undefined || progress.bandLevel === used) &&
+    (progress?.phase === undefined || progress.phase === phase);
+  let stall = continues ? (progress?.stallCount ?? 0) : 0;
+  let lastIncrease = progress?.lastIncreaseDate;
   if (hit) {
     stall = 0;
-    if (result.effort === 'easy' || result.effort === 'solid')
-      level = Math.min(3, used + 1);
+    if (result.effort === 'easy' || result.effort === 'solid') {
+      // Same rule as loads: every session in phases 1 and 2, once a calendar week in phase 3.
+      const already =
+        phase >= 3 &&
+        lastIncrease !== undefined &&
+        sameCalendarWeek(lastIncrease, result.date, ctx.weekStart);
+      if (!already) {
+        level = Math.min(3, used + 1);
+        if (level > used) lastIncrease = result.date;
+      }
+    }
   } else {
     stall += 1;
     if (stall >= 2) {
@@ -132,7 +160,7 @@ function bandProgress(
     bandLevel: level,
     phase,
     stallCount: stall,
-    lastIncreaseDate: level > used ? result.date : progress?.lastIncreaseDate,
+    lastIncreaseDate: lastIncrease,
   };
 }
 
@@ -160,7 +188,13 @@ function bodyweightProgress(
   let level = exercise.ladder ? (result.ladderLevel ?? progress?.ladderLevel ?? 1) : 1;
   const measure = measureOf(level);
   let target = result.targetReps;
-  let stall = progress?.stallCount ?? 0;
+  // Misses count only at the same ladder level and target.
+  const continues =
+    (progress?.target === undefined || progress.target === target) &&
+    (!exercise.ladder ||
+      progress?.ladderLevel === undefined ||
+      progress.ladderLevel === level);
+  let stall = continues ? (progress?.stallCount ?? 0) : 0;
 
   if (hitTargets(result)) {
     stall = 0;

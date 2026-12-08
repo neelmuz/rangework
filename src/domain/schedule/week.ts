@@ -98,7 +98,9 @@ export function planWeek(input: PlanInput): WeekPlan {
   const start = weekStartOf(input.today, input.weekStart);
   const end = addDays(start, 6);
   const done = input.doneDates.filter((d) => d >= start && d <= end);
-  const remaining = Math.max(0, Math.floor(input.target) - done.length);
+  // A target that is not a finite number (NaN, Infinity) plans nothing.
+  const wanted = Number.isFinite(input.target) ? Math.floor(input.target) : 0;
+  const remaining = Math.max(0, wanted - done.length);
 
   const first = done.includes(input.today) ? addDays(input.today, 1) : input.today;
   const open: string[] = [];

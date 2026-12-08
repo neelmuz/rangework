@@ -309,7 +309,7 @@ describe('other ways a program can go', () => {
   });
 
   it('drops 10 percent after two missed sessions in a row, then climbs again', () => {
-    // Week 1: the first two sessions hit, then the next two miss.
+    // Week 1: the first session hits, then the next two miss.
     const { rows } = simulate({
       days: MWF,
       weeks: 2,

@@ -703,3 +703,314 @@ describe('bodyweight exercises with no ladder', () => {
     expect(floor.target).toBe(5);
   });
 });
+
+describe('review fixes', () => {
+  describe('the deload always takes something off', () => {
+    const drop = (id: string, load: number) =>
+      progressExercise(ex(id), state({ load, stallCount: 1 }), missed({ load }), at(1))
+        .load!;
+
+    it.each([
+      // exercise, load, expected load after the second miss
+      ['chest_press', 100, 90], // 90 exactly
+      ['chest_press', 135, 120], // 121.5 is nearest to 120
+      ['chest_press', 25, 20], // 22.5 would round back to 25, so one increment comes off
+      ['chest_press', 30, 25], // 27 is nearest to 25
+      ['chest_press', 20, 15], // 18 would round back to 20
+      ['chest_press', 10, 5], // 9 would round back to 10
+      ['chest_press', 5, 5], // nothing lighter than one increment
+      ['squat', 100, 90],
+      ['squat', 40, 30], // 36 would round back to 40
+      ['squat', 30, 20],
+      ['squat', 20, 10],
+      ['squat', 10, 10],
+    ] as const)('%s at %f drops to %f', (id, load, expected) => {
+      expect(drop(id, load)).toBe(expected);
+    });
+
+    it('is lower than the load that was missed whenever there is room', () => {
+      for (const load of [
+        10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 95, 100, 105, 225,
+      ]) {
+        expect(drop('chest_press', load), `${load} lb`).toBeLessThan(load);
+        expect(drop('chest_press', load) % 5).toBe(0);
+      }
+    });
+
+    it('resets the count after the drop', () => {
+      const next = progressExercise(
+        ex('chest_press'),
+        state({ load: 25, stallCount: 1 }),
+        missed({ load: 25 }),
+        at(1),
+      );
+      expect(next).toMatchObject({ load: 20, stallCount: 0 });
+    });
+  });
+
+  describe('misses count only on the same load and phase', () => {
+    it('does not deload when the second miss is at a different load', () => {
+      // One miss at 100. The user then lifts 105 and misses again: that is one miss at 105.
+      const first = progressExercise(
+        ex('chest_press'),
+        state({ load: 100 }),
+        missed({ load: 100 }),
+        at(1),
+      );
+      expect(first.stallCount).toBe(1);
+      const second = progressExercise(
+        ex('chest_press'),
+        first,
+        missed({ load: 105 }),
+        at(1),
+      );
+      expect(second).toMatchObject({ load: 105, stallCount: 1 });
+    });
+
+    it('does not carry a miss across a phase jump', () => {
+      // A miss at the end of phase 2, then a miss at the first, jumped load of phase 3.
+      const end2 = progressExercise(
+        ex('chest_press'),
+        state({ load: 180, lastWorkingLoad: 180, phase: 2 }),
+        missed({ load: 180, targetReps: 8, targetSets: 4, sets: work(3, 7) }),
+        at(5),
+      );
+      expect(end2.stallCount).toBe(1);
+      const start3 = progressExercise(
+        ex('chest_press'),
+        end2,
+        result({
+          load: 200,
+          targetReps: 5,
+          targetSets: 5,
+          sets: work(4, 4),
+          date: '2026-02-09',
+        }),
+        at(6),
+      );
+      expect(start3).toMatchObject({ load: 200, stallCount: 1 });
+    });
+
+    it('still deloads after two misses at the same load in the same phase', () => {
+      const a = progressExercise(
+        ex('chest_press'),
+        state({ load: 100, lastWorkingLoad: 100, phase: 1 }),
+        missed({ load: 100 }),
+        at(1),
+      );
+      const b = progressExercise(ex('chest_press'), a, missed({ load: 100 }), at(1));
+      expect(b).toMatchObject({ load: 90, stallCount: 0 });
+    });
+
+    it('keeps the count for a state saved before the last load was recorded', () => {
+      const old = state({ load: 100, stallCount: 1 });
+      expect(
+        progressExercise(ex('chest_press'), old, missed({ load: 100 }), at(1)).load,
+      ).toBe(90);
+    });
+
+    it('applies to bands: a band changed by hand starts the count again', () => {
+      const first = progressExercise(
+        ex('band_curl'),
+        state({ bandLevel: 2 }),
+        result({ load: undefined, bandLevel: 2, sets: work(5, 7) }),
+        at(1),
+      );
+      expect(first.stallCount).toBe(1);
+      const other = progressExercise(
+        ex('band_curl'),
+        first,
+        result({ load: undefined, bandLevel: 3, sets: work(5, 7) }),
+        at(1),
+      );
+      expect(other).toMatchObject({ bandLevel: 3, stallCount: 1 });
+    });
+
+    it('applies to bands across a phase jump', () => {
+      const prev = state({ bandLevel: 1, stallCount: 1, phase: 1 });
+      // The jump raises the band to 2 for phase 2, so the miss is at a new band.
+      const next = progressExercise(
+        ex('band_curl'),
+        prev,
+        result({
+          load: undefined,
+          bandLevel: 2,
+          targetReps: 8,
+          targetSets: 4,
+          sets: work(4, 6),
+        }),
+        at(3),
+      );
+      expect(next).toMatchObject({ bandLevel: 2, stallCount: 1 });
+    });
+
+    it('applies to bodyweight work: a different target starts the count again', () => {
+      const bwr = (level: number, target: number) =>
+        result({
+          load: undefined,
+          ladderLevel: level,
+          targetReps: target,
+          targetSets: 3,
+          sets: [...work(2, target), { reps: target - 2, kind: 'working', done: true }],
+        });
+      const first = progressExercise(
+        ex('rr_pushup'),
+        state({ ladderLevel: 2, target: 6 }),
+        bwr(2, 6),
+        at(1),
+      );
+      expect(first.stallCount).toBe(1);
+      const other = progressExercise(ex('rr_pushup'), first, bwr(2, 5), at(1));
+      expect(other).toMatchObject({ target: 5, stallCount: 1, ladderLevel: 2 });
+      const sameAgain = progressExercise(ex('rr_pushup'), first, bwr(2, 6), at(1));
+      expect(sameAgain).toMatchObject({ target: 5, stallCount: 0 }); // two in a row at 6: back to 5
+    });
+  });
+
+  describe('bands follow the weekly cap in phase 3 (TRAINING_RULES 6.1)', () => {
+    const p3 = (level: number, date: string) =>
+      result({
+        load: undefined,
+        bandLevel: level,
+        targetReps: 5,
+        targetSets: 5,
+        sets: work(5, 5),
+        date,
+      });
+
+    it('rises at most once a calendar week', () => {
+      const monday = progressExercise(
+        ex('band_curl'),
+        state({ bandLevel: 0, phase: 3 }),
+        p3(0, '2026-02-09'),
+        at(6),
+      );
+      expect(monday.bandLevel).toBe(1);
+      const wednesday = progressExercise(
+        ex('band_curl'),
+        monday,
+        p3(1, '2026-02-11'),
+        at(6),
+      );
+      expect(wednesday.bandLevel).toBe(1);
+      const friday = progressExercise(
+        ex('band_curl'),
+        wednesday,
+        p3(1, '2026-02-13'),
+        at(6),
+      );
+      expect(friday.bandLevel).toBe(1);
+      const nextMonday = progressExercise(
+        ex('band_curl'),
+        friday,
+        p3(1, '2026-02-16'),
+        at(7),
+      );
+      expect(nextMonday.bandLevel).toBe(2);
+    });
+
+    it('still rises every session in phases 1 and 2', () => {
+      let s = state({ bandLevel: 0 });
+      const levels: number[] = [];
+      for (const date of ['2026-01-05', '2026-01-07', '2026-01-09']) {
+        s = progressExercise(
+          ex('band_curl'),
+          s,
+          result({ load: undefined, bandLevel: s.bandLevel, sets: work(5, 10), date }),
+          at(1),
+        );
+        levels.push(s.bandLevel!);
+      }
+      expect(levels).toEqual([1, 2, 3]);
+    });
+
+    it('follows the week start day', () => {
+      const base = state({ bandLevel: 1, phase: 3, lastIncreaseDate: '2026-02-07' }); // a Saturday
+      const sunday = p3(1, '2026-02-08');
+      expect(progressExercise(ex('band_curl'), base, sunday, at(6)).bandLevel).toBe(1);
+      expect(
+        progressExercise(ex('band_curl'), base, sunday, at(6, { weekStart: 'sunday' }))
+          .bandLevel,
+      ).toBe(2);
+    });
+
+    it('still holds after a Hard session in phase 3', () => {
+      const hard = progressExercise(
+        ex('band_curl'),
+        state({ bandLevel: 1, phase: 3 }),
+        { ...p3(1, '2026-02-09'), effort: 'hard' },
+        at(6),
+      );
+      expect(hard.bandLevel).toBe(1);
+      // A Hard session does not use up the week's rise.
+      const solid = progressExercise(ex('band_curl'), hard, p3(1, '2026-02-11'), at(6));
+      expect(solid.bandLevel).toBe(2);
+    });
+  });
+
+  describe('a max-reps last set on a bodyweight failure week', () => {
+    // 3 sets prescribed, 2 must reach 6 reps, the third is max reps.
+    const failureWeek = (last: { reps: number; kind: 'working' | 'failure' }) =>
+      result({
+        load: undefined,
+        ladderLevel: 2,
+        targetReps: 6,
+        targetSets: 2,
+        sets: [...work(2, 6), { ...last, done: true }],
+      });
+
+    it('is not held against the user when logged as a failure set', () => {
+      expect(hitTargets(failureWeek({ reps: 2, kind: 'failure' }))).toBe(true);
+    });
+
+    it('is not held against the user even when logged as a plain working set', () => {
+      expect(hitTargets(failureWeek({ reps: 2, kind: 'working' }))).toBe(true);
+      const next = progressExercise(
+        ex('rr_pushup'),
+        state({ ladderLevel: 2, target: 6 }),
+        failureWeek({ reps: 2, kind: 'working' }),
+        at(2),
+      );
+      expect(next).toMatchObject({ target: 7, stallCount: 0 });
+    });
+
+    it('still needs the required sets to hit the target', () => {
+      const short = result({
+        load: undefined,
+        ladderLevel: 2,
+        targetReps: 6,
+        targetSets: 2,
+        sets: [
+          { reps: 6, kind: 'working', done: true },
+          { reps: 5, kind: 'working', done: true },
+          { reps: 9, kind: 'working', done: true },
+        ],
+      });
+      expect(hitTargets(short)).toBe(false);
+      expect(
+        hitTargets(
+          result({
+            targetReps: 6,
+            targetSets: 2,
+            sets: [
+              { reps: 6, kind: 'working', done: true },
+              { reps: 9, kind: 'failure', done: true },
+            ],
+          }),
+        ),
+      ).toBe(false);
+    });
+
+    it('ignores sets beyond the required number, which is what a max-reps set is', () => {
+      expect(
+        hitTargets(
+          result({
+            targetSets: 5,
+            targetReps: 10,
+            sets: [...work(5, 10), { reps: 3, kind: 'working', done: true }],
+          }),
+        ),
+      ).toBe(true);
+    });
+  });
+});

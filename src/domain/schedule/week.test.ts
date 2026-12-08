@@ -347,3 +347,18 @@ describe('planWeek: properties', () => {
     }
   });
 });
+
+describe('planWeek: a target that is not a number', () => {
+  it.each([Number.NaN, Infinity, -Infinity])(
+    'plans nothing for a target of %f',
+    (target) => {
+      expect(plan({ target })).toEqual({ days: [], remaining: 0, shortfall: 0 });
+    },
+  );
+
+  it('copes with a very large target by filling the days that are left', () => {
+    const result = plan({ target: 1e9, track: 'stretch' });
+    expect(result.days).toHaveLength(7);
+    expect(result.shortfall).toBe(1e9 - 7);
+  });
+});
