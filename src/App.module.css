@@ -1,0 +1,10 @@
+.shell {
+  min-height: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.main {
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-2)
+    calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-3));
+}

@@ -1,0 +1,26 @@
+.banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-1));
+  width: calc(100% - 2 * var(--space-2));
+  max-width: 588px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+  z-index: 11;
+}
+
+.banner button {
+  background: var(--green);
+  color: var(--on-green);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
