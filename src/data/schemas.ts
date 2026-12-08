@@ -123,6 +123,8 @@ export const metaSchema = z.object({
   schemaVersion: z.number().int(),
   programStartDate: isoDate.optional(),
   stretchStartDate: isoDate.optional(),
+  /** The date of the first lift session. Program week 1 is the calendar week that holds it. */
+  liftStartDate: isoDate.optional(),
   // Bands from a Kick Range file when no profile exists yet. Onboarding can offer them.
   importedBands: z.array(band).length(7).optional(),
   lastBackupAt: isoDateTime.optional(),
@@ -210,6 +212,30 @@ export const exerciseStateSchema = z
   })
   .refine(loadMatchesKg, { message: LOAD_MESSAGE, path: ['loadKg'] });
 
+/** What a session exercise was started with. Finishing the session judges it by this. */
+export const sessionPlanSchema = z.object({
+  phase: z.number().int().min(1).max(3),
+  week: z.number().int().min(1),
+  scheme: z.enum(['load', 'reps', 'band_level', 'ladder']),
+  /** Regular sets. */
+  sets: z.number().int().min(0),
+  /** Sets that must reach the target. */
+  targetSets: z.number().int().min(0),
+  /** Target reps per set, or seconds for a hold. */
+  reps: z.number().int().min(0),
+  measure: z.enum(['reps', 'hold']),
+  unit: weightUnit,
+  load: z.number().min(0).optional(),
+  bandLevel: z.number().int().min(0).max(3).optional(),
+  ladderLevel: z.number().int().min(1).optional(),
+  restSec: z.number().int().min(0),
+  failureMode: z.enum(['failure', 'technical', 'max_good_form']).optional(),
+  /** True when the failure set comes after the regular sets. */
+  failureExtra: z.boolean().optional(),
+  /** True when the user had to pick a starting load, band or ladder level. */
+  needsStart: z.boolean(),
+});
+
 export const liftSessionSchema = z.object({
   id: z.string().min(1),
   date: isoDate,
@@ -222,6 +248,7 @@ export const liftSessionSchema = z.object({
     z.object({
       exerciseId: z.string().min(1),
       effort: z.enum(['easy', 'solid', 'hard', 'missed']).optional(),
+      plan: sessionPlanSchema.optional(),
     }),
   ),
 });
@@ -291,6 +318,7 @@ export type StretchFeedback = z.infer<typeof stretchFeedbackSchema>;
 export type StrengthExercise = z.infer<typeof strengthExerciseSchema>;
 export type ExerciseState = z.infer<typeof exerciseStateSchema>;
 export type LiftSession = z.infer<typeof liftSessionSchema>;
+export type SessionPlan = z.infer<typeof sessionPlanSchema>;
 export type LiftSet = z.infer<typeof liftSetSchema>;
 export type WeekPlan = z.infer<typeof weekPlanSchema>;
 export type CheckIn = z.infer<typeof checkInSchema>;

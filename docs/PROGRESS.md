@@ -1,6 +1,11 @@
 # Progress
 
-Next phase: **5**
+Next phase: **5** (in progress: 5a done, 5b to 5d next)
+
+### Phase 5 in progress
+
+- 5a done: `meta.liftStartDate` and a plan snapshot on each session exercise (`liftSessions.exercises[].plan`), `src/data/lift.ts` (start, edit and add or remove sets, effort, starting load, band and ladder level, notes, finish, discard, summary), `src/data/liftContext.ts` (catalog, state mapping, focus rotation, program week, set history), `src/domain/strength/summary.ts`. Tests cover every write and the rule that the next prescription follows the rating.
+- 5b next: start flow. 5c: logging screen, rest timer, effort. 5d: summary, resume, number sheet.
 
 ## Completed phases
 
