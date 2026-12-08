@@ -1,0 +1,1500 @@
+{
+ "note": "Strength catalog for the lift track. fromOwnerRoutine marks the owner's starter routine. scheme: load (sections 1-2 of TRAINING_RULES), band_level, reps (bodyweight reps, RR rule), ladder (RR progression ladder). failureSetMode: true = real failure allowed, technical = stop with 1 rep left. Ladders follow the RR as commonly documented; verify against the RR wiki.",
+ "equipmentKeys": [
+  "machine",
+  "cable",
+  "barbell",
+  "dumbbell",
+  "bench",
+  "pullup_bar",
+  "dip_station",
+  "bands",
+  "kettlebell",
+  "rings",
+  "bodyweight"
+ ],
+ "exercises": [
+  {
+   "id": "chest_press",
+   "name": "Chest press",
+   "focus": "push",
+   "primaryMuscles": [
+    "chest",
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Set the seat so the handles line up with mid-chest.",
+    "Press out, then lower slowly until you feel a light chest stretch."
+   ],
+   "homeAlternatives": [
+    "db_bench_press",
+    "db_floor_press",
+    "rr_pushup"
+   ]
+  },
+  {
+   "id": "overhead_press",
+   "name": "Overhead shoulder press",
+   "focus": "push",
+   "primaryMuscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "equipment": [
+    "machine",
+    "dumbbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "technical",
+   "scheme": "load",
+   "cues": [
+    "Brace your trunk and keep ribs down.",
+    "Press straight up, finish with biceps near ears."
+   ],
+   "homeAlternatives": [
+    "db_overhead_press",
+    "pike_pushup"
+   ]
+  },
+  {
+   "id": "triceps_pushdown",
+   "name": "Triceps pushdown",
+   "focus": "push",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "cable"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Pin elbows at your sides.",
+    "Straighten fully, return until forearms pass parallel."
+   ],
+   "homeAlternatives": [
+    "band_pushdown",
+    "db_overhead_triceps"
+   ]
+  },
+  {
+   "id": "overhead_triceps",
+   "name": "Overhead triceps extension",
+   "focus": "push",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "cable"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Face away from the cable, elbows by your head.",
+    "Extend until arms are straight; lower under control."
+   ],
+   "homeAlternatives": [
+    "db_overhead_triceps",
+    "band_overhead_triceps"
+   ]
+  },
+  {
+   "id": "shrug",
+   "name": "Shrugs",
+   "focus": "push",
+   "primaryMuscles": [
+    "upper_traps"
+   ],
+   "equipment": [
+    "dumbbell",
+    "barbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Lift shoulders straight up toward ears.",
+    "Pause one second at the top. No rolling."
+   ],
+   "homeAlternatives": [
+    "db_shrug"
+   ]
+  },
+  {
+   "id": "lateral_raise",
+   "name": "Lateral raises",
+   "focus": "push",
+   "primaryMuscles": [
+    "side_delts"
+   ],
+   "equipment": [
+    "dumbbell",
+    "cable"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Slight bend in elbows, raise to shoulder height.",
+    "Lead with elbows, lower slowly."
+   ],
+   "homeAlternatives": [
+    "db_lateral_raise",
+    "band_lateral_raise"
+   ]
+  },
+  {
+   "id": "dips",
+   "name": "Dips",
+   "focus": "push",
+   "primaryMuscles": [
+    "chest",
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": [
+    "dip_station"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Use the assisted machine if bodyweight is too hard.",
+    "Lower until shoulders are slightly below elbows if comfortable."
+   ],
+   "homeAlternatives": [
+    "rr_dip",
+    "bench_dip"
+   ]
+  },
+  {
+   "id": "squat",
+   "name": "Squat",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads",
+    "glutes",
+    "adductors"
+   ],
+   "equipment": [
+    "barbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "technical",
+   "scheme": "load",
+   "cues": [
+    "Brace, then sit between your hips.",
+    "Knees track over toes. Stand up by pushing the floor away."
+   ],
+   "homeAlternatives": [
+    "goblet_squat",
+    "db_split_squat",
+    "rr_squat"
+   ]
+  },
+  {
+   "id": "leg_press",
+   "name": "Leg press",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Feet shoulder width mid-platform.",
+    "Lower until hips start to tuck, then press. Do not lock knees hard."
+   ],
+   "homeAlternatives": [
+    "goblet_squat",
+    "rr_squat"
+   ]
+  },
+  {
+   "id": "leg_extension",
+   "name": "Leg extension",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Align the knee with the machine pivot.",
+    "Straighten fully, lower in 2 seconds."
+   ],
+   "homeAlternatives": [
+    "band_leg_extension",
+    "spanish_squat"
+   ]
+  },
+  {
+   "id": "hamstring_curl",
+   "name": "Hamstring curl",
+   "focus": "legs",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Pad just above the heels.",
+    "Curl fully, control the return."
+   ],
+   "homeAlternatives": [
+    "band_hamstring_curl",
+    "slider_leg_curl",
+    "rr_hinge"
+   ]
+  },
+  {
+   "id": "deadlift",
+   "name": "Deadlift",
+   "focus": "legs",
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes",
+    "back_extensors"
+   ],
+   "equipment": [
+    "barbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "technical",
+   "scheme": "load",
+   "cues": [
+    "Bar over mid-foot, brace, push the floor away.",
+    "Keep the bar close. Stand tall, then lower with control."
+   ],
+   "homeAlternatives": [
+    "db_rdl",
+    "kb_deadlift",
+    "rr_hinge"
+   ]
+  },
+  {
+   "id": "calf_raise",
+   "name": "Calf raise",
+   "focus": "legs",
+   "primaryMuscles": [
+    "calves"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Full stretch at the bottom, pause.",
+    "Rise high onto the big toe."
+   ],
+   "homeAlternatives": [
+    "single_leg_calf_raise"
+   ]
+  },
+  {
+   "id": "hip_abduction",
+   "name": "Hip abduction",
+   "focus": "legs",
+   "primaryMuscles": [
+    "glute_med"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Sit tall, push knees apart.",
+    "Return slowly without letting the stack touch."
+   ],
+   "homeAlternatives": [
+    "band_lateral_walk",
+    "side_lying_hip_abduction"
+   ]
+  },
+  {
+   "id": "hip_adduction",
+   "name": "Hip adduction",
+   "focus": "legs",
+   "primaryMuscles": [
+    "adductors"
+   ],
+   "equipment": [
+    "machine"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Start at a comfortable stretch.",
+    "Squeeze knees together, return slowly."
+   ],
+   "homeAlternatives": [
+    "copenhagen_plank",
+    "band_adduction"
+   ]
+  },
+  {
+   "id": "row_lat",
+   "name": "Row (lat bias)",
+   "focus": "pull",
+   "primaryMuscles": [
+    "lats",
+    "biceps"
+   ],
+   "equipment": [
+    "cable",
+    "machine"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Elbows close to your sides.",
+    "Pull toward your hip, reach long at the front."
+   ],
+   "homeAlternatives": [
+    "db_row",
+    "band_row",
+    "rr_row"
+   ]
+  },
+  {
+   "id": "row_upper",
+   "name": "Row (upper back bias)",
+   "focus": "pull",
+   "primaryMuscles": [
+    "upper_back",
+    "rear_delts"
+   ],
+   "equipment": [
+    "cable",
+    "machine"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Elbows out about 45 to 60 degrees.",
+    "Pull toward the lower chest, squeeze shoulder blades."
+   ],
+   "homeAlternatives": [
+    "db_row_wide",
+    "band_row_wide",
+    "rr_row"
+   ]
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat pulldown",
+   "focus": "pull",
+   "primaryMuscles": [
+    "lats",
+    "biceps"
+   ],
+   "equipment": [
+    "cable"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Thighs locked under the pad.",
+    "Pull the bar to the upper chest, elbows down and in."
+   ],
+   "homeAlternatives": [
+    "band_pulldown",
+    "rr_pullup"
+   ]
+  },
+  {
+   "id": "reverse_crunch",
+   "name": "Reverse crunch",
+   "focus": "pull",
+   "primaryMuscles": [
+    "abs"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "both",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "reps",
+   "cues": [
+    "Lie on your back, knees bent.",
+    "Curl hips off the floor toward ribs, lower slowly."
+   ]
+  },
+  {
+   "id": "biceps_curl",
+   "name": "Biceps curl",
+   "focus": "pull",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "equipment": [
+    "dumbbell",
+    "cable",
+    "barbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Elbows still at your sides.",
+    "Full range, no swinging."
+   ],
+   "homeAlternatives": [
+    "db_curl",
+    "band_curl"
+   ]
+  },
+  {
+   "id": "cross_body_curl",
+   "name": "Cross-body curl",
+   "focus": "pull",
+   "primaryMuscles": [
+    "brachialis",
+    "biceps"
+   ],
+   "equipment": [
+    "dumbbell",
+    "cable"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Neutral grip, curl across toward the opposite shoulder.",
+    "Lower under control."
+   ],
+   "homeAlternatives": [
+    "db_cross_body_curl"
+   ]
+  },
+  {
+   "id": "wrist_curl",
+   "name": "Wrist curl",
+   "focus": "pull",
+   "primaryMuscles": [
+    "forearm_flexors"
+   ],
+   "equipment": [
+    "dumbbell",
+    "barbell",
+    "cable"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "gym",
+   "fromOwnerRoutine": true,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": [
+    "Forearms on thighs or bench, palms up.",
+    "Curl wrists through full range."
+   ],
+   "homeAlternatives": [
+    "db_wrist_curl"
+   ]
+  },
+  {
+   "id": "db_bench_press",
+   "name": "Dumbbell bench press",
+   "focus": "push",
+   "primaryMuscles": [
+    "chest",
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": [
+    "dumbbell",
+    "bench"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "db_floor_press",
+   "name": "Dumbbell floor press",
+   "focus": "push",
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "db_overhead_press",
+   "name": "Dumbbell overhead press",
+   "focus": "push",
+   "primaryMuscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "pike_pushup",
+   "name": "Pike push-up",
+   "focus": "push",
+   "primaryMuscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "reps",
+   "cues": []
+  },
+  {
+   "id": "band_pushdown",
+   "name": "Band pushdown",
+   "focus": "push",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "db_overhead_triceps",
+   "name": "Dumbbell overhead triceps extension",
+   "focus": "push",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "band_overhead_triceps",
+   "name": "Band overhead triceps extension",
+   "focus": "push",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "db_shrug",
+   "name": "Dumbbell shrug",
+   "focus": "push",
+   "primaryMuscles": [
+    "upper_traps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "db_lateral_raise",
+   "name": "Dumbbell lateral raise",
+   "focus": "push",
+   "primaryMuscles": [
+    "side_delts"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "band_lateral_raise",
+   "name": "Band lateral raise",
+   "focus": "push",
+   "primaryMuscles": [
+    "side_delts"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "bench_dip",
+   "name": "Bench dip",
+   "focus": "push",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "equipment": [
+    "bench"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "reps",
+   "cues": []
+  },
+  {
+   "id": "goblet_squat",
+   "name": "Goblet squat",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "db_split_squat",
+   "name": "Dumbbell Bulgarian split squat",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "dumbbell",
+    "bench"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "band_leg_extension",
+   "name": "Band leg extension",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "spanish_squat",
+   "name": "Band Spanish squat",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "band_hamstring_curl",
+   "name": "Band hamstring curl",
+   "focus": "legs",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "slider_leg_curl",
+   "name": "Slider leg curl",
+   "focus": "legs",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "reps",
+   "cues": []
+  },
+  {
+   "id": "db_rdl",
+   "name": "Dumbbell Romanian deadlift",
+   "focus": "legs",
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "kb_deadlift",
+   "name": "Kettlebell deadlift",
+   "focus": "legs",
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "equipment": [
+    "kettlebell"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "single_leg_calf_raise",
+   "name": "Single-leg calf raise",
+   "focus": "legs",
+   "primaryMuscles": [
+    "calves"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "reps",
+   "cues": []
+  },
+  {
+   "id": "band_lateral_walk",
+   "name": "Band lateral walk",
+   "focus": "legs",
+   "primaryMuscles": [
+    "glute_med"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "side_lying_hip_abduction",
+   "name": "Side-lying hip abduction",
+   "focus": "legs",
+   "primaryMuscles": [
+    "glute_med"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "reps",
+   "cues": []
+  },
+  {
+   "id": "copenhagen_plank",
+   "name": "Copenhagen plank (short lever)",
+   "focus": "legs",
+   "primaryMuscles": [
+    "adductors"
+   ],
+   "equipment": [
+    "bench"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "reps",
+   "cues": []
+  },
+  {
+   "id": "band_adduction",
+   "name": "Band hip adduction",
+   "focus": "legs",
+   "primaryMuscles": [
+    "adductors"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "db_row",
+   "name": "One-arm dumbbell row",
+   "focus": "pull",
+   "primaryMuscles": [
+    "lats",
+    "biceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "db_row_wide",
+   "name": "Dumbbell row, elbow wide",
+   "focus": "pull",
+   "primaryMuscles": [
+    "upper_back",
+    "rear_delts"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "band_row",
+   "name": "Band row",
+   "focus": "pull",
+   "primaryMuscles": [
+    "lats",
+    "biceps"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "band_row_wide",
+   "name": "Band row, elbows wide",
+   "focus": "pull",
+   "primaryMuscles": [
+    "upper_back",
+    "rear_delts"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "band_pulldown",
+   "name": "Band lat pulldown",
+   "focus": "pull",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "equipment": [
+    "bands",
+    "pullup_bar"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "db_curl",
+   "name": "Dumbbell curl",
+   "focus": "pull",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "band_curl",
+   "name": "Band curl",
+   "focus": "pull",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "equipment": [
+    "bands"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "band_level",
+   "cues": []
+  },
+  {
+   "id": "db_cross_body_curl",
+   "name": "Dumbbell cross-body curl",
+   "focus": "pull",
+   "primaryMuscles": [
+    "brachialis",
+    "biceps"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "db_wrist_curl",
+   "name": "Dumbbell wrist curl",
+   "focus": "pull",
+   "primaryMuscles": [
+    "forearm_flexors"
+   ],
+   "equipment": [
+    "dumbbell"
+   ],
+   "kind": "isolation",
+   "incrementClass": "isolation",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "true",
+   "scheme": "load",
+   "cues": []
+  },
+  {
+   "id": "rr_pullup",
+   "name": "Pull-up progression",
+   "focus": "pull",
+   "primaryMuscles": [
+    "lats",
+    "biceps"
+   ],
+   "equipment": [
+    "pullup_bar"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "technical",
+   "scheme": "ladder",
+   "cues": [],
+   "ladder": "pullup"
+  },
+  {
+   "id": "rr_squat",
+   "name": "Squat progression",
+   "focus": "legs",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "technical",
+   "scheme": "ladder",
+   "cues": [],
+   "ladder": "squat"
+  },
+  {
+   "id": "rr_dip",
+   "name": "Dip progression",
+   "focus": "push",
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "equipment": [
+    "dip_station"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "technical",
+   "scheme": "ladder",
+   "cues": [],
+   "ladder": "dip"
+  },
+  {
+   "id": "rr_hinge",
+   "name": "Hinge progression",
+   "focus": "legs",
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "compound",
+   "incrementClass": "lower_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "technical",
+   "scheme": "ladder",
+   "cues": [],
+   "ladder": "hinge"
+  },
+  {
+   "id": "rr_row",
+   "name": "Row progression",
+   "focus": "pull",
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "equipment": [
+    "rings"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "technical",
+   "scheme": "ladder",
+   "cues": [],
+   "ladder": "row"
+  },
+  {
+   "id": "rr_pushup",
+   "name": "Push-up progression",
+   "focus": "push",
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "equipment": [
+    "bodyweight"
+   ],
+   "kind": "compound",
+   "incrementClass": "upper_compound",
+   "location": "home",
+   "fromOwnerRoutine": false,
+   "failureSetMode": "technical",
+   "scheme": "ladder",
+   "cues": [],
+   "ladder": "pushup"
+  }
+ ],
+ "ladders": {
+  "pullup": [
+   {
+    "level": 1,
+    "name": "Scapular pulls",
+    "measure": "reps"
+   },
+   {
+    "level": 2,
+    "name": "Arch hangs",
+    "measure": "reps"
+   },
+   {
+    "level": 3,
+    "name": "Pull-up negatives",
+    "measure": "reps"
+   },
+   {
+    "level": 4,
+    "name": "Pull-ups",
+    "measure": "reps"
+   },
+   {
+    "level": 5,
+    "name": "Weighted pull-ups",
+    "measure": "reps"
+   }
+  ],
+  "squat": [
+   {
+    "level": 1,
+    "name": "Assisted squat",
+    "measure": "reps"
+   },
+   {
+    "level": 2,
+    "name": "Squat",
+    "measure": "reps"
+   },
+   {
+    "level": 3,
+    "name": "Split squat",
+    "measure": "reps"
+   },
+   {
+    "level": 4,
+    "name": "Bulgarian split squat",
+    "measure": "reps"
+   },
+   {
+    "level": 5,
+    "name": "Beginner shrimp squat",
+    "measure": "reps"
+   },
+   {
+    "level": 6,
+    "name": "Intermediate shrimp squat",
+    "measure": "reps"
+   },
+   {
+    "level": 7,
+    "name": "Advanced shrimp squat",
+    "measure": "reps"
+   },
+   {
+    "level": 8,
+    "name": "Weighted shrimp squat",
+    "measure": "reps"
+   }
+  ],
+  "dip": [
+   {
+    "level": 1,
+    "name": "Parallel bar support hold",
+    "measure": "hold"
+   },
+   {
+    "level": 2,
+    "name": "Negative dips",
+    "measure": "reps"
+   },
+   {
+    "level": 3,
+    "name": "Parallel bar dips",
+    "measure": "reps"
+   },
+   {
+    "level": 4,
+    "name": "Weighted dips",
+    "measure": "reps"
+   }
+  ],
+  "hinge": [
+   {
+    "level": 1,
+    "name": "Romanian deadlift",
+    "measure": "reps"
+   },
+   {
+    "level": 2,
+    "name": "Single-leg deadlift",
+    "measure": "reps"
+   },
+   {
+    "level": 3,
+    "name": "Banded Nordic curl negatives",
+    "measure": "reps"
+   },
+   {
+    "level": 4,
+    "name": "Banded Nordic curl",
+    "measure": "reps"
+   },
+   {
+    "level": 5,
+    "name": "Nordic curl",
+    "measure": "reps"
+   }
+  ],
+  "row": [
+   {
+    "level": 1,
+    "name": "Vertical rows",
+    "measure": "reps"
+   },
+   {
+    "level": 2,
+    "name": "Incline rows",
+    "measure": "reps"
+   },
+   {
+    "level": 3,
+    "name": "Horizontal rows",
+    "measure": "reps"
+   },
+   {
+    "level": 4,
+    "name": "Wide rows",
+    "measure": "reps"
+   },
+   {
+    "level": 5,
+    "name": "Archer rows",
+    "measure": "reps"
+   },
+   {
+    "level": 6,
+    "name": "Tuck front lever rows",
+    "measure": "reps"
+   }
+  ],
+  "pushup": [
+   {
+    "level": 1,
+    "name": "Vertical push-up",
+    "measure": "reps"
+   },
+   {
+    "level": 2,
+    "name": "Incline push-up",
+    "measure": "reps"
+   },
+   {
+    "level": 3,
+    "name": "Full push-up",
+    "measure": "reps"
+   },
+   {
+    "level": 4,
+    "name": "Diamond push-up",
+    "measure": "reps"
+   },
+   {
+    "level": 5,
+    "name": "Pseudo planche push-up",
+    "measure": "reps"
+   }
+  ]
+ }
+}
