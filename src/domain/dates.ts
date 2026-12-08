@@ -66,3 +66,19 @@ export function weekIndex(startIso: string, iso: string): number {
   if (days < 0) return 0;
   return Math.floor(days / 7) + 1;
 }
+
+/** Weekday names, Monday first. Preferred lift days are stored as positions in this list. */
+export const WEEKDAY_NAMES = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const;
+
+/** Weekday positions (0 is Monday) in display order for the chosen week start. */
+export function weekdayOrder(weekStart: WeekStart = 'monday'): number[] {
+  return weekStart === 'sunday' ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+}

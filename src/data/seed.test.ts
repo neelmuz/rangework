@@ -19,13 +19,21 @@ describe('seeds', () => {
     expect(STRETCH_REGIONS).toHaveLength(7);
     expect(BANDS).toHaveLength(4);
     expect(STRENGTH_EXERCISES).toHaveLength(61);
-    expect(Object.keys(LADDERS).sort()).toEqual(['dip', 'hinge', 'pullup', 'pushup', 'row', 'squat']);
+    expect(Object.keys(LADDERS).sort()).toEqual([
+      'dip',
+      'hinge',
+      'pullup',
+      'pushup',
+      'row',
+      'squat',
+    ]);
   });
 
   it('region pools and defaults point at real stretches', () => {
     const ids = new Set(seedStretches().map((s) => s.id));
     for (const region of STRETCH_REGIONS) {
-      for (const id of [...region.defaultIds, ...region.pools.flat()]) expect(ids.has(id)).toBe(true);
+      for (const id of [...region.defaultIds, ...region.pools.flat()])
+        expect(ids.has(id)).toBe(true);
     }
   });
 

@@ -65,7 +65,11 @@ export const STRENGTH_EXERCISES: readonly StrengthExercise[] = strength.exercise
 export const LADDERS = strength.ladders;
 
 export function seedStretches(): StretchItem[] {
-  return Object.entries(stretch.exercises).map(([id, e]) => ({ ...e, id, custom: false }));
+  return Object.entries(stretch.exercises).map(([id, e]) => ({
+    ...e,
+    id,
+    custom: false,
+  }));
 }
 
 /** Seed stretches plus the user's custom ones. */

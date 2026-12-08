@@ -11,7 +11,12 @@ const session = (id: string, date: string, exerciseIds: string[]): LiftSession =
   exercises: exerciseIds.map((exerciseId) => ({ exerciseId })),
 });
 
-const set = (id: string, sessionId: string, exerciseId: string, order: number): LiftSet => ({
+const set = (
+  id: string,
+  sessionId: string,
+  exerciseId: string,
+  order: number,
+): LiftSet => ({
   id,
   sessionId,
   exerciseId,
@@ -28,7 +33,11 @@ describe('liftSetsToCsv', () => {
   it('writes the header and one row per set, oldest session first', () => {
     const csv = liftSetsToCsv(
       [session('b', '2026-12-08', ['press']), session('a', '2026-12-01', ['press'])],
-      [set('s1', 'b', 'press', 0), set('s2', 'a', 'press', 0), set('s3', 'a', 'press', 1)],
+      [
+        set('s1', 'b', 'press', 0),
+        set('s2', 'a', 'press', 0),
+        set('s3', 'a', 'press', 1),
+      ],
       { press: 'Chest press' },
     );
     const lines = csv.trimEnd().split('\r\n');
@@ -41,9 +50,13 @@ describe('liftSetsToCsv', () => {
   });
 
   it('quotes names that contain commas and quotes', () => {
-    const csv = liftSetsToCsv([session('a', '2026-12-01', ['x'])], [set('s1', 'a', 'x', 0)], {
-      x: 'Press, "wide" grip',
-    });
+    const csv = liftSetsToCsv(
+      [session('a', '2026-12-01', ['x'])],
+      [set('s1', 'a', 'x', 0)],
+      {
+        x: 'Press, "wide" grip',
+      },
+    );
     expect(csv).toContain('"Press, ""wide"" grip"');
   });
 

@@ -16,7 +16,9 @@ export function TabBar() {
         <NavLink
           key={tab.to}
           to={tab.to}
-          className={({ isActive }) => (isActive ? `${styles.tab} ${styles.active}` : styles.tab)}
+          className={({ isActive }) =>
+            isActive ? `${styles.tab} ${styles.active}` : styles.tab
+          }
         >
           {tab.label}
         </NavLink>

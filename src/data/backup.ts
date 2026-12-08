@@ -63,7 +63,11 @@ export function parseBackup(raw: unknown): ParsedBackup {
   const structure: BackupIssue[] = [];
   for (const name of TABLE_NAMES) {
     if (!(name in migrated.data)) {
-      structure.push({ section: name, path: '', message: 'table is missing from the file' });
+      structure.push({
+        section: name,
+        path: '',
+        message: 'table is missing from the file',
+      });
     }
   }
   for (const key of Object.keys(migrated.data)) {
@@ -86,7 +90,9 @@ export function parseBackup(raw: unknown): ParsedBackup {
 /** Row counts per table, for the confirm screen before an import. */
 export function previewImport(backup: Backup | ParsedBackup): ImportPreview {
   const present = 'present' in backup ? backup.present : TABLE_NAMES;
-  return Object.fromEntries(present.map((t) => [t, backup.data[t].length])) as ImportPreview;
+  return Object.fromEntries(
+    present.map((t) => [t, backup.data[t].length]),
+  ) as ImportPreview;
 }
 
 /**
@@ -95,7 +101,10 @@ export function previewImport(backup: Backup | ParsedBackup): ImportPreview {
  * never touched. Rows are validated again, and the write runs in one transaction, so a failure
  * leaves the data unchanged.
  */
-export async function applyImport(backup: Backup | ParsedBackup, mode: ImportMode): Promise<void> {
+export async function applyImport(
+  backup: Backup | ParsedBackup,
+  mode: ImportMode,
+): Promise<void> {
   const present = 'present' in backup ? backup.present : [...TABLE_NAMES];
   const patches = 'patches' in backup ? backup.patches : undefined;
   const data = validateTables(backup.data, present);
@@ -108,12 +117,16 @@ export async function applyImport(backup: Backup | ParsedBackup, mode: ImportMod
     }
     if (!patches) return;
 
-    const meta = (await db.meta.get('app')) ?? { id: 'app' as const, schemaVersion: SCHEMA_VERSION };
+    const meta = (await db.meta.get('app')) ?? {
+      id: 'app' as const,
+      schemaVersion: SCHEMA_VERSION,
+    };
     const next = { ...meta };
     if (patches.stretchStartDate) next.stretchStartDate = patches.stretchStartDate;
     if (patches.bands) {
       const profile = await db.profile.get('me');
-      if (profile) await db.profile.put(profileSchema.parse({ ...profile, bands: patches.bands }));
+      if (profile)
+        await db.profile.put(profileSchema.parse({ ...profile, bands: patches.bands }));
       else next.importedBands = patches.bands;
     }
     await db.meta.put(metaSchema.parse(next));

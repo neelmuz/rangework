@@ -1,0 +1,276 @@
+import { convertEquipmentUnit } from '../../domain/onboarding';
+import {
+  INCREMENT_CHOICES,
+  INCREMENT_CLASSES,
+  type IncrementClass,
+} from '../../domain/units';
+import { saveSettings, updateProfile } from '../../data/repos';
+import { ChoiceChips } from '../../ui/Chips';
+import { Field, Section, Stub } from '../../ui/Section';
+import { Stepper } from '../../ui/Stepper';
+import { Switch } from '../../ui/Switch';
+import { useProfile, useSettings } from '../../ui/hooks';
+import {
+  EquipmentFields,
+  ExperienceFields,
+  GoalFields,
+  BandFields,
+  LiftScheduleFields,
+  StretchScheduleFields,
+  UnitFields,
+} from '../profile/fields';
+import { SettingsPage } from './Page';
+
+const CLASS_LABELS: Record<IncrementClass, string> = {
+  lower_compound: 'Lower body compounds',
+  upper_compound: 'Upper body compounds',
+  isolation: 'Isolation and other lifts',
+};
+
+const CLASS_HINTS: Record<IncrementClass, string> = {
+  lower_compound: 'Squat, deadlift, leg press.',
+  upper_compound: 'Presses, rows, pulldowns, loaded dips.',
+  isolation: 'Everything else. Use your smallest stack or dumbbell jump.',
+};
+
+export function AppearanceSettings() {
+  const settings = useSettings();
+  if (!settings) return null;
+  return (
+    <SettingsPage title="Appearance">
+      <Section>
+        <Field label="Theme">
+          <ChoiceChips
+            label="Theme"
+            value={settings.theme}
+            onChange={(theme) => saveSettings({ theme })}
+            options={[
+              { value: 'system', label: 'Match device' },
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+        </Field>
+      </Section>
+      <Stub>
+        Accent colors and text size are not built yet. They are planned for a later phase.
+      </Stub>
+    </SettingsPage>
+  );
+}
+
+export function UnitsSettings() {
+  const settings = useSettings();
+  const profile = useProfile();
+  if (!settings || !profile) return null;
+  const { units } = settings;
+
+  return (
+    <SettingsPage title="Units and increments">
+      <Section>
+        <UnitFields
+          units={units}
+          weekStart={settings.weekStart}
+          onUnits={async (next) => {
+            await saveSettings({ units: next });
+            await updateProfile({
+              equipment: convertEquipmentUnit(profile.equipment, next),
+            });
+          }}
+          onWeekStart={(weekStart) => saveSettings({ weekStart })}
+        />
+      </Section>
+      <Section title={`Load increments (${units})`}>
+        {INCREMENT_CLASSES.map((cls) => {
+          const current = settings.increments[units][cls];
+          const choices = [...new Set([...INCREMENT_CHOICES[units], current])].sort(
+            (a, b) => a - b,
+          );
+          return (
+            <Field key={cls} label={CLASS_LABELS[cls]} hint={CLASS_HINTS[cls]}>
+              <ChoiceChips
+                label={CLASS_LABELS[cls]}
+                value={current}
+                onChange={(value) =>
+                  saveSettings({
+                    increments: {
+                      ...settings.increments,
+                      [units]: { ...settings.increments[units], [cls]: value },
+                    },
+                  })
+                }
+                options={choices.map((c) => ({ value: c, label: `${c} ${units}` }))}
+              />
+            </Field>
+          );
+        })}
+      </Section>
+    </SettingsPage>
+  );
+}
+
+export function StretchSettings() {
+  const settings = useSettings();
+  const profile = useProfile();
+  if (!settings || !profile) return null;
+  return (
+    <SettingsPage title="Stretch">
+      <Section>
+        <Field label="Session length">
+          <ChoiceChips
+            label="Session length"
+            value={profile.stretchMinutes}
+            onChange={(stretchMinutes) => updateProfile({ stretchMinutes })}
+            options={[
+              { value: 10, label: '10 min' },
+              { value: 15, label: '15 min' },
+              { value: 20, label: '20 min' },
+            ]}
+          />
+        </Field>
+        <Field
+          label="Warm-up length"
+          hint="Easy movement before the first hold. 0 skips it."
+        >
+          <Stepper
+            label="warm-up length"
+            value={settings.stretchWarmupSec}
+            min={0}
+            max={600}
+            step={30}
+            format={(v) => `${v} s`}
+            onChange={(stretchWarmupSec) => saveSettings({ stretchWarmupSec })}
+          />
+        </Field>
+        <Field label="Default hold" hint="Used for stretches you add yourself.">
+          <Stepper
+            label="default hold"
+            value={settings.defaultHoldSec}
+            min={10}
+            max={120}
+            step={5}
+            format={(v) => `${v} s`}
+            onChange={(defaultHoldSec) => saveSettings({ defaultHoldSec })}
+          />
+        </Field>
+      </Section>
+      <Section>
+        <Switch
+          label="Advance to the next stretch automatically"
+          checked={settings.autoAdvance}
+          onChange={(autoAdvance) => saveSettings({ autoAdvance })}
+        />
+        <Switch
+          label="Chime when a timer ends"
+          checked={settings.sound}
+          onChange={(sound) => saveSettings({ sound })}
+        />
+        <Switch
+          label="Vibrate when a timer ends"
+          checked={settings.vibration}
+          onChange={(vibration) => saveSettings({ vibration })}
+        />
+      </Section>
+    </SettingsPage>
+  );
+}
+
+export function GoalsSettings() {
+  const settings = useSettings();
+  const profile = useProfile();
+  if (!settings || !profile) return null;
+  return (
+    <SettingsPage title="Goals and schedule">
+      <Section title="Stretch goals">
+        <GoalFields
+          regions={profile.goalRegions}
+          tags={profile.goalTags}
+          onRegions={(goalRegions) => updateProfile({ goalRegions })}
+          onTags={(goalTags) => updateProfile({ goalTags })}
+        />
+      </Section>
+      <Section title="Stretch schedule">
+        <StretchScheduleFields
+          target={profile.stretchTarget}
+          minutes={profile.stretchMinutes}
+          onTarget={(stretchTarget) => updateProfile({ stretchTarget })}
+          onMinutes={(stretchMinutes) => updateProfile({ stretchMinutes })}
+        />
+      </Section>
+      <Section title="Lift schedule">
+        <LiftScheduleFields
+          target={profile.liftTarget}
+          days={profile.preferredLiftDays}
+          weekStart={settings.weekStart}
+          onTarget={(liftTarget) =>
+            updateProfile({
+              liftTarget,
+              ...(liftTarget === 0 ? { preferredLiftDays: [] } : {}),
+            })
+          }
+          onDays={(preferredLiftDays) => updateProfile({ preferredLiftDays })}
+        />
+        <ExperienceFields
+          value={profile.experience}
+          onChange={(experience) => updateProfile({ experience })}
+        />
+      </Section>
+      <Section title="Flexibility baseline">
+        <BandFields
+          bands={profile.bands}
+          onChange={(bands) => updateProfile({ bands })}
+        />
+      </Section>
+    </SettingsPage>
+  );
+}
+
+export function EquipmentSettings() {
+  const settings = useSettings();
+  const profile = useProfile();
+  if (!settings || !profile) return null;
+  const eq = profile.equipment;
+  return (
+    <SettingsPage title="Home equipment">
+      <Section>
+        <EquipmentFields
+          keys={eq.keys}
+          units={settings.units}
+          dumbbellMax={eq.dumbbellMax}
+          dumbbellStep={eq.dumbbellStep}
+          onKeys={(keys) =>
+            updateProfile({ equipment: { ...eq, unit: settings.units, keys } })
+          }
+          onDumbbells={(dumbbellMax, dumbbellStep) =>
+            updateProfile({
+              equipment: { ...eq, unit: settings.units, dumbbellMax, dumbbellStep },
+            })
+          }
+        />
+      </Section>
+    </SettingsPage>
+  );
+}
+
+export function ProgramSettings() {
+  return (
+    <SettingsPage title="Program">
+      <Stub>
+        Phase lengths, sets and reps, failure set frequency, exercises per session, rest
+        times and the phase 2 and 3 load jump are not built yet. They arrive with the
+        strength engine in a later phase.
+      </Stub>
+    </SettingsPage>
+  );
+}
+
+export function ExercisesSettings() {
+  return (
+    <SettingsPage title="Exercises">
+      <Stub>
+        Hide, favorite and custom exercises are not built yet. They are planned for a
+        later phase.
+      </Stub>
+    </SettingsPage>
+  );
+}

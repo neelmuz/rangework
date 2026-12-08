@@ -1,6 +1,6 @@
 # Progress
 
-Next phase: **2**
+Next phase: **3**
 
 ## Completed phases
 
@@ -26,8 +26,31 @@ Next phase: **2**
 - `src/data/backup.ts`: export, parse with per-section errors, import preview, replace or merge import in one transaction. `legacyImport.ts` reads Kick Range 1.2 files. `csv.ts` exports lift sets. `migrations.ts` rejects newer schema versions.
 - Results: `npm run check` passes with 55 tests in 6 files and 0 lint warnings. `npm run build` still precaches 14 entries. No UI changed. The reviewer's 6 data-safety findings are fixed (see Decisions).
 
+### Phase 2: onboarding and settings
+
+- `src/domain/units.ts`: lb and kg conversion, `canonicalKg`, `roundToIncrement` (nearest, up, down, with a tolerance for float noise), `formatWeight`, default increments per unit, increment choices.
+- `src/domain/onboarding.ts`: the draft, SPEC 3 defaults, `draftToRows`, home equipment list, `convertEquipmentUnit`. `src/domain/dates.ts` gained `WEEKDAY_NAMES` and `weekdayOrder`.
+- `src/data/onboarding.ts` (`completeOnboarding`, runs once), `storage.ts` (`requestPersistence`, asks once), `reset.ts`, `files.ts` (download and read helpers, `exportBackupFile` calls `markBackedUp` after the download).
+- `src/features/onboarding/`: 8 skippable steps with Back, Skip, Next and Finish in the bottom third. `src/App.tsx` shows onboarding until `meta.onboardedAt` is set.
+- `src/features/settings/`: Settings list and 9 pages: Appearance (theme), Units and increments, Goals and schedule, Stretch, Program (stub), Exercises (stub), Home equipment, Data and backup, About. `src/features/profile/fields.tsx` holds the form pieces that onboarding and Settings share.
+- `src/ui/`: Button, Stepper, ChoiceChips and MultiChips, Switch, Sheet, Section, live-query hooks, theme hook.
+- Results: `npm run check` passes with 151 tests in 10 files and 0 lint warnings. `npm run build` passes (14 precache entries, 556 KiB, one chunk over 500 kB).
+- Browser check in Chrome on `vite preview`: the old service worker showed "Update ready", Reload loaded the new build, onboarding ran 8 steps and finished, the tab bar appeared, a reload skipped onboarding, kilograms and Sunday week start persisted in IndexedDB, theme switched to dark and back, all buttons measured 48 px tall. Not checked in a browser: file export and import, CSV export, reset (these have unit tests). Not checked at 360 px: the window did not resize.
+
 ## Decisions
 
+- Phase 2 dependency: `dexie-react-hooks` (live queries so screens update when rows change).
+- Increments are stored per unit (`settings.increments.kg` and `.lb`). Switching units never turns a 5 lb jump into 2.27 kg. The smallest dumbbell jump is `profile.equipment.dumbbellStep`. There is no separate setting for it.
+- Dumbbell limits are stored in `profile.equipment.unit`. Changing units converts them and rounds to 0.5.
+- Preferred lift days are stored as weekday positions with 0 as Monday, whatever the week start is. Only the display order changes.
+- Settings added `increments`, `stretchWarmupSec` (default 300), `defaultHoldSec` (30) and `backupReminderDays` (14, 30 or 0 for off). They have zod defaults, so older rows and backups still parse. No Dexie version bump.
+- `meta.persistAskedAt` records that the app asked for persistent storage, so it asks once.
+- `saveSettings`, `setMeta` and `updateProfile` run in a transaction. Without it, two quick changes overwrote each other (a test caught this).
+- Skip on an onboarding step keeps whatever the step shows, which is the default if it was untouched.
+- Onboarding starts the band picker from `meta.importedBands` when a Kick Range file was imported first.
+- Legacy Kick Range merge is offered, since Phase 1 made it safe.
+- Stubs, each marked in the UI: accent colors and text size (Phase 8), Program settings (Phase 4), Exercises hide, favorite and custom (Phase 8). Program restart is not in Settings yet (Phase 8). Theme choice works now.
+- The JS bundle is 547 kB (166 kB gzip) because the seeds, Dexie and zod are now in it. It all precaches. Code splitting is not needed for an offline app, so it is left.
 - Placeholder icons are drawn by `scripts/make-icons.mjs` with Node `zlib`. No image dependency. Phase 8 replaces them.
 - Dexie and zod were added in Phase 1 (storage and validation), with fake-indexeddb for tests. Playwright is added in Phase 9.
 - `vite.config.ts` repeats the app name and theme colors from `src/config/app.ts` and `tokens.css`. The config file cannot import app code.
@@ -59,4 +82,6 @@ Next phase: **2**
 
 - GitHub repo creation and first push (owner).
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
-- Download and file-picker UI for backup and CSV export (later phases). The backup reminder banner is Phase 6.
+- The backup reminder banner on Today is Phase 6. The setting exists now.
+- Check Phase 2 screens at 360 px and 430 px, and confirm file export, import and CSV on a phone. Phase 8 does the full visual pass.
+- Phase 0 and 1 review nits still open: CSV cells that start with `=`, `+`, `-` or `@` are not neutralised for spreadsheets, and the years 0 to 99 date edge case.

@@ -13,17 +13,32 @@ beforeEach(async () => {
 describe('Kick Range 1.2 import', () => {
   it('maps custom stretches, 7 routines, bands and feedback', () => {
     const backup = fromKickRange(fixture, NOW);
-    expect(backup.present).toEqual(['stretchExercises', 'stretchRoutines', 'stretchFeedback']);
+    expect(backup.present).toEqual([
+      'stretchExercises',
+      'stretchRoutines',
+      'stretchFeedback',
+    ]);
     expect(backup.data.stretchExercises.map((e) => e.id)).toEqual(['custom_neck_roll']);
     expect(backup.data.stretchRoutines).toHaveLength(7);
-    expect(backup.data.stretchRoutines.map((r) => r.region)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(backup.data.stretchRoutines.map((r) => r.region)).toEqual([
+      0, 1, 2, 3, 4, 5, 6,
+    ]);
     expect(backup.data.stretchRoutines[2].rows.at(-1)?.id).toBe('custom_neck_roll');
     expect(backup.data.stretchRoutines.map((r) => r.manual)).toEqual([
-      false, false, true, false, false, false, false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
     ]);
     expect(backup.data.profile).toHaveLength(0);
     expect(backup.data.meta).toHaveLength(0);
-    expect(backup.patches).toEqual({ stretchStartDate: '2026-01-05', bands: [1, 0, 2, 1, 0, 3, 1] });
+    expect(backup.patches).toEqual({
+      stretchStartDate: '2026-01-05',
+      bands: [1, 0, 2, 1, 0, 3, 1],
+    });
     expect(backup.data.stretchFeedback).toHaveLength(3);
     expect(backup.data.stretchFeedback).toContainEqual({
       id: 'legacy-w1-r4',
@@ -130,7 +145,13 @@ describe('Kick Range 1.2 import', () => {
 
     it('replace clears only the stretch tables the file owns', async () => {
       await seedExisting();
-      await db.stretchFeedback.put({ id: 'old', week: 9, region: 2, rating: 'easy', pain: false });
+      await db.stretchFeedback.put({
+        id: 'old',
+        week: 9,
+        region: 2,
+        rating: 'easy',
+        pain: false,
+      });
       await applyImport(parseBackup(structuredClone(fixture)), 'replace');
       expect(await db.stretchFeedback.get('old')).toBeUndefined();
       expect(await db.stretchFeedback.count()).toBe(3);
@@ -143,7 +164,9 @@ describe('Kick Range 1.2 import', () => {
         adaptive: { feedback: Record<string, unknown> };
       };
       bad.adaptive.feedback[week] = { '0': { rating: 'easy', pain: false } };
-      expect(() => fromKickRange(bad, NOW), week).toThrow(/adaptive.*week must be 1 to 10000/);
+      expect(() => fromKickRange(bad, NOW), week).toThrow(
+        /adaptive.*week must be 1 to 10000/,
+      );
     }
   });
 

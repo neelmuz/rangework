@@ -1,5 +1,11 @@
 import { db } from './db';
-import { applyImport, exportBackup, markBackedUp, parseBackup, previewImport } from './backup';
+import {
+  applyImport,
+  exportBackup,
+  markBackedUp,
+  parseBackup,
+  previewImport,
+} from './backup';
 import { BackupError } from './backupError';
 import { SCHEMA_VERSION, TABLE_NAMES, type Backup } from './schemas';
 import { getMeta, getSettings, repos, saveSettings, setMeta } from './repos';
@@ -22,7 +28,10 @@ async function seedOneRowEverywhere() {
     equipment: { keys: ['dumbbell', 'bench'], dumbbellMax: 50, dumbbellStep: 5 },
   });
   await saveSettings({ units: 'kg', theme: 'dark' });
-  await setMeta({ programStartDate: '2026-12-07', onboardedAt: '2026-12-07T08:00:00.000Z' });
+  await setMeta({
+    programStartDate: '2026-12-07',
+    onboardedAt: '2026-12-07T08:00:00.000Z',
+  });
   await repos.stretchExercises.put({
     id: 'custom_neck_roll',
     name: 'Neck roll',
@@ -50,7 +59,13 @@ async function seedOneRowEverywhere() {
     durationSec: 900,
     completed: true,
   });
-  await repos.stretchFeedback.put({ id: 'f1', week: 1, region: 0, rating: 'right', pain: false });
+  await repos.stretchFeedback.put({
+    id: 'f1',
+    week: 1,
+    region: 0,
+    rating: 'right',
+    pain: false,
+  });
   await repos.strengthExercises.put({
     id: 'custom_cable_fly',
     name: 'Cable fly',
@@ -256,9 +271,9 @@ describe('invalid backups', () => {
   });
 
   it('rejects a file from another app', () => {
-    expect(() => parseBackup({ app: 'Other', schemaVersion: 1, exportedAt: 'x', data: {} })).toThrow(
-      /envelope/,
-    );
+    expect(() =>
+      parseBackup({ app: 'Other', schemaVersion: 1, exportedAt: 'x', data: {} }),
+    ).toThrow(/envelope/);
     expect(() => parseBackup('nope')).toThrow(/envelope/);
   });
 

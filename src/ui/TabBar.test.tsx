@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { App } from '../App';
+import { AppShell } from '../App';
 
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <AppShell />
     </MemoryRouter>,
   );
 }
@@ -20,8 +20,13 @@ describe('tab bar', () => {
 
   it('marks the current tab', () => {
     renderAt('/lift');
-    expect(screen.getByRole('link', { name: 'Lift' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Lift' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'Today' })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
 
   it('redirects unknown paths to Today', () => {

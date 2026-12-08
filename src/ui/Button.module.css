@@ -1,0 +1,39 @@
+.button {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--green);
+  color: var(--on-green);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.danger {
+  background: var(--danger);
+  color: var(--paper);
+}
+
+.full {
+  width: 100%;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}

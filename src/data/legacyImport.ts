@@ -19,7 +19,11 @@ import { validateTables } from './validate';
 // Mirrors the checks in legacy/model.js > validate.
 
 // The only tables a legacy file owns. Import leaves every other table alone.
-const LEGACY_TABLES: TableName[] = ['stretchExercises', 'stretchRoutines', 'stretchFeedback'];
+const LEGACY_TABLES: TableName[] = [
+  'stretchExercises',
+  'stretchRoutines',
+  'stretchFeedback',
+];
 
 const isoDate = z.string().refine(isISODate, 'not a real date');
 
@@ -44,10 +48,12 @@ const legacyAdaptiveSchema = z.object({
 
 const legacySchema = z.object({
   version: z.literal(1),
-  custom: z.record(z.string(), stretchExerciseSchema.omit({ id: true })).refine(
-    (c) => Object.keys(c).length <= 200,
-    'a backup can contain up to 200 custom exercises',
-  ),
+  custom: z
+    .record(z.string(), stretchExerciseSchema.omit({ id: true }))
+    .refine(
+      (c) => Object.keys(c).length <= 200,
+      'a backup can contain up to 200 custom exercises',
+    ),
   routines: z.array(z.array(z.unknown()).max(60)).length(7),
   adaptive: legacyAdaptiveSchema.optional(),
 });
@@ -83,7 +89,11 @@ export function fromKickRange(raw: unknown, now: Date = new Date()): ParsedBacku
   const customIds = Object.keys(legacy.custom);
   for (const id of customIds) {
     if (!/^custom_[a-zA-Z0-9_-]{1,80}$/.test(id)) {
-      issues.push({ section: 'custom', path: id, message: 'custom exercise id is not valid' });
+      issues.push({
+        section: 'custom',
+        path: id,
+        message: 'custom exercise id is not valid',
+      });
     }
   }
   const knownIds = new Set([...seedStretches().map((s) => s.id), ...customIds]);

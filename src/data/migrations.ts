@@ -5,7 +5,10 @@ import { SCHEMA_VERSION } from './schemas';
  * Brings an older backup up to the current schema. Schema version 1 is the first,
  * so there is nothing to change yet. Add one step per version bump here.
  */
-export function migrateBackup(raw: { schemaVersion: number; data: Record<string, unknown> }) {
+export function migrateBackup(raw: {
+  schemaVersion: number;
+  data: Record<string, unknown>;
+}) {
   if (raw.schemaVersion > SCHEMA_VERSION) {
     throw new BackupError([
       {

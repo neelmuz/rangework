@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isISODate } from '../domain/dates';
+import { DEFAULT_INCREMENTS, INCREMENT_CLASSES, KG_PER_LB } from '../domain/units';
 
 export const SCHEMA_VERSION = 1;
 export const APP_ID = 'Rangework';
@@ -12,14 +13,17 @@ const isoDateTime = z
     'expected a date and time such as 2026-12-08T10:00:00.000Z',
   );
 
-const LB_TO_KG = 0.45359237;
 const LOAD_MESSAGE = 'loadKg must be present and match load and unit';
 
 /** A stored weight carries its canonical kg value, and the two agree. */
-function loadMatchesKg(row: { load?: number; unit: 'kg' | 'lb'; loadKg?: number }): boolean {
+function loadMatchesKg(row: {
+  load?: number;
+  unit: 'kg' | 'lb';
+  loadKg?: number;
+}): boolean {
   if (row.load === undefined) return true;
   if (row.loadKg === undefined) return false;
-  const expected = row.unit === 'kg' ? row.load : row.load * LB_TO_KG;
+  const expected = row.unit === 'kg' ? row.load : row.load * KG_PER_LB;
   return Math.abs(row.loadKg - expected) <= 0.05;
 }
 const weightUnit = z.enum(['kg', 'lb']);
@@ -28,12 +32,14 @@ const band = z.number().int().min(0).max(3);
 
 // Stretch sides follow the legacy rule: one of the single labels, or Left then Right.
 const SINGLE_SIDES = ['Both', 'Alternate', '30s each leg', '30s each foot'];
-export const sidesSchema = z.array(z.string()).refine(
-  (s) =>
-    (s.length === 1 && SINGLE_SIDES.includes(s[0])) ||
-    (s.length === 2 && s[0] === 'Left' && s[1] === 'Right'),
-  'invalid sides',
-);
+export const sidesSchema = z
+  .array(z.string())
+  .refine(
+    (s) =>
+      (s.length === 1 && SINGLE_SIDES.includes(s[0])) ||
+      (s.length === 2 && s[0] === 'Left' && s[1] === 'Right'),
+    'invalid sides',
+  );
 
 export const routineRowSchema = z.object({
   id: z.string().min(1),
@@ -57,19 +63,35 @@ export const profileSchema = z.object({
   experience: z.enum(['new', 'experienced']),
   equipment: z.object({
     keys: z.array(z.string()),
-    dumbbellMax: z.number().optional(),
-    dumbbellStep: z.number().optional(),
+    // Dumbbell values are in `unit`. Their step is the smallest dumbbell jump.
+    unit: weightUnit.optional(),
+    dumbbellMax: z.number().positive().optional(),
+    dumbbellStep: z.number().positive().optional(),
   }),
 });
 
+const incrementValues = z.object(
+  Object.fromEntries(INCREMENT_CLASSES.map((c) => [c, z.number().positive()])) as Record<
+    (typeof INCREMENT_CLASSES)[number],
+    z.ZodNumber
+  >,
+);
+
+// Fields added after the first release carry defaults, so older rows and backups still parse.
 export const settingsSchema = z.object({
   id: z.literal('app'),
   theme: z.enum(['system', 'light', 'dark']),
   units: weightUnit,
   weekStart: z.enum(['monday', 'sunday']),
+  increments: z
+    .object({ kg: incrementValues, lb: incrementValues })
+    .default(DEFAULT_INCREMENTS),
   autoAdvance: z.boolean(),
   sound: z.boolean(),
   vibration: z.boolean(),
+  stretchWarmupSec: z.number().int().min(0).max(600).default(300),
+  defaultHoldSec: z.number().int().min(5).max(600).default(30),
+  backupReminderDays: z.union([z.literal(0), z.literal(14), z.literal(30)]).default(14),
 });
 
 export const metaSchema = z.object({
@@ -81,6 +103,8 @@ export const metaSchema = z.object({
   importedBands: z.array(band).length(7).optional(),
   lastBackupAt: isoDateTime.optional(),
   onboardedAt: isoDateTime.optional(),
+  /** Set once the app has asked the browser for persistent storage. */
+  persistAskedAt: isoDateTime.optional(),
 });
 
 export const stretchExerciseSchema = z.object({

@@ -2,12 +2,16 @@ import type { z } from 'zod';
 import type { Table } from 'dexie';
 import { DEFAULT_SETTINGS } from '../config/app';
 import { db } from './db';
+import { todayISO } from '../domain/dates';
+import { defaultDraft, draftToRows } from '../domain/onboarding';
 import {
   SCHEMA_VERSION,
   TABLE_SCHEMAS,
   metaSchema,
+  profileSchema,
   settingsSchema,
   type Meta,
+  type Profile,
   type SettingsRow,
   type TableName,
 } from './schemas';
@@ -52,10 +56,15 @@ export async function getSettings(): Promise<SettingsRow> {
   return settingsSchema.parse(row ?? { id: 'app', ...DEFAULT_SETTINGS });
 }
 
-export async function saveSettings(patch: Partial<Omit<SettingsRow, 'id'>>): Promise<SettingsRow> {
-  const next = settingsSchema.parse({ ...(await getSettings()), ...patch });
-  await db.settings.put(next);
-  return next;
+export async function saveSettings(
+  patch: Partial<Omit<SettingsRow, 'id'>>,
+): Promise<SettingsRow> {
+  // One transaction, so two quick changes queue up instead of overwriting each other.
+  return db.transaction('rw', db.settings, async () => {
+    const next = settingsSchema.parse({ ...(await getSettings()), ...patch });
+    await db.settings.put(next);
+    return next;
+  });
 }
 
 export async function getMeta(): Promise<Meta> {
@@ -64,7 +73,26 @@ export async function getMeta(): Promise<Meta> {
 }
 
 export async function setMeta(patch: Partial<Omit<Meta, 'id'>>): Promise<Meta> {
-  const next = metaSchema.parse({ ...(await getMeta()), ...patch });
-  await db.meta.put(next);
-  return next;
+  return db.transaction('rw', db.meta, async () => {
+    const next = metaSchema.parse({ ...(await getMeta()), ...patch });
+    await db.meta.put(next);
+    return next;
+  });
+}
+
+/** The saved profile, or a default one if onboarding has not run. */
+export async function getProfile(now: Date = new Date()): Promise<Profile> {
+  const row = await db.profile.get('me');
+  if (row) return profileSchema.parse(row);
+  return draftToRows(defaultDraft(), todayISO(now), now.toISOString()).profile;
+}
+
+export async function updateProfile(
+  patch: Partial<Omit<Profile, 'id'>>,
+): Promise<Profile> {
+  return db.transaction('rw', db.profile, async () => {
+    const next = profileSchema.parse({ ...(await getProfile()), ...patch });
+    await db.profile.put(next);
+    return next;
+  });
 }

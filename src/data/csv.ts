@@ -34,7 +34,8 @@ export function liftSetsToCsv(
       .filter((s) => s.sessionId === session.id)
       .sort(
         (a, b) =>
-          (position.get(a.exerciseId) ?? 0) - (position.get(b.exerciseId) ?? 0) || a.order - b.order,
+          (position.get(a.exerciseId) ?? 0) - (position.get(b.exerciseId) ?? 0) ||
+          a.order - b.order,
       );
     for (const s of mine) {
       lines.push(

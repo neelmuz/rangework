@@ -1,4 +1,6 @@
 import {
+  WEEKDAY_NAMES,
+  weekdayOrder,
   addDays,
   daysBetween,
   isISODate,
@@ -96,5 +98,14 @@ describe('week helpers', () => {
     expect(weekIndex('2026-03-01', '2026-03-14')).toBe(2);
     expect(weekIndex('2026-12-28', '2027-01-04')).toBe(2);
     expect(weekIndex('2026-12-28', '2027-01-03')).toBe(1);
+  });
+});
+
+describe('weekday order', () => {
+  it('lists Monday first or Sunday first', () => {
+    expect(weekdayOrder('monday')).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(weekdayOrder('sunday')).toEqual([6, 0, 1, 2, 3, 4, 5]);
+    expect(WEEKDAY_NAMES[weekdayOrder('sunday')[0]]).toBe('Sunday');
+    expect(WEEKDAY_NAMES[0]).toBe('Monday');
   });
 });

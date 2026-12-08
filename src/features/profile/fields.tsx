@@ -1,0 +1,295 @@
+import type { BackupReminderDays, WeekStart, WeightUnit } from '../../config/app';
+import { WEEKDAY_NAMES, weekdayOrder } from '../../domain/dates';
+import { DUMBBELL_DEFAULTS, GOAL_TAGS, HOME_EQUIPMENT } from '../../domain/onboarding';
+import { DUMBBELL_STEP_CHOICES } from '../../domain/units';
+import { BANDS, STRETCH_REGIONS } from '../../data/seed';
+import { ChoiceChips, MultiChips } from '../../ui/Chips';
+import { Field } from '../../ui/Section';
+import { Stepper } from '../../ui/Stepper';
+import styles from './fields.module.css';
+
+// Form pieces used by both onboarding and Settings. Each takes plain values and callbacks.
+
+export function UnitFields(props: {
+  units: WeightUnit;
+  weekStart: WeekStart;
+  onUnits: (u: WeightUnit) => void;
+  onWeekStart: (w: WeekStart) => void;
+}) {
+  return (
+    <>
+      <Field label="Weight units">
+        <ChoiceChips
+          label="Weight units"
+          value={props.units}
+          onChange={props.onUnits}
+          options={[
+            { value: 'lb', label: 'Pounds (lb)' },
+            { value: 'kg', label: 'Kilograms (kg)' },
+          ]}
+        />
+      </Field>
+      <Field label="Week starts on">
+        <ChoiceChips
+          label="Week starts on"
+          value={props.weekStart}
+          onChange={props.onWeekStart}
+          options={[
+            { value: 'monday', label: 'Monday' },
+            { value: 'sunday', label: 'Sunday' },
+          ]}
+        />
+      </Field>
+    </>
+  );
+}
+
+export function GoalFields(props: {
+  regions: number[];
+  tags: string[];
+  onRegions: (r: number[]) => void;
+  onTags: (t: string[]) => void;
+}) {
+  return (
+    <>
+      <Field
+        label="Regions to focus on"
+        hint="A focus region comes up twice in each rotation. Pick none for an even spread."
+      >
+        <MultiChips
+          label="Regions to focus on"
+          values={props.regions}
+          onChange={props.onRegions}
+          options={STRETCH_REGIONS.map((r) => ({ value: r.index, label: r.title }))}
+        />
+      </Field>
+      <Field
+        label="Goals"
+        hint="Goals only change the order of regions and the wording on Today."
+      >
+        <MultiChips
+          label="Goals"
+          values={props.tags}
+          onChange={props.onTags}
+          options={GOAL_TAGS.map((t) => ({ value: t, label: t }))}
+        />
+      </Field>
+    </>
+  );
+}
+
+export function BandFields(props: {
+  bands: number[];
+  onChange: (bands: number[]) => void;
+}) {
+  return (
+    <div className={styles.bands}>
+      {STRETCH_REGIONS.map((region) => {
+        const current = props.bands[region.index] ?? 0;
+        return (
+          <fieldset key={region.index} className={styles.region}>
+            <legend>{region.title}</legend>
+            {BANDS.map((name, band) => (
+              <label key={name} className={styles.bandRow}>
+                <input
+                  type="radio"
+                  name={`band-${region.index}`}
+                  checked={current === band}
+                  onChange={() => {
+                    const next = [...props.bands];
+                    next[region.index] = band;
+                    props.onChange(next);
+                  }}
+                />
+                <span>
+                  <strong>{name}</strong>
+                  <span className={styles.bandHint}>{region.bandHints[band]}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        );
+      })}
+    </div>
+  );
+}
+
+export function StretchScheduleFields(props: {
+  target: number;
+  minutes: 10 | 15 | 20;
+  onTarget: (n: number) => void;
+  onMinutes: (m: 10 | 15 | 20) => void;
+}) {
+  return (
+    <>
+      <Field label="Stretch sessions per week">
+        <Stepper
+          label="stretch sessions per week"
+          value={props.target}
+          min={1}
+          max={7}
+          onChange={props.onTarget}
+        />
+      </Field>
+      <Field label="Session length">
+        <ChoiceChips
+          label="Session length"
+          value={props.minutes}
+          onChange={props.onMinutes}
+          options={[
+            { value: 10, label: '10 min' },
+            { value: 15, label: '15 min' },
+            { value: 20, label: '20 min' },
+          ]}
+        />
+      </Field>
+    </>
+  );
+}
+
+export function LiftScheduleFields(props: {
+  target: number;
+  days: number[];
+  weekStart: WeekStart;
+  onTarget: (n: number) => void;
+  onDays: (d: number[]) => void;
+}) {
+  return (
+    <>
+      <Field label="Lift sessions per week" hint="Set 0 to use the stretch track only.">
+        <Stepper
+          label="lift sessions per week"
+          value={props.target}
+          min={0}
+          max={6}
+          onChange={props.onTarget}
+        />
+      </Field>
+      {props.target > 0 ? (
+        <Field
+          label="Preferred days (optional)"
+          hint="Without days, the planner spreads sessions across the week."
+        >
+          <MultiChips
+            label="Preferred days"
+            values={props.days}
+            onChange={props.onDays}
+            options={weekdayOrder(props.weekStart).map((d) => ({
+              value: d,
+              label: WEEKDAY_NAMES[d].slice(0, 3),
+            }))}
+          />
+        </Field>
+      ) : null}
+    </>
+  );
+}
+
+export function ExperienceFields(props: {
+  value: 'new' | 'experienced';
+  onChange: (v: 'new' | 'experienced') => void;
+}) {
+  return (
+    <Field
+      label="Lifting experience"
+      hint="Experienced lifters can start at Phase 2 of the program."
+    >
+      <ChoiceChips
+        label="Lifting experience"
+        value={props.value}
+        onChange={props.onChange}
+        options={[
+          { value: 'new', label: 'New or returning' },
+          { value: 'experienced', label: 'Lifting regularly for 6+ months' },
+        ]}
+      />
+    </Field>
+  );
+}
+
+export function EquipmentFields(props: {
+  keys: string[];
+  units: WeightUnit;
+  dumbbellMax?: number;
+  dumbbellStep?: number;
+  onKeys: (keys: string[]) => void;
+  onDumbbells: (max: number, step: number) => void;
+}) {
+  const defaults = DUMBBELL_DEFAULTS[props.units];
+  const max = props.dumbbellMax ?? defaults.max;
+  const step = props.dumbbellStep ?? defaults.step;
+  const hasDumbbells = props.keys.includes('dumbbell');
+  const stepChoices = [...new Set([...DUMBBELL_STEP_CHOICES[props.units], step])].sort(
+    (a, b) => a - b,
+  );
+  return (
+    <>
+      <Field
+        label="Home equipment"
+        hint="Home sessions use only what you tick. Pick nothing for bodyweight only."
+      >
+        <MultiChips
+          label="Home equipment"
+          values={props.keys}
+          onChange={(keys) => {
+            props.onKeys(keys);
+            if (keys.includes('dumbbell') && !hasDumbbells) props.onDumbbells(max, step);
+          }}
+          options={HOME_EQUIPMENT.map((e) => ({ value: e.key, label: e.label }))}
+        />
+      </Field>
+      {hasDumbbells ? (
+        <>
+          <Field label="Heaviest dumbbell">
+            <Stepper
+              label="heaviest dumbbell"
+              value={max}
+              min={step}
+              max={props.units === 'kg' ? 100 : 200}
+              step={step}
+              format={(v) => `${v} ${props.units}`}
+              onChange={(v) => props.onDumbbells(v, step)}
+            />
+          </Field>
+          <Field
+            label="Smallest dumbbell jump"
+            hint="The gap between two dumbbell sizes."
+          >
+            <ChoiceChips
+              label="Smallest dumbbell jump"
+              value={step}
+              onChange={(s) => props.onDumbbells(max, s)}
+              options={stepChoices.map((s) => ({
+                value: s,
+                label: `${s} ${props.units}`,
+              }))}
+            />
+          </Field>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+export function ReminderFields(props: {
+  value: BackupReminderDays;
+  onChange: (v: BackupReminderDays) => void;
+}) {
+  return (
+    <Field
+      label="Backup reminder"
+      hint="Your data lives on this device only. A backup file protects it."
+    >
+      <ChoiceChips
+        label="Backup reminder"
+        value={props.value}
+        onChange={props.onChange}
+        options={[
+          { value: 14, label: 'Every 2 weeks' },
+          { value: 30, label: 'Every month' },
+          { value: 0, label: 'Off' },
+        ]}
+      />
+    </Field>
+  );
+}

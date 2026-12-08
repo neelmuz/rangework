@@ -1,24 +1,38 @@
+import { DEFAULT_INCREMENTS, type Increments } from '../domain/units';
+
 export const APP_NAME = 'Rangework';
 export const APP_SHORT_NAME = 'Rangework';
 
 export type ThemeSetting = 'system' | 'light' | 'dark';
 export type WeightUnit = 'kg' | 'lb';
 export type WeekStart = 'monday' | 'sunday';
+/** Days between backup reminders. 0 turns the reminder off. */
+export type BackupReminderDays = 0 | 14 | 30;
 
 export interface Settings {
   theme: ThemeSetting;
   units: WeightUnit;
   weekStart: WeekStart;
+  increments: Increments;
   autoAdvance: boolean;
   sound: boolean;
   vibration: boolean;
+  /** Seconds of easy movement before the first stretch. */
+  stretchWarmupSec: number;
+  /** Hold time for a new stretch. */
+  defaultHoldSec: number;
+  backupReminderDays: BackupReminderDays;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   units: 'lb',
   weekStart: 'monday',
+  increments: DEFAULT_INCREMENTS,
   autoAdvance: true,
   sound: true,
   vibration: true,
+  stretchWarmupSec: 300,
+  defaultHoldSec: 30,
+  backupReminderDays: 14,
 };
