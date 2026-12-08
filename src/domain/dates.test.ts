@@ -1,5 +1,7 @@
 import {
   WEEKDAY_NAMES,
+  calendarWeekIndex,
+  sameCalendarWeek,
   weekdayOrder,
   addDays,
   daysBetween,
@@ -107,5 +109,47 @@ describe('weekday order', () => {
     expect(weekdayOrder('sunday')).toEqual([6, 0, 1, 2, 3, 4, 5]);
     expect(WEEKDAY_NAMES[weekdayOrder('sunday')[0]]).toBe('Sunday');
     expect(WEEKDAY_NAMES[0]).toBe('Monday');
+  });
+});
+
+describe('calendarWeekIndex', () => {
+  it('counts calendar weeks, with week 1 holding the start date', () => {
+    // 2026-01-07 is a Wednesday. Its Monday week runs 01-05 to 01-11.
+    expect(calendarWeekIndex('2026-01-07', '2026-01-07')).toBe(1);
+    expect(calendarWeekIndex('2026-01-07', '2026-01-05')).toBe(1);
+    expect(calendarWeekIndex('2026-01-07', '2026-01-11')).toBe(1);
+    expect(calendarWeekIndex('2026-01-07', '2026-01-12')).toBe(2);
+    expect(calendarWeekIndex('2026-01-07', '2026-02-16')).toBe(7);
+  });
+
+  it('returns 0 before the week of the start date', () => {
+    expect(calendarWeekIndex('2026-01-07', '2026-01-04')).toBe(0);
+    expect(calendarWeekIndex('2026-01-07', '2025-12-01')).toBe(0);
+  });
+
+  it('follows a Sunday week start', () => {
+    // Sunday weeks: 01-04 to 01-10, then 01-11 to 01-17.
+    expect(calendarWeekIndex('2026-01-07', '2026-01-04', 'sunday')).toBe(1);
+    expect(calendarWeekIndex('2026-01-07', '2026-01-10', 'sunday')).toBe(1);
+    expect(calendarWeekIndex('2026-01-07', '2026-01-11', 'sunday')).toBe(2);
+    expect(calendarWeekIndex('2026-01-07', '2026-01-03', 'sunday')).toBe(0);
+  });
+
+  it('is not thrown off by DST or the new year', () => {
+    // US spring forward is on Sunday 2026-03-08, which ends the Monday week of 03-02.
+    expect(calendarWeekIndex('2026-03-04', '2026-03-08')).toBe(1);
+    expect(calendarWeekIndex('2026-03-04', '2026-03-09')).toBe(2);
+    expect(calendarWeekIndex('2026-12-30', '2027-01-03')).toBe(1);
+    expect(calendarWeekIndex('2026-12-30', '2027-01-04')).toBe(2);
+  });
+});
+
+describe('sameCalendarWeek', () => {
+  it('compares weeks from the week start day', () => {
+    expect(sameCalendarWeek('2026-02-02', '2026-02-08')).toBe(true);
+    expect(sameCalendarWeek('2026-02-08', '2026-02-09')).toBe(false);
+    // The same two days fall in one week when weeks start on Sunday.
+    expect(sameCalendarWeek('2026-02-08', '2026-02-09', 'sunday')).toBe(true);
+    expect(sameCalendarWeek('2026-02-07', '2026-02-08', 'sunday')).toBe(false);
   });
 });

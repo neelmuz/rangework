@@ -82,3 +82,26 @@ export const WEEKDAY_NAMES = [
 export function weekdayOrder(weekStart: WeekStart = 'monday'): number[] {
   return weekStart === 'sunday' ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
 }
+
+/**
+ * 1-based week counted in calendar weeks (from the week start day), where week 1 is the
+ * week that holds `startIso`. Returns 0 before that week. The strength program uses this:
+ * its week 1 is the calendar week of the first logged lift session.
+ */
+export function calendarWeekIndex(
+  startIso: string,
+  iso: string,
+  weekStart: WeekStart = 'monday',
+): number {
+  const days = daysBetween(weekStartOf(startIso, weekStart), weekStartOf(iso, weekStart));
+  return days < 0 ? 0 : Math.floor(days / 7) + 1;
+}
+
+/** True when both dates fall in the same calendar week. */
+export function sameCalendarWeek(
+  a: string,
+  b: string,
+  weekStart: WeekStart = 'monday',
+): boolean {
+  return weekStartOf(a, weekStart) === weekStartOf(b, weekStart);
+}

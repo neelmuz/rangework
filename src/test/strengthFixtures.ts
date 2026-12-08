@@ -1,0 +1,31 @@
+import { DEFAULT_PROGRAM } from '../config/program';
+import { LADDERS, STRENGTH_EXERCISES } from '../data/seed';
+import type { StrengthExerciseInfo, EngineContext } from '../domain/strength/types';
+import { DEFAULT_INCREMENTS } from '../domain/units';
+
+/** A seed exercise in the shape the engine takes. */
+export function ex(id: string): StrengthExerciseInfo {
+  const e = STRENGTH_EXERCISES.find((x) => x.id === id);
+  if (!e) throw new Error(`No seed exercise ${id}`);
+  return {
+    id: e.id,
+    kind: e.kind,
+    scheme: e.scheme,
+    failureSetMode: e.failureSetMode,
+    incrementClass: e.incrementClass,
+    equipment: e.equipment,
+    ladder: e.ladder,
+  };
+}
+
+/** The default engine context: pounds, the owner's program, Monday weeks, the seed ladders. */
+export function ctx(over: Partial<EngineContext> = {}): EngineContext {
+  return {
+    program: DEFAULT_PROGRAM,
+    increments: DEFAULT_INCREMENTS,
+    unit: 'lb',
+    weekStart: 'monday',
+    ladders: LADDERS,
+    ...over,
+  };
+}

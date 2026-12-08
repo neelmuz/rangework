@@ -1,4 +1,5 @@
 import { DEFAULT_INCREMENTS, type Increments } from '../domain/units';
+import { DEFAULT_PROGRAM, type ProgramConfig } from './program';
 
 export const APP_NAME = 'Rangework';
 export const APP_SHORT_NAME = 'Rangework';
@@ -22,6 +23,7 @@ export interface Settings {
   /** Hold time for a new stretch. */
   defaultHoldSec: number;
   backupReminderDays: BackupReminderDays;
+  program: ProgramConfig;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,4 +37,5 @@ export const DEFAULT_SETTINGS: Settings = {
   stretchWarmupSec: 300,
   defaultHoldSec: 30,
   backupReminderDays: 14,
+  program: DEFAULT_PROGRAM,
 };

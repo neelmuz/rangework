@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isISODate } from '../domain/dates';
+import { DEFAULT_PROGRAM } from '../config/program';
 import { DEFAULT_INCREMENTS, INCREMENT_CLASSES, KG_PER_LB } from '../domain/units';
 
 export const SCHEMA_VERSION = 1;
@@ -77,6 +78,28 @@ const incrementValues = z.object(
   >,
 );
 
+const phaseSchema = z.object({
+  sets: z.number().int().min(1).max(10),
+  reps: z.number().int().min(1).max(30),
+  weeks: z.number().int().min(1).max(52).optional(),
+});
+
+const programSchema = z.object({
+  phases: z.tuple([phaseSchema, phaseSchema, phaseSchema]),
+  failureFrequency: z.enum(['every_other', 'every', 'off']),
+  exercisesPerSession: z.union([z.literal(3), z.literal(4)]),
+  restSec: z.object({
+    early: z.number().int().min(0).max(600),
+    phase3Compound: z.number().int().min(0).max(600),
+    phase3Isolation: z.number().int().min(0).max(600),
+    ladder: z.number().int().min(0).max(600),
+  }),
+  phaseJump: z.object({
+    toPhase2: z.number().min(1).max(2),
+    toPhase3: z.number().min(1).max(2),
+  }),
+});
+
 // Fields added after the first release carry defaults, so older rows and backups still parse.
 export const settingsSchema = z.object({
   id: z.literal('app'),
@@ -92,6 +115,7 @@ export const settingsSchema = z.object({
   stretchWarmupSec: z.number().int().min(0).max(600).default(300),
   defaultHoldSec: z.number().int().min(5).max(600).default(30),
   backupReminderDays: z.union([z.literal(0), z.literal(14), z.literal(30)]).default(14),
+  program: programSchema.default(() => structuredClone(DEFAULT_PROGRAM)),
 });
 
 export const metaSchema = z.object({
@@ -172,12 +196,17 @@ export const exerciseStateSchema = z
     load: z.number().min(0).optional(),
     unit: weightUnit,
     loadKg: z.number().min(0).optional(),
+    // Bodyweight work: target reps per set, or target seconds for a hold. Load work: unused.
     progress: z.number().min(0),
     stallCount: z.number().int().min(0),
     lastIncreaseDate: isoDate.optional(),
     notes: z.string(),
     ladderLevel: z.number().int().min(1).optional(),
     bandLevel: z.number().int().min(0).optional(),
+    /** The program phase the stored load belongs to. */
+    phase: z.number().int().min(1).optional(),
+    /** The load actually lifted in the last session. A phase jump starts from it. */
+    lastWorkingLoad: z.number().min(0).optional(),
   })
   .refine(loadMatchesKg, { message: LOAD_MESSAGE, path: ['loadKg'] });
 

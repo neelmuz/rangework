@@ -1,6 +1,11 @@
 # Progress
 
-Next phase: **4**
+Next phase: **4** (in progress: 4a done, 4b is next)
+
+### Phase 4 in progress
+
+- 4a done: `src/config/program.ts` (the owner program and bodyweight conventions), `Settings.program` with a zod default, `exerciseState.phase` and `lastWorkingLoad`, `calendarWeekIndex`, and `src/domain/strength/` (`program`, `increments`, `warmup`, `e1rm` with PRs, `volume`, `prescription`, `progression`, `types`). Tests: every TRAINING_RULES 2 rule, band and ladder rules, a hand-worked 10-week simulation at 3 sessions a week and at 2, and schema compatibility. 790 tests pass.
+- 4b next: exercise picker, lift and stretch queues, week plan and re-planning.
 
 ## Completed phases
 
