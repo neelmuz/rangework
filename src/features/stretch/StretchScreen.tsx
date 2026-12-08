@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { STRETCH_REGIONS } from '../../data/seed';
 import { resetRoutine } from '../../data/stretch';
 import { todayISO } from '../../domain/dates';
@@ -28,7 +28,14 @@ export function StretchScreen() {
   const ctx = useStretchContext();
   const navigate = useNavigate();
   // null means "follow the suggestion". A tap on a chip picks a region for this visit.
-  const [picked, setPicked] = useState<SessionRegion | null>(null);
+  // The editor sends the user back here with the region they were editing.
+  const location = useLocation();
+  const [picked, setPicked] = useState<SessionRegion | null>(() => {
+    const from = (location.state as { region?: unknown } | null)?.region;
+    return typeof from === 'number' && Number.isInteger(from) && from >= 0 && from <= 6
+      ? from
+      : null;
+  });
   const [confirmReset, setConfirmReset] = useState(false);
   const [problem, setProblem] = useState('');
 
@@ -102,12 +109,21 @@ export function StretchScreen() {
             {problem}
           </p>
         ) : null}
+        {quick ? null : (
+          <Button variant="secondary" onClick={() => navigate(`/stretch/edit/${region}`)}>
+            Edit routine
+          </Button>
+        )}
         {plan.manual && !quick ? (
           <Button variant="secondary" onClick={() => setConfirmReset(true)}>
             Suggested routine
           </Button>
         ) : null}
       </Section>
+
+      <Link to="/stretch/library" className={layout.linkRow}>
+        Stretch library
+      </Link>
 
       <div className={styles.footer}>
         <Button full onClick={() => navigate(`/stretch/session/${region}`)}>

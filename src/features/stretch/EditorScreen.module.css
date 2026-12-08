@@ -1,0 +1,92 @@
+.rows {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--line);
+}
+
+.info {
+  display: grid;
+  gap: 2px;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+
+.tools button {
+  min-height: var(--tap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.tools button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tools button:focus-visible,
+.pick:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+.search {
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.pick {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer {
+  position: sticky;
+  /* Sit above the fixed tab bar. */
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  background: var(--paper);
+}

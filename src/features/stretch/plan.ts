@@ -211,3 +211,27 @@ export function stretchDetails(
     custom: true,
   };
 }
+
+/** Every stretch the user can pick: the 45 seed stretches, then custom ones. */
+export function libraryItems(custom: StretchExercise[]): StretchDetails[] {
+  const seed = seedStretches()
+    .map((s) => stretchDetails(s.id, custom))
+    .filter((d): d is StretchDetails => d !== undefined);
+  const own = custom
+    .map((c) => stretchDetails(c.id, custom))
+    .filter((d): d is StretchDetails => d !== undefined);
+  return [...seed, ...own];
+}
+
+/** Case-insensitive search over name and target. An empty query keeps everything. */
+export function searchLibrary(items: StretchDetails[], query: string): StretchDetails[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return items;
+  return items.filter((i) => `${i.name} ${i.target}`.toLowerCase().includes(q));
+}
+
+/** Pose pictures a custom stretch can use. Each seed stretch has its own drawing. */
+export const POSE_OPTIONS: { value: string; label: string }[] = [
+  { value: 'custom', label: 'Plain standing figure' },
+  ...seedStretches().map((s) => ({ value: s.pose, label: s.name })),
+];

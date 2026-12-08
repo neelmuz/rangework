@@ -1,0 +1,31 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field input,
+.field textarea,
+.field select {
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.footer {
+  position: sticky;
+  /* Sit above the fixed tab bar. */
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  background: var(--paper);
+}

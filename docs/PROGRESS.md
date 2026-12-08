@@ -1,12 +1,6 @@
 # Progress
 
-Next phase: **3** (in progress: 3a and 3b done, 3c is next)
-
-### Phase 3 in progress
-
-- 3a done: `src/domain/stretch/` (bands, routine generation, session steps, timer, region suggestion), `src/data/stretch.ts` (save and reset routines, custom stretches, sessions, feedback), `src/features/stretch/plan.ts` and `hooks.ts`.
-- 3b done: Stretch home (`StretchScreen`), session player (`SessionRoute`), feedback screen, pose art (`pose.ts`, `PoseGuide.tsx`), deadline timer hook, wake lock, chime and vibration. The tab bar hides in a session. 474 tests pass. Chrome check on `vite preview` with real timers: a 3-step session auto-advanced, the tab bar was hidden, the session was recorded (16 s), "Too hard" saved and the screen said "Next week uses Beginner", no off-origin request, 9 precache entries and an activated service worker. Not checked: real offline reload (the extension cannot go offline).
-- 3c next: library, custom stretches, routine editor.
+Next phase: **4**
 
 ## Completed phases
 
@@ -43,8 +37,31 @@ Next phase: **3** (in progress: 3a and 3b done, 3c is next)
 - Results: `npm run check` passes with 167 tests in 11 files and 0 lint warnings. `npm run build` passes (14 precache entries, 556 KiB, one chunk over 500 kB). The reviewer's 6 bugs for this phase are fixed (see Decisions).
 - Browser check in Chrome on `vite preview`: the old service worker showed "Update ready", Reload loaded the new build, onboarding ran 8 steps and finished, the tab bar appeared, a reload skipped onboarding, kilograms and Sunday week start persisted in IndexedDB, theme switched to dark and back, all buttons measured 48 px tall. Not checked in a browser: file export and import, CSV export, reset (these have unit tests). Not checked at 360 px: the window did not resize.
 
+### Phase 3: stretch track
+
+- `src/domain/stretch/`: `bands.ts` (band 0 to 3, `levelFor`, `adjust`), `routine.ts` (`generateRoutine`, `generateQuickFullBody`, `pickIds`, `totalSeconds`, the time cap), `session.ts` (`warmupIdsFor`, `buildSteps`), `timer.ts` (deadline maths, `formatClock`), `suggest.ts` (`suggestRegion`).
+- `src/data/stretch.ts`: manual routines, custom stretches (checked, one message per bad field, delete also cleans routines), sessions, feedback.
+- `src/features/stretch/`: `StretchScreen` (region picker, routine card, Start), `SessionRoute` (player), `FeedbackScreen`, `LibraryScreen`, `CustomStretchForm`, `EditorScreen`, `PoseGuide` plus `pose.ts`, hooks for the deadline timer and wake lock, `signals.ts` (chime, vibration), `plan.ts` (builds what a screen shows).
+- Settings: the warm-up stepper is now 0 to 300 s in steps of 60.
+- Results: `npm run check` passes with 516 tests in 22 files and 0 lint warnings. `npm run build` passes (14 precache entries, 605 KiB).
+- Chrome check on `vite preview` with real timers: a 3-step session auto-advanced, the tab bar was hidden, the session was recorded (16 s), "Too hard" saved and the screen said "Next week uses Beginner", no off-origin request, 9 precache entries and an activated service worker. The library listed 45 stretches, search and the detail view worked, the editor added a stretch. Not checked in a browser: a real offline reload (the extension cannot go offline), saving in the editor, the custom stretch form, and widths of 360 and 430 px.
+
 ## Decisions
 
+- Generated routines are computed, not stored. A `stretchRoutines` row means "the user edited this region". A row with `manual: false` (from a Kick Range import) is ignored. "Suggested routine" deletes the row. A change to session length or warm-up applies at once, so there is no weekly sync step.
+- The band for a region is `levelFor(profile.bands[region], feedback, week)`. The week is `weekIndex(meta.stretchStartDate, today)`, at least 1. Feedback in week N changes the band from week N+1, as in legacy. One rating per region per week (`w<week>-r<region>`). A second rating replaces the first.
+- Today's region (until the Phase 4 queue): the region after the last normal session, wrapping 6 to 0. With no history, the first goal region, else 0. Quick sessions do not move it. Goal weighting and weekly targets are Phase 4.
+- Session length: 10, 15 and 20 minutes give 3, 4 and 5 stretches. Seed pools hold 4 or 5 stretches, so a longer session fills from easier bands first, then harder ones. Holds are 30, 30, 40, 45 s by band. Dynamic stretches keep their own seconds. The legacy cap takes 5 s off the first row above 30 s until warm-up plus stretches fit, and stops when nothing is left to trim (a 10-minute session with a 300 s warm-up can run a little over).
+- Warm-up is one 60 s step per minute of `stretchWarmupSec`, up to 5, using the legacy warm-up ids by region. Settings values above 300 act as 300.
+- Quick full body: the first stretch of the band pool for regions 0, 1, 2, 4, 5, 20 s holds, 1 round. It is not editable, has no feedback screen, and records a session with `quick: true`. `stretchSessions.quick` is optional, and missing means false.
+- Timer: stores a deadline, ticks every 200 ms and on `visibilitychange`, so a tab that was throttled catches up. Auto-advance (setting, default on) starts the next step at 0. With it off the timer waits at 0:00 with Repeat and Next. Next and Back load the step but do not start it. Chime is a 660 Hz oscillator made on the device. Vibration uses `navigator.vibrate` when it exists. The wake lock is asked for while the timer runs and again after the tab returns.
+- Session progress is not saved if the user leaves mid-session (as in legacy). A finished session writes a `stretchSessions` row with the real elapsed seconds.
+- Pose art is a typed coordinate table plus a React component. It builds SVG as JSX, with no HTML strings. It sits on a fixed light card so it reads in both themes. Tests check that all 45 seed stretches have their own drawing and that every point is inside the picture.
+- The routine editor reorders with Up and Down buttons. SPEC says drag handle. Buttons are accessible and easy to test. Drag can come in Phase 8. Hold time is 5 to 600 s in steps of 5, rounds 1 to 10, and a routine holds up to 60 rows (legacy limits). Saving always marks the routine as edited, even with no changes (legacy did too).
+- A stretch with sides like "30s each leg" keeps them. The editor offers the three standard side choices plus the row's own.
+- A custom stretch's default hold time comes from Settings. Delete is for custom stretches only.
+- The feedback screen computes "Next week uses ..." from the rating just saved. Reading it from live data showed the old band for a moment (a flaky test caught this).
+- The seed text "Cat–cow mobility" had an en dash. It is now "Cat-cow mobility", to follow the UI style rule.
 - Phase 2 dependency: `dexie-react-hooks` (live queries so screens update when rows change).
 - Increments are stored per unit (`settings.increments.kg` and `.lb`). Switching units never turns a 5 lb jump into 2.27 kg. The smallest dumbbell jump is `profile.equipment.dumbbellStep`. There is no separate setting for it.
 - Dumbbell sizes are never converted. They are physical, so they stay in the unit chosen in `profile.equipment.unit` when the display unit changes. A "Dumbbell unit" choice on the equipment screen switches it and restarts the sizes from that unit's defaults. Unticking dumbbells drops the sizes. The helpers are in `src/domain/onboarding.ts` (`normalizeEquipment`, `withEquipmentKeys`, `withDumbbellMax`, `withDumbbellStep`, `withDumbbellUnit`). The earlier converting helper was lossy and is removed.
@@ -96,5 +113,7 @@ Next phase: **3** (in progress: 3a and 3b done, 3c is next)
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
 - The backup reminder banner on Today is Phase 6. The setting exists now.
 - Check Phase 2 screens at 360 px and 430 px, and confirm file export, import and CSV on a phone. Phase 8 does the full visual pass.
+- The "lift, then stretch" rule (30 s by 2 holds for muscles trained that day, SPEC 4) needs the lift schedule. It belongs with Phases 4 and 6.
+- Phase 3 gaps: no drag handle in the editor, no saved session progress, and warm-up cannot be edited per routine. Not checked at 360 and 430 px.
 - Phase 2 review nits left: radio chips have no arrow-key handling or roving tabindex, focus does not move to the step heading on Next, `preferredLiftDays` is not limited by `liftTarget`, domain files import types from `data/schemas`.
 - Phase 0 and 1 review nits still open: CSV cells that start with `=`, `+`, `-` or `@` are not neutralised for spreadsheets, and the years 0 to 99 date edge case.

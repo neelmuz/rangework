@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BANDS } from '../../data/seed';
+import type { StretchFeedback } from '../../data/schemas';
 import { saveFeedback } from '../../data/stretch';
 import type { Rating } from '../../domain/stretch/bands';
 import { Button } from '../../ui/Button';
@@ -27,21 +28,28 @@ const CHOICES: { rating: Rating; label: string }[] = [
 /** After a session: one rating per region per week. It changes next week's band. */
 export function FeedbackScreen({ ctx, region, regionTitle, week, today, onDone }: Props) {
   const [pain, setPain] = useState(false);
-  const [saved, setSaved] = useState<Rating | null>(null);
+  const [savedRow, setSavedRow] = useState<StretchFeedback | null>(null);
+  const saved = savedRow?.rating ?? null;
   const [error, setError] = useState('');
 
   async function rate(rating: Rating) {
     setError('');
     try {
-      await saveFeedback({ week, region, rating, pain, date: today });
-      setSaved(rating);
+      setSavedRow(await saveFeedback({ week, region, rating, pain, date: today }));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save your rating.');
     }
   }
 
-  // The stored feedback updates live, so this reflects the rating just saved.
-  const nextBand = BANDS[bandForRegion(ctx, region, week + 1)];
+  // Use the rating just saved. The live data catches up a moment later, and reading it
+  // here could show the old band for a split second.
+  const withSaved: StretchContext = savedRow
+    ? {
+        ...ctx,
+        feedback: [...ctx.feedback.filter((f) => f.id !== savedRow.id), savedRow],
+      }
+    : ctx;
+  const nextBand = BANDS[bandForRegion(withSaved, region, week + 1)];
 
   return (
     <div className={styles.screen}>

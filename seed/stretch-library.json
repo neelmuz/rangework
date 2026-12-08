@@ -923,7 +923,7 @@
    "secs": 40
   },
   "catcow": {
-   "name": "Cat–cow mobility",
+   "name": "Cat-cow mobility",
    "target": "Spine",
    "level": 0,
    "pose": "catcow",
