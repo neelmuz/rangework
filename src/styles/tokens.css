@@ -30,7 +30,7 @@
   color-scheme: light;
 }
 
-/* Dark theme keeps the same hues. Text pairs are at least 4.5:1. */
+/* Dark theme keeps the same hues. Contrast is not measured yet. Phase 8 checks AA. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --ink: #e8efe6;

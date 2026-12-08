@@ -7,6 +7,7 @@ export function UpdatePrompt() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(url, registration) {
+      if (!import.meta.env.DEV) return;
       console.log('[pwa] service worker registered', url, registration?.scope);
     },
     onRegisterError(error) {
