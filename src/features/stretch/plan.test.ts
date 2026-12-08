@@ -202,11 +202,30 @@ describe('buildPlan', () => {
 });
 
 describe('today region', () => {
-  it('starts at the first goal region, else region 0', () => {
+  it('starts at region 0 when there is no history, goals or not', () => {
     expect(todaysRegion(makeContext())).toBe(0);
     const ctx = makeContext();
     ctx.profile.goalRegions = [4, 2];
-    expect(todaysRegion(ctx)).toBe(2);
+    expect(todaysRegion(ctx)).toBe(0);
+  });
+
+  it('gives a goal region two turns in each rotation', () => {
+    const ctx = makeContext();
+    ctx.profile.goalRegions = [4];
+    // Queue: 0, 4, 1, 2, 3, 4, 5, 6. After region 3 the next stop is the second 4.
+    ctx.sessions = [session('ss-1', '2026-11-30', 3)];
+    expect(todaysRegion(ctx)).toBe(4);
+    // After a run of 0, 4, 1, 2, 3, 4 the rotation reaches 5.
+    ctx.sessions = [0, 4, 1, 2, 3, 4].map((r, i) =>
+      session('ss-' + i, '2026-11-0' + (i + 1), r),
+    );
+    expect(todaysRegion(ctx)).toBe(5);
+  });
+
+  it('continues from a region picked by hand', () => {
+    const ctx = makeContext();
+    ctx.sessions = [session('ss-1', '2026-11-28', 0), session('ss-2', '2026-11-29', 5)];
+    expect(todaysRegion(ctx)).toBe(6);
   });
 
   it('follows the most recent normal session', () => {

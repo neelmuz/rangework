@@ -8,7 +8,7 @@ import {
   type RoutineRow,
 } from '../../domain/stretch/routine';
 import type { SessionRegion } from '../../domain/stretch/session';
-import { suggestRegion } from '../../domain/stretch/suggest';
+import { buildStretchQueue, nextInQueue } from '../../domain/schedule/queue';
 import { BANDS, STRETCH_REGIONS, STRETCH_SOURCES, seedStretches } from '../../data/seed';
 import type {
   Meta,
@@ -79,8 +79,24 @@ export function lastRegion(sessions: StretchSession[]): number | undefined {
   return last?.region;
 }
 
+/** Regions done in normal sessions, oldest first. Quick sessions and unfinished ones do not count. */
+export function regionsDone(sessions: StretchSession[]): number[] {
+  return sessions
+    .filter((s) => s.completed && !s.quick)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+    .map((s) => s.region);
+}
+
+/**
+ * The next region in the rotation: the 7 regions in order, each goal region twice. It follows
+ * what was done, so a missed day never skips a region and a region picked by hand moves the
+ * rotation on from there.
+ */
 export function todaysRegion(ctx: StretchContext): number {
-  return suggestRegion(lastRegion(ctx.sessions), ctx.profile.goalRegions);
+  return nextInQueue(
+    buildStretchQueue(ctx.profile.goalRegions),
+    regionsDone(ctx.sessions),
+  );
 }
 
 /** The stored edit for a region, or undefined when the suggested routine applies. */

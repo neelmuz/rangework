@@ -6,3 +6,4 @@ export * from './progression';
 export * from './types';
 export * from './volume';
 export * from './warmup';
+export * from './picker';

@@ -1,5 +1,6 @@
 import { DEFAULT_PROGRAM } from '../config/program';
 import { LADDERS, STRENGTH_EXERCISES } from '../data/seed';
+import type { PickExercise } from '../domain/strength/picker';
 import type { StrengthExerciseInfo, EngineContext } from '../domain/strength/types';
 import { DEFAULT_INCREMENTS } from '../domain/units';
 
@@ -29,3 +30,17 @@ export function ctx(over: Partial<EngineContext> = {}): EngineContext {
     ...over,
   };
 }
+
+/** The whole seed catalog in the shape the picker takes. */
+export const CATALOG: PickExercise[] = STRENGTH_EXERCISES.map((e) => ({
+  ...ex(e.id),
+  focus: e.focus,
+  location: e.location,
+  homeAlternatives: e.homeAlternatives,
+}));
+
+export const byId = (id: string) => {
+  const found = CATALOG.find((e) => e.id === id);
+  if (!found) throw new Error('No seed exercise ' + id);
+  return found;
+};

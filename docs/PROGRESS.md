@@ -1,11 +1,6 @@
 # Progress
 
-Next phase: **4** (in progress: 4a done, 4b is next)
-
-### Phase 4 in progress
-
-- 4a done: `src/config/program.ts` (the owner program and bodyweight conventions), `Settings.program` with a zod default, `exerciseState.phase` and `lastWorkingLoad`, `calendarWeekIndex`, and `src/domain/strength/` (`program`, `increments`, `warmup`, `e1rm` with PRs, `volume`, `prescription`, `progression`, `types`). Tests: every TRAINING_RULES 2 rule, band and ladder rules, a hand-worked 10-week simulation at 3 sessions a week and at 2, and schema compatibility. 790 tests pass.
-- 4b next: exercise picker, lift and stretch queues, week plan and re-planning.
+Next phase: **5**
 
 ## Completed phases
 
@@ -50,6 +45,16 @@ Next phase: **4** (in progress: 4a done, 4b is next)
 - Settings: the warm-up stepper is now 0 to 300 s in steps of 60.
 - Results: `npm run check` passes with 536 tests in 23 files and 0 lint warnings. `npm run build` passes (14 precache entries, 606 KiB). The reviewer's Phase 3 bugs are fixed (see Decisions).
 - Chrome check on `vite preview` with real timers: a 3-step session auto-advanced, the tab bar was hidden, the session was recorded (16 s), "Too hard" saved and the screen said "Next week uses Beginner", no off-origin request, 9 precache entries and an activated service worker. The library listed 45 stretches, search and the detail view worked, the editor added a stretch. Not checked in a browser: a real offline reload (the extension cannot go offline), saving in the editor, the custom stretch form, and widths of 360 and 430 px.
+
+### Phase 4: strength engine (logic only)
+
+- `src/config/program.ts`: the owner program as editable numbers (`ProgramConfig`, defaults, bodyweight conventions, bar weights). `Settings.program` carries it with a zod default, so old rows and backups parse.
+- `exerciseState` gains optional `phase` and `lastWorkingLoad`. `domain/dates.ts` gains `calendarWeekIndex` and `sameCalendarWeek`.
+- `src/domain/strength/`: `program` (program week, phase, failure week, rest), `increments`, `prescription` (sets, reps, load, rest, failure set, phase jump), `progression` (double progression, phase 3 weekly rule, stalls, bands, ladders, bodyweight reps), `warmup`, `e1rm` (e1RM, records, PR detection), `volume` (weekly sets per muscle), `picker`.
+- `src/domain/schedule/`: `queue` (lift and stretch rotations, `nextInQueue`, `upcoming`) and `week` (`planWeek`).
+- The Stretch tab's "today's region" now comes from the stretch queue. Phase 3's `suggestRegion` is gone.
+- Results: `npm run check` passes with 880 tests in 34 files and 0 lint warnings, stable over three runs. `npm run build` passes (14 precache entries, 607 KiB). No UI changed, so there is no browser check.
+- Tests: every line of TRAINING_RULES 2 and 6.2 is table-driven. A 10-week program for `chest_press` runs through the real rules at 3 sessions a week (Mon, Wed, Fri) and at 2 (Mon, Thu), compared with hand-worked tables. Extra runs: all Hard, all Easy, a miss and stall run, a skipped phase, a missed week, kg, and a Sunday week start. Queue tests cover missed days and a pick by hand. Week plan tests cover a missed planned day, a session on an unplanned day, and a target change from 3 to 2 and back.
 
 ## Decisions
 
@@ -108,10 +113,27 @@ Next phase: **4** (in progress: 4a done, 4b is next)
 - Program week counts 7-day blocks from the start date, as legacy `currentWeek` did. Week 1 starts on the start date, not on a Monday.
 - The `weekPlans`, `exerciseState`, `profile` and `checkIns` shapes are first guesses. Phases 4 to 7 may extend them with a Dexie version bump and a migration step.
 
+- Program week 1 is the calendar week (from the week start day) that holds the first logged lift session, not 7-day blocks. Phase 5 must set `meta.programStartDate` when the first lift session is logged. Onboarding sets it to today for now, which the stretch fallback also reads.
+- The engine is pure. `progressExercise` returns the new state and writes nothing. Phase 5 saves it. `ExerciseProgress.load` is the load for next time, `lastWorkingLoad` is what was lifted.
+- A "miss" is a session where a required set was missing or below the target reps, or the user rated it "missed". Warm-up sets and the extra failure set never count. On a bodyweight failure week the last set is the max-reps set, so only 2 of 3 sets must hit the target.
+- Phase jump uses the load actually lifted last (not the load stored for next time), times 1.10, rounded up. A skipped phase gets the factor once. A rise in phase 1 or 2 does not count as the one increase for phase 3's week.
+- Two misses in a row drop the load 10 percent to the nearest increment (never below one increment) and reset the count.
+- Dumbbell increments use the home dumbbell jump only for exercises done with dumbbells (and a bench) alone. A gym lift that lists cable or barbell does not. This closes the Phase 2 deferred item.
+- Bands: Easy or Solid after a hit session raises one level, Hard holds, two misses lower one level, a phase jump raises one level (cap 3).
+- Bodyweight ladders: add a rep per set until 3 x 8, then move up and restart at 5. Holds go 10 s to 30 s in 5 s steps, then move up. Two misses: back to the start target, or down one level if already there. These are my reading of the RR rule where the text is silent.
+- Bodyweight exercises with no ladder (7 in the seed) add a rep per set up to 12, then hold. There is no next level to move to.
+- Picker: favorites first, then least recently done, then catalog order. About half the picks are compounds, and compounds are listed first. Home slots map each gym exercise to its first alternative that fits. A home exercise needs every item of equipment it lists. A slot's recency covers the gym exercise and its alternatives, so a home session and a gym session rotate together.
+- The stretch queue puts a goal region's second turn three places later and never next to its twin. The cycle is at most 9, so only the first two goals double. With no history the first region is region 0, whatever the goals.
+- `planWeek`: remaining = target minus done, never more than the open days. Preferred weekdays win. Otherwise days from the last plan that are still open stay put, and new days are the closest to even spacing from the first open day. For lifting, back-to-back days are avoided whenever there is room, counting a lift already done. A planned day that has passed is simply gone, so its session moves later.
+- Warm-up sets (phase 3, first compound): the lightest load for 8, then about 50, 70 and 85 percent for 5, 3 and 1. The lightest load is the empty bar (45 lb or 20 kg) for barbell lifts and one increment otherwise. `warmupSets` returns the sets. Choosing which exercise gets them is left to the session builder in Phase 5.
+- PRs: nothing is flagged the first time an exercise is done. A tie is not a record. Records are per exercise id, in kg, so gym and home variants never mix.
+
 ## Open questions for the owner
 
 - TRAINING_RULES 1: confirm the readings of "Hips", "overhead pulls", "vertical, diagonal" curls, and the two row biases.
 - TRAINING_RULES 6.3: check the bodyweight ladders against the current RR wiki before Phase 4 ships.
+- Bodyweight conventions in `src/config/program.ts` that the text does not state: the ceiling of 12 reps for exercises with no ladder, holds starting at 10 s in 5 s steps, and the two-miss step-back rules. Say if the RR wiki reads differently.
+- Bands move up a level at each phase jump. Say if bands should stay where they are.
 - App name: working name Rangework. Change in `src/config/app.ts`.
 
 ## Deferred
@@ -120,6 +142,7 @@ Next phase: **4** (in progress: 4a done, 4b is next)
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
 - The backup reminder banner on Today is Phase 6. The setting exists now.
 - Check Phase 2 screens at 360 px and 430 px, and confirm file export, import and CSV on a phone. Phase 8 does the full visual pass.
+- Phase 5 saves exercise state and sets `programStartDate` on the first lift session. Phase 6 runs `planWeek` on app open and stores `weekPlans`. The picker, warm-up placement and exercises-per-session setting are wired in Phase 5.
 - The "lift, then stretch" rule (30 s by 2 holds for muscles trained that day, SPEC 4) needs the lift schedule. It belongs with Phases 4 and 6.
 - Phase 3 notes left open: a catch-up auto-advance starts the next step from the time of the tick, so background time is not carried over. Quick sessions are stored with `region: 0` and `quick: true`. `durationSec` includes paused time. Warm-up ids missing from the lookup are skipped in `buildSteps` but still counted in `totalSeconds` (the seed has them all).
 - Phase 3 gaps: no drag handle in the editor, no saved session progress, and warm-up cannot be edited per routine. Not checked at 360 and 430 px.

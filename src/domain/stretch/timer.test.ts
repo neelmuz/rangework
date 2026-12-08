@@ -1,4 +1,3 @@
-import { suggestRegion } from './suggest';
 import { deadlineFor, remainingSeconds } from './timer';
 
 describe('timer', () => {
@@ -35,18 +34,5 @@ describe('timer', () => {
     expect(left).toBe(18);
     const later = pausedAt + 60_000; // paused for a minute
     expect(remainingSeconds(deadlineFor(later, left), later)).toBe(18);
-  });
-});
-
-describe('suggestRegion', () => {
-  it('starts at region 0, or the first goal region', () => {
-    expect(suggestRegion(undefined, [])).toBe(0);
-    expect(suggestRegion(undefined, [4, 2])).toBe(2);
-  });
-
-  it('moves to the next region and wraps after 6', () => {
-    expect(suggestRegion(0, [])).toBe(1);
-    expect(suggestRegion(3, [5])).toBe(4);
-    expect(suggestRegion(6, [])).toBe(0);
   });
 });

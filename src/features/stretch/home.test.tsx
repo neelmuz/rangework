@@ -65,12 +65,29 @@ describe('Stretch tab', () => {
     ).toBeInTheDocument();
   });
 
-  it('follows a goal region when there is no history', async () => {
+  it('shows a goal region at its second turn in the rotation', async () => {
+    await onboard();
+    await updateProfile({ goalRegions: [4] });
+    // Queue: 0, 4, 1, 2, 3, 4, 5, 6. After region 3 comes region 4 again.
+    await recordSession({
+      date: todayISO(),
+      region: 3,
+      quick: false,
+      rows: [],
+      durationSec: 600,
+    });
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Spine, neck & torso' }),
+    ).toBeInTheDocument();
+  });
+
+  it('starts at region 0 when there is no history, even with goals', async () => {
     await onboard();
     await updateProfile({ goalRegions: [4] });
     renderAt();
     expect(
-      await screen.findByRole('heading', { name: 'Spine, neck & torso' }),
+      await screen.findByRole('heading', { name: 'Front of hips & quads' }),
     ).toBeInTheDocument();
   });
 
