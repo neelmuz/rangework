@@ -172,20 +172,70 @@ describe('settings', () => {
     });
   });
 
-  it('keeps dumbbell limits in step with a unit change', async () => {
+  it('leaves dumbbell sizes alone when the display unit changes', async () => {
     await completeOnboarding({
       ...defaultDraft(),
-      equipmentKeys: ['dumbbell'],
-      dumbbellMax: 50,
-      dumbbellStep: 5,
+      equipment: { keys: ['dumbbell'], unit: 'lb', dumbbellMax: 50, dumbbellStep: 5 },
     });
     renderApp('/settings/units');
     fireEvent.click(await screen.findByRole('radio', { name: 'Kilograms (kg)' }));
+    await waitFor(async () => expect((await getSettings()).units).toBe('kg'));
+    const eq = (await db.profile.get('me'))?.equipment;
+    expect(eq).toMatchObject({ unit: 'lb', dumbbellMax: 50, dumbbellStep: 5 });
+  });
+
+  it('keeps Dumbbells ticked, with sizes, when ticked in Settings', async () => {
+    await onboard();
+    renderApp('/settings/equipment');
+    const group = await screen.findByRole('group', { name: 'Home equipment' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Dumbbells' }));
     await waitFor(async () => {
       const eq = (await db.profile.get('me'))?.equipment;
-      expect(eq?.unit).toBe('kg');
-      expect(eq?.dumbbellMax).toBe(22.5);
-      expect(eq?.dumbbellStep).toBe(2.5);
+      expect(eq?.keys).toEqual(['dumbbell']);
+      expect(eq).toMatchObject({ unit: 'lb', dumbbellMax: 50, dumbbellStep: 5 });
+    });
+    // The size controls appear.
+    expect(
+      await screen.findByRole('group', { name: 'heaviest dumbbell' }),
+    ).toBeInTheDocument();
+  });
+
+  it('stacks quick equipment edits instead of overwriting them', async () => {
+    await onboard();
+    renderApp('/settings/equipment');
+    const group = await screen.findByRole('group', { name: 'Home equipment' });
+    // Three taps with no wait between them.
+    fireEvent.click(within(group).getByRole('button', { name: 'Dumbbells' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'Bench' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'Pull-up bar' }));
+    await waitFor(async () => {
+      const eq = (await db.profile.get('me'))?.equipment;
+      expect([...(eq?.keys ?? [])].sort()).toEqual(['bench', 'dumbbell', 'pullup_bar']);
+      expect(eq?.dumbbellMax).toBe(50);
+    });
+  });
+
+  it('edits dumbbell sizes and the unit they are labeled in', async () => {
+    await completeOnboarding({
+      ...defaultDraft(),
+      equipment: { keys: ['dumbbell'] },
+    });
+    renderApp('/settings/equipment');
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Increase heaviest dumbbell' }),
+    );
+    await waitFor(async () =>
+      expect((await db.profile.get('me'))?.equipment.dumbbellMax).toBe(55),
+    );
+    fireEvent.click(screen.getByRole('radio', { name: '10 lb' }));
+    await waitFor(async () =>
+      expect((await db.profile.get('me'))?.equipment.dumbbellStep).toBe(10),
+    );
+    const unit = screen.getByRole('radiogroup', { name: 'Dumbbell unit' });
+    fireEvent.click(within(unit).getByRole('radio', { name: 'Kilograms (kg)' }));
+    await waitFor(async () => {
+      const eq = (await db.profile.get('me'))?.equipment;
+      expect(eq).toMatchObject({ unit: 'kg', dumbbellMax: 25, dumbbellStep: 2.5 });
     });
   });
 
@@ -308,5 +358,68 @@ describe('data screen', () => {
     fireEvent.click(await screen.findByRole('radio', { name: 'Off' }));
     await waitFor(async () => expect((await getSettings()).backupReminderDays).toBe(0));
     await saveSettings({ backupReminderDays: 14 });
+  });
+});
+
+describe('sheets and failures', () => {
+  it('does not move focus when the sheet re-renders while typing', async () => {
+    await onboard();
+    renderApp('/settings/data');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reset app' }));
+    const input = await screen.findByLabelText('Type reset to confirm');
+    // The typing field is focused first.
+    expect(document.activeElement).toBe(input);
+
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    cancel.focus();
+    fireEvent.change(input, { target: { value: 'r' } });
+    fireEvent.change(input, { target: { value: 're' } });
+    // A re-render must not pull focus back to the first control.
+    expect(document.activeElement).toBe(cancel);
+  });
+
+  it('opens the import sheet on the sheet itself, not on a data-changing button', async () => {
+    await onboard();
+    renderApp('/settings/data');
+    const input = await screen.findByLabelText('Backup file');
+    fireEvent.change(input, { target: { files: [jsonFile(fixture)] } });
+    const sheet = await screen.findByRole('dialog', { name: 'Import this backup?' });
+    expect(document.activeElement).toBe(sheet);
+    expect(screen.getByRole('button', { name: 'Merge' })).not.toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Replace' })).not.toHaveFocus();
+  });
+
+  it('shows the problem when a reset fails and leaves the data alone', async () => {
+    await onboard();
+    await db.liftSessions.put({
+      id: 'ls1',
+      date: '2026-12-08',
+      location: 'gym',
+      focus: 'push',
+      startedAt: '2026-12-08T09:00:00.000Z',
+      status: 'done',
+      exercises: [],
+    });
+    renderApp('/settings/data');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reset app' }));
+    fireEvent.change(await screen.findByLabelText('Type reset to confirm'), {
+      target: { value: 'reset' },
+    });
+
+    const original = db.transaction.bind(db) as (...args: unknown[]) => unknown;
+    const spy = vi
+      .spyOn(db, 'transaction')
+      .mockImplementation(((mode: string, ...rest: unknown[]) =>
+        mode === 'rw'
+          ? Promise.reject(new Error('disk full'))
+          : original(mode, ...rest)) as never);
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete everything' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('disk full');
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await db.liftSessions.count()).toBe(1);
+    expect(screen.queryByText('Step 1 of 8')).not.toBeInTheDocument();
   });
 });

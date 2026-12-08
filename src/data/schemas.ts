@@ -85,7 +85,7 @@ export const settingsSchema = z.object({
   weekStart: z.enum(['monday', 'sunday']),
   increments: z
     .object({ kg: incrementValues, lb: incrementValues })
-    .default(DEFAULT_INCREMENTS),
+    .default(() => structuredClone(DEFAULT_INCREMENTS)),
   autoAdvance: z.boolean(),
   sound: z.boolean(),
   vibration: z.boolean(),

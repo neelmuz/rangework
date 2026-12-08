@@ -34,14 +34,20 @@ Next phase: **3**
 - `src/features/onboarding/`: 8 skippable steps with Back, Skip, Next and Finish in the bottom third. `src/App.tsx` shows onboarding until `meta.onboardedAt` is set.
 - `src/features/settings/`: Settings list and 9 pages: Appearance (theme), Units and increments, Goals and schedule, Stretch, Program (stub), Exercises (stub), Home equipment, Data and backup, About. `src/features/profile/fields.tsx` holds the form pieces that onboarding and Settings share.
 - `src/ui/`: Button, Stepper, ChoiceChips and MultiChips, Switch, Sheet, Section, live-query hooks, theme hook.
-- Results: `npm run check` passes with 151 tests in 10 files and 0 lint warnings. `npm run build` passes (14 precache entries, 556 KiB, one chunk over 500 kB).
+- Results: `npm run check` passes with 167 tests in 11 files and 0 lint warnings. `npm run build` passes (14 precache entries, 556 KiB, one chunk over 500 kB). The reviewer's 6 bugs for this phase are fixed (see Decisions).
 - Browser check in Chrome on `vite preview`: the old service worker showed "Update ready", Reload loaded the new build, onboarding ran 8 steps and finished, the tab bar appeared, a reload skipped onboarding, kilograms and Sunday week start persisted in IndexedDB, theme switched to dark and back, all buttons measured 48 px tall. Not checked in a browser: file export and import, CSV export, reset (these have unit tests). Not checked at 360 px: the window did not resize.
 
 ## Decisions
 
 - Phase 2 dependency: `dexie-react-hooks` (live queries so screens update when rows change).
 - Increments are stored per unit (`settings.increments.kg` and `.lb`). Switching units never turns a 5 lb jump into 2.27 kg. The smallest dumbbell jump is `profile.equipment.dumbbellStep`. There is no separate setting for it.
-- Dumbbell limits are stored in `profile.equipment.unit`. Changing units converts them and rounds to 0.5.
+- Dumbbell sizes are never converted. They are physical, so they stay in the unit chosen in `profile.equipment.unit` when the display unit changes. A "Dumbbell unit" choice on the equipment screen switches it and restarts the sizes from that unit's defaults. Unticking dumbbells drops the sizes. The helpers are in `src/domain/onboarding.ts` (`normalizeEquipment`, `withEquipmentKeys`, `withDumbbellMax`, `withDumbbellStep`, `withDumbbellUnit`). The earlier converting helper was lossy and is removed.
+- `updateProfile` accepts a function that builds the change from the stored row inside the transaction. The equipment fields pass such functions (and `MultiChips` has an `onToggle` prop), so quick taps stack. Other fields still compute from the value on screen, which is fine for human tap speed.
+- Restoring a backup asks the browser to keep the data once, if the restored meta has `onboardedAt`. The import ignores the file's `persistAskedAt` and keeps this device's own value.
+- `Sheet` reads `onClose` through a ref, so typing in a sheet never moves focus. Focus starts on the control marked `data-autofocus` or on the sheet itself, never on Merge or Replace.
+- A failed reset shows the problem and leaves the sheet closed. Data is unchanged.
+- `incrementFor` does not use `profile.equipment.dumbbellStep` yet. TRAINING_RULES 2 says isolation lifts use the smallest dumbbell or stack jump. The Phase 4 engine must pass it in.
+- `roundToIncrement` throws on a negative value. Phase 4 deload code must never pass one.
 - Preferred lift days are stored as weekday positions with 0 as Monday, whatever the week start is. Only the display order changes.
 - Settings added `increments`, `stretchWarmupSec` (default 300), `defaultHoldSec` (30) and `backupReminderDays` (14, 30 or 0 for off). They have zod defaults, so older rows and backups still parse. No Dexie version bump.
 - `meta.persistAskedAt` records that the app asked for persistent storage, so it asks once.
@@ -84,4 +90,5 @@ Next phase: **3**
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
 - The backup reminder banner on Today is Phase 6. The setting exists now.
 - Check Phase 2 screens at 360 px and 430 px, and confirm file export, import and CSV on a phone. Phase 8 does the full visual pass.
+- Phase 2 review nits left: radio chips have no arrow-key handling or roving tabindex, focus does not move to the step heading on Next, `preferredLiftDays` is not limited by `liftTarget`, domain files import types from `data/schemas`.
 - Phase 0 and 1 review nits still open: CSV cells that start with `=`, `+`, `-` or `@` are not neutralised for spreadsheets, and the years 0 to 99 date edge case.

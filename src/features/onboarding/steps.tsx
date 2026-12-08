@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { convertEquipmentUnit, type OnboardingDraft } from '../../domain/onboarding';
+import type { Equipment, OnboardingDraft } from '../../domain/onboarding';
 import {
   BandFields,
   EquipmentFields,
@@ -16,6 +16,8 @@ import styles from './onboarding.module.css';
 export interface StepProps {
   draft: OnboardingDraft;
   update: (patch: Partial<OnboardingDraft>) => void;
+  /** Applies a change to the newest equipment answer. */
+  updateEquipment: (change: (eq: Equipment) => Equipment) => void;
 }
 
 export interface StepDef {
@@ -32,23 +34,7 @@ export const STEPS: StepDef[] = [
       <UnitFields
         units={draft.units}
         weekStart={draft.weekStart}
-        onUnits={(units) => {
-          // Dumbbell limits are stored in a unit, so keep them in step with it.
-          const equipment = convertEquipmentUnit(
-            {
-              keys: draft.equipmentKeys,
-              unit: draft.units,
-              dumbbellMax: draft.dumbbellMax,
-              dumbbellStep: draft.dumbbellStep,
-            },
-            units,
-          );
-          update({
-            units,
-            dumbbellMax: equipment.dumbbellMax,
-            dumbbellStep: equipment.dumbbellStep,
-          });
-        }}
+        onUnits={(units) => update({ units })}
         onWeekStart={(weekStart) => update({ weekStart })}
       />
     ),
@@ -108,14 +94,11 @@ export const STEPS: StepDef[] = [
   {
     title: 'Home equipment',
     intro: 'Used to build home sessions. You can change it in Settings.',
-    render: ({ draft, update }) => (
+    render: ({ draft, updateEquipment }) => (
       <EquipmentFields
-        keys={draft.equipmentKeys}
-        units={draft.units}
-        dumbbellMax={draft.dumbbellMax}
-        dumbbellStep={draft.dumbbellStep}
-        onKeys={(equipmentKeys) => update({ equipmentKeys })}
-        onDumbbells={(dumbbellMax, dumbbellStep) => update({ dumbbellMax, dumbbellStep })}
+        value={draft.equipment}
+        defaultUnit={draft.units}
+        onChange={updateEquipment}
       />
     ),
   },

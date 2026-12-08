@@ -5,7 +5,6 @@ import {
   type WeightUnit,
 } from '../config/app';
 import type { Meta, Profile, SettingsRow } from '../data/schemas';
-import { convertWeight } from './units';
 
 // Pure logic for the onboarding flow (SPEC 3). No React and no storage here.
 
@@ -31,6 +30,50 @@ export const DUMBBELL_DEFAULTS: Record<WeightUnit, { max: number; step: number }
 
 export const ONBOARDING_STEPS = 8;
 
+export type Equipment = Profile['equipment'];
+
+/**
+ * Cleans an equipment answer. Dumbbell limits exist only while dumbbells are ticked, and they
+ * start from the defaults for their unit. Dumbbells are physical, so their sizes are never
+ * converted when the display unit changes. `fallbackUnit` is used when no unit was chosen yet.
+ */
+export function normalizeEquipment(eq: Equipment, fallbackUnit: WeightUnit): Equipment {
+  const keys = [...new Set(eq.keys)];
+  const unit = eq.unit ?? fallbackUnit;
+  if (!keys.includes('dumbbell')) return { keys, unit };
+  const defaults = DUMBBELL_DEFAULTS[unit];
+  return {
+    keys,
+    unit,
+    dumbbellMax: eq.dumbbellMax ?? defaults.max,
+    dumbbellStep: eq.dumbbellStep ?? defaults.step,
+  };
+}
+
+/** Ticks or unticks items. Ticking dumbbells for the first time uses `defaultUnit`. */
+export function withEquipmentKeys(
+  eq: Equipment,
+  keys: string[],
+  defaultUnit: WeightUnit,
+): Equipment {
+  const hadDumbbells = eq.keys.includes('dumbbell');
+  const base = hadDumbbells ? eq : { keys: eq.keys };
+  return normalizeEquipment({ ...base, keys }, defaultUnit);
+}
+
+export function withDumbbellMax(eq: Equipment, max: number, defaultUnit: WeightUnit) {
+  return normalizeEquipment({ ...eq, dumbbellMax: max }, defaultUnit);
+}
+
+export function withDumbbellStep(eq: Equipment, step: number, defaultUnit: WeightUnit) {
+  return normalizeEquipment({ ...eq, dumbbellStep: step }, defaultUnit);
+}
+
+/** Picks the unit the dumbbells are labeled in. Their sizes restart from that unit's defaults. */
+export function withDumbbellUnit(eq: Equipment, unit: WeightUnit): Equipment {
+  return normalizeEquipment({ keys: eq.keys, unit }, unit);
+}
+
 export interface OnboardingDraft {
   units: WeightUnit;
   weekStart: WeekStart;
@@ -45,9 +88,7 @@ export interface OnboardingDraft {
   /** Weekday positions, 0 is Monday. Stored the same whatever the week start is. */
   preferredLiftDays: number[];
   experience: 'new' | 'experienced';
-  equipmentKeys: string[];
-  dumbbellMax?: number;
-  dumbbellStep?: number;
+  equipment: Equipment;
   backupReminderDays: BackupReminderDays;
 }
 
@@ -64,7 +105,7 @@ export function defaultDraft(): OnboardingDraft {
     liftTarget: 3,
     preferredLiftDays: [],
     experience: 'new',
-    equipmentKeys: [],
+    equipment: { keys: [] },
     backupReminderDays: DEFAULT_SETTINGS.backupReminderDays,
   };
 }
@@ -85,8 +126,6 @@ export function draftToRows(
   today: string,
   nowIso: string,
 ): OnboardingRows {
-  const hasDumbbells = draft.equipmentKeys.includes('dumbbell');
-  const defaults = DUMBBELL_DEFAULTS[draft.units];
   const liftTarget = clampInt(draft.liftTarget, 0, 6);
 
   const profile: Profile = {
@@ -102,16 +141,7 @@ export function draftToRows(
         ? []
         : uniqueSorted(draft.preferredLiftDays.filter((d) => d >= 0 && d <= 6)),
     experience: draft.experience,
-    equipment: {
-      keys: [...new Set(draft.equipmentKeys)],
-      unit: draft.units,
-      ...(hasDumbbells
-        ? {
-            dumbbellMax: draft.dumbbellMax ?? defaults.max,
-            dumbbellStep: draft.dumbbellStep ?? defaults.step,
-          }
-        : {}),
-    },
+    equipment: normalizeEquipment(draft.equipment, draft.units),
   };
 
   const settings: SettingsRow = {
@@ -131,25 +161,4 @@ export function draftToRows(
   };
 
   return { profile, settings, meta };
-}
-
-/** Changes the unit of the dumbbell limits. Values are converted and rounded to 0.5. */
-export function convertEquipmentUnit(
-  equipment: Profile['equipment'],
-  to: WeightUnit,
-): Profile['equipment'] {
-  const from = equipment.unit ?? to;
-  if (from === to) return { ...equipment, unit: to };
-  const convert = (v: number | undefined) =>
-    v === undefined
-      ? undefined
-      : Math.max(0.5, Math.round(convertWeight(v, from, to) * 2) / 2);
-  const max = convert(equipment.dumbbellMax);
-  const step = convert(equipment.dumbbellStep);
-  return {
-    keys: equipment.keys,
-    unit: to,
-    ...(max !== undefined ? { dumbbellMax: max } : {}),
-    ...(step !== undefined ? { dumbbellStep: step } : {}),
-  };
 }

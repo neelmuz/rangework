@@ -1,4 +1,3 @@
-import { convertEquipmentUnit } from '../../domain/onboarding';
 import {
   INCREMENT_CHOICES,
   INCREMENT_CLASSES,
@@ -71,12 +70,7 @@ export function UnitsSettings() {
         <UnitFields
           units={units}
           weekStart={settings.weekStart}
-          onUnits={async (next) => {
-            await saveSettings({ units: next });
-            await updateProfile({
-              equipment: convertEquipmentUnit(profile.equipment, next),
-            });
-          }}
+          onUnits={(next) => saveSettings({ units: next })}
           onWeekStart={(weekStart) => saveSettings({ weekStart })}
         />
       </Section>
@@ -229,22 +223,15 @@ export function EquipmentSettings() {
   const settings = useSettings();
   const profile = useProfile();
   if (!settings || !profile) return null;
-  const eq = profile.equipment;
   return (
     <SettingsPage title="Home equipment">
       <Section>
         <EquipmentFields
-          keys={eq.keys}
-          units={settings.units}
-          dumbbellMax={eq.dumbbellMax}
-          dumbbellStep={eq.dumbbellStep}
-          onKeys={(keys) =>
-            updateProfile({ equipment: { ...eq, unit: settings.units, keys } })
-          }
-          onDumbbells={(dumbbellMax, dumbbellStep) =>
-            updateProfile({
-              equipment: { ...eq, unit: settings.units, dumbbellMax, dumbbellStep },
-            })
+          value={profile.equipment}
+          defaultUnit={settings.units}
+          onChange={(change) =>
+            // The change runs on the stored profile, so quick taps stack.
+            updateProfile((current) => ({ equipment: change(current.equipment) }))
           }
         />
       </Section>

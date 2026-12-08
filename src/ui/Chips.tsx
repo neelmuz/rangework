@@ -42,6 +42,11 @@ interface MultiProps<T extends string | number> {
   options: ChipOption<T>[];
   values: T[];
   onChange: (values: T[]) => void;
+  /**
+   * Called with the one value that was tapped, instead of `onChange`. Use it when the caller
+   * applies the toggle to the newest stored list, so quick taps cannot overwrite each other.
+   */
+  onToggle?: (value: T) => void;
 }
 
 /** Pick any number. */
@@ -50,9 +55,12 @@ export function MultiChips<T extends string | number>({
   options,
   values,
   onChange,
+  onToggle,
 }: MultiProps<T>) {
   const toggle = (v: T) =>
-    onChange(values.includes(v) ? values.filter((x) => x !== v) : [...values, v]);
+    onToggle
+      ? onToggle(v)
+      : onChange(values.includes(v) ? values.filter((x) => x !== v) : [...values, v]);
   return (
     <div className={styles.chips} role="group" aria-label={label}>
       {options.map((o) => (

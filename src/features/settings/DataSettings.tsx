@@ -233,6 +233,7 @@ export function DataSettings() {
         </label>
         <input
           id={resetId}
+          data-autofocus
           type="text"
           value={typed}
           autoComplete="off"
@@ -243,10 +244,14 @@ export function DataSettings() {
           <Button
             variant="danger"
             disabled={typed.trim().toLowerCase() !== RESET_WORD}
-            onClick={async () => {
-              await resetApp();
+            onClick={() => {
               setResetOpen(false);
               setTyped('');
+              // run() shows the problem if the reset fails.
+              void run(async () => {
+                await resetApp();
+                return 'The app was reset.';
+              });
             }}
           >
             Delete everything

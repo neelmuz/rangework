@@ -192,3 +192,23 @@ describe('concurrent saves', () => {
     ]);
   });
 });
+
+describe('updateProfile with a function', () => {
+  it('builds each change from the stored row, so quick edits stack', async () => {
+    mockStorage(async () => true);
+    await completeOnboarding(defaultDraft(), NOW);
+    await Promise.all([
+      updateProfile((p) => ({
+        equipment: { ...p.equipment, keys: [...p.equipment.keys, 'bench'] },
+      })),
+      updateProfile((p) => ({
+        equipment: { ...p.equipment, keys: [...p.equipment.keys, 'bands'] },
+      })),
+      updateProfile((p) => ({ liftTarget: p.liftTarget + 1 })),
+      updateProfile((p) => ({ liftTarget: p.liftTarget + 1 })),
+    ]);
+    const profile = await getProfile();
+    expect([...profile.equipment.keys].sort()).toEqual(['bands', 'bench']);
+    expect(profile.liftTarget).toBe(5);
+  });
+});

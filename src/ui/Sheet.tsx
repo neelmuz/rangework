@@ -11,19 +11,29 @@ interface Props {
 const FOCUSABLE =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-/** Bottom sheet. Closes on Escape or a tap outside. Keeps focus inside while open. */
+/**
+ * Bottom sheet. Closes on Escape or a tap outside. Keeps focus inside while open.
+ * Focus starts on the control marked `data-autofocus`, or on the sheet itself, so a screen
+ * reader hears the title and no data-changing button is focused by default.
+ */
 export function Sheet({ open, title, onClose, children }: Props) {
   const panel = useRef<HTMLDivElement>(null);
+  // Callers pass a new onClose every render. Read it through a ref so the effect below
+  // runs only when the sheet opens or closes, and typing in the sheet never steals focus.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    const first = panel.current?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? panel.current)?.focus();
+    const wanted = panel.current?.querySelector<HTMLElement>('[data-autofocus]');
+    (wanted ?? panel.current)?.focus();
 
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
-        onClose();
+        closeRef.current();
         return;
       }
       if (e.key !== 'Tab' || !panel.current) return;
@@ -46,7 +56,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
       document.removeEventListener('keydown', onKey);
       previous?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (

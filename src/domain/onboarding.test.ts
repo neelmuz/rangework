@@ -3,7 +3,11 @@ import { metaSchema, profileSchema, settingsSchema } from '../data/schemas';
 import {
   DUMBBELL_DEFAULTS,
   HOME_EQUIPMENT,
-  convertEquipmentUnit,
+  normalizeEquipment,
+  withDumbbellMax,
+  withDumbbellStep,
+  withDumbbellUnit,
+  withEquipmentKeys,
   defaultDraft,
   draftToRows,
 } from './onboarding';
@@ -22,7 +26,7 @@ describe('defaultDraft', () => {
     expect(d.stretchMinutes).toBe(15);
     expect(d.liftTarget).toBe(3);
     expect(d.experience).toBe('new');
-    expect(d.equipmentKeys).toEqual([]);
+    expect(d.equipment).toEqual({ keys: [] });
     expect(d.backupReminderDays).toBe(14);
   });
 
@@ -100,7 +104,7 @@ describe('draftToRows', () => {
     expect(none.dumbbellStep).toBeUndefined();
 
     const lb = draftToRows(
-      { ...defaultDraft(), equipmentKeys: ['dumbbell', 'bench'] },
+      { ...defaultDraft(), equipment: { keys: ['dumbbell', 'bench'] } },
       TODAY,
       NOW,
     ).profile.equipment;
@@ -114,14 +118,30 @@ describe('draftToRows', () => {
       {
         ...defaultDraft(),
         units: 'kg',
-        equipmentKeys: ['dumbbell'],
-        dumbbellMax: 30,
-        dumbbellStep: 2,
+        equipment: { keys: ['dumbbell'], dumbbellMax: 30, dumbbellStep: 2 },
       },
       TODAY,
       NOW,
     ).profile.equipment;
     expect(kg).toMatchObject({ unit: 'kg', dumbbellMax: 30, dumbbellStep: 2 });
+  });
+
+  it('keeps dumbbell sizes in the unit they were chosen in, whatever the display unit is', () => {
+    const rows = draftToRows(
+      {
+        ...defaultDraft(),
+        units: 'kg',
+        equipment: { keys: ['dumbbell'], unit: 'lb', dumbbellMax: 50, dumbbellStep: 5 },
+      },
+      TODAY,
+      NOW,
+    );
+    expect(rows.settings.units).toBe('kg');
+    expect(rows.profile.equipment).toMatchObject({
+      unit: 'lb',
+      dumbbellMax: 50,
+      dumbbellStep: 5,
+    });
   });
 
   it('lists equipment keys that exist in the strength seed', async () => {
@@ -130,42 +150,59 @@ describe('draftToRows', () => {
   });
 });
 
-describe('convertEquipmentUnit', () => {
-  it('converts dumbbell limits and rounds to half units', () => {
-    const lb = {
-      keys: ['dumbbell'],
-      unit: 'lb' as const,
-      dumbbellMax: 50,
-      dumbbellStep: 5,
-    };
-    expect(convertEquipmentUnit(lb, 'kg')).toEqual({
+describe('equipment helpers', () => {
+  it('ticking dumbbells adds defaults in the display unit', () => {
+    expect(withEquipmentKeys({ keys: [] }, ['dumbbell'], 'kg')).toEqual({
       keys: ['dumbbell'],
       unit: 'kg',
-      dumbbellMax: 22.5,
-      dumbbellStep: 2.5,
+      dumbbellMax: DUMBBELL_DEFAULTS.kg.max,
+      dumbbellStep: DUMBBELL_DEFAULTS.kg.step,
     });
-    const kg = {
-      keys: ['dumbbell'],
-      unit: 'kg' as const,
-      dumbbellMax: 30,
-      dumbbellStep: 2.5,
-    };
-    expect(convertEquipmentUnit(kg, 'lb')).toMatchObject({
+  });
+
+  it('keeps edits when other items are ticked afterward', () => {
+    const start = withEquipmentKeys({ keys: [] }, ['dumbbell'], 'lb');
+    const edited = withDumbbellMax(withDumbbellStep(start, 10, 'lb'), 80, 'lb');
+    const more = withEquipmentKeys(edited, ['dumbbell', 'bench'], 'lb');
+    expect(more).toEqual({
+      keys: ['dumbbell', 'bench'],
       unit: 'lb',
-      dumbbellMax: 66,
-      dumbbellStep: 5.5,
+      dumbbellMax: 80,
+      dumbbellStep: 10,
     });
   });
 
-  it('only sets the unit when there are no dumbbell limits', () => {
-    expect(convertEquipmentUnit({ keys: ['bands'] }, 'kg')).toEqual({
-      keys: ['bands'],
+  it('unticking dumbbells drops the dumbbell sizes', () => {
+    const start = withEquipmentKeys({ keys: [] }, ['dumbbell', 'bench'], 'lb');
+    const off = withEquipmentKeys(start, ['bench'], 'lb');
+    expect(off).toEqual({ keys: ['bench'], unit: 'lb' });
+    // Ticking again starts from the defaults, not from old values.
+    expect(withEquipmentKeys(off, ['bench', 'dumbbell'], 'lb')).toMatchObject({
+      dumbbellMax: DUMBBELL_DEFAULTS.lb.max,
+    });
+  });
+
+  it('ticking dumbbells after a unit change uses the new display unit', () => {
+    const off = { keys: ['bench'], unit: 'lb' as const };
+    expect(withEquipmentKeys(off, ['bench', 'dumbbell'], 'kg')).toMatchObject({
       unit: 'kg',
+      dumbbellMax: DUMBBELL_DEFAULTS.kg.max,
     });
   });
 
-  it('leaves values alone when the unit is the same', () => {
-    const same = { keys: [], unit: 'lb' as const, dumbbellMax: 50, dumbbellStep: 5 };
-    expect(convertEquipmentUnit(same, 'lb')).toEqual(same);
+  it('changing the dumbbell unit restarts the sizes from that unit defaults', () => {
+    const lb = withEquipmentKeys({ keys: [] }, ['dumbbell'], 'lb');
+    expect(withDumbbellUnit(lb, 'kg')).toEqual({
+      keys: ['dumbbell'],
+      unit: 'kg',
+      dumbbellMax: DUMBBELL_DEFAULTS.kg.max,
+      dumbbellStep: DUMBBELL_DEFAULTS.kg.step,
+    });
+  });
+
+  it('removes repeated keys', () => {
+    expect(normalizeEquipment({ keys: ['bench', 'bench'] }, 'lb').keys).toEqual([
+      'bench',
+    ]);
   });
 });

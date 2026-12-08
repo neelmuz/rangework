@@ -1,6 +1,15 @@
 import type { BackupReminderDays, WeekStart, WeightUnit } from '../../config/app';
 import { WEEKDAY_NAMES, weekdayOrder } from '../../domain/dates';
-import { DUMBBELL_DEFAULTS, GOAL_TAGS, HOME_EQUIPMENT } from '../../domain/onboarding';
+import {
+  DUMBBELL_DEFAULTS,
+  GOAL_TAGS,
+  HOME_EQUIPMENT,
+  withDumbbellMax,
+  withDumbbellStep,
+  withDumbbellUnit,
+  withEquipmentKeys,
+  type Equipment,
+} from '../../domain/onboarding';
 import { DUMBBELL_STEP_CHOICES } from '../../domain/units';
 import { BANDS, STRETCH_REGIONS } from '../../data/seed';
 import { ChoiceChips, MultiChips } from '../../ui/Chips';
@@ -207,19 +216,23 @@ export function ExperienceFields(props: {
   );
 }
 
+/**
+ * Equipment answers. `onChange` gets a function that maps the current equipment to the new one,
+ * so the caller can apply it to the freshest value and quick taps never overwrite each other.
+ * `defaultUnit` is the display unit, used the first time dumbbells are ticked.
+ */
 export function EquipmentFields(props: {
-  keys: string[];
-  units: WeightUnit;
-  dumbbellMax?: number;
-  dumbbellStep?: number;
-  onKeys: (keys: string[]) => void;
-  onDumbbells: (max: number, step: number) => void;
+  value: Equipment;
+  defaultUnit: WeightUnit;
+  onChange: (update: (eq: Equipment) => Equipment) => void;
 }) {
-  const defaults = DUMBBELL_DEFAULTS[props.units];
-  const max = props.dumbbellMax ?? defaults.max;
-  const step = props.dumbbellStep ?? defaults.step;
-  const hasDumbbells = props.keys.includes('dumbbell');
-  const stepChoices = [...new Set([...DUMBBELL_STEP_CHOICES[props.units], step])].sort(
+  const { value, defaultUnit } = props;
+  const hasDumbbells = value.keys.includes('dumbbell');
+  const unit = hasDumbbells ? (value.unit ?? defaultUnit) : defaultUnit;
+  const defaults = DUMBBELL_DEFAULTS[unit];
+  const max = value.dumbbellMax ?? defaults.max;
+  const step = value.dumbbellStep ?? defaults.step;
+  const stepChoices = [...new Set([...DUMBBELL_STEP_CHOICES[unit], step])].sort(
     (a, b) => a - b,
   );
   return (
@@ -230,25 +243,49 @@ export function EquipmentFields(props: {
       >
         <MultiChips
           label="Home equipment"
-          values={props.keys}
-          onChange={(keys) => {
-            props.onKeys(keys);
-            if (keys.includes('dumbbell') && !hasDumbbells) props.onDumbbells(max, step);
-          }}
+          values={value.keys}
+          onChange={() => {}}
+          onToggle={(key) =>
+            props.onChange((eq) =>
+              withEquipmentKeys(
+                eq,
+                eq.keys.includes(key)
+                  ? eq.keys.filter((k) => k !== key)
+                  : [...eq.keys, key],
+                defaultUnit,
+              ),
+            )
+          }
           options={HOME_EQUIPMENT.map((e) => ({ value: e.key, label: e.label }))}
         />
       </Field>
       {hasDumbbells ? (
         <>
+          <Field
+            label="Dumbbell unit"
+            hint="The unit printed on your dumbbells. Changing it resets the two values below."
+          >
+            <ChoiceChips
+              label="Dumbbell unit"
+              value={unit}
+              onChange={(u) => props.onChange((eq) => withDumbbellUnit(eq, u))}
+              options={[
+                { value: 'lb', label: 'Pounds (lb)' },
+                { value: 'kg', label: 'Kilograms (kg)' },
+              ]}
+            />
+          </Field>
           <Field label="Heaviest dumbbell">
             <Stepper
               label="heaviest dumbbell"
               value={max}
               min={step}
-              max={props.units === 'kg' ? 100 : 200}
+              max={unit === 'kg' ? 100 : 200}
               step={step}
-              format={(v) => `${v} ${props.units}`}
-              onChange={(v) => props.onDumbbells(v, step)}
+              format={(v) => `${v} ${unit}`}
+              onChange={(v) =>
+                props.onChange((eq) => withDumbbellMax(eq, v, defaultUnit))
+              }
             />
           </Field>
           <Field
@@ -258,10 +295,12 @@ export function EquipmentFields(props: {
             <ChoiceChips
               label="Smallest dumbbell jump"
               value={step}
-              onChange={(s) => props.onDumbbells(max, s)}
+              onChange={(s) =>
+                props.onChange((eq) => withDumbbellStep(eq, s, defaultUnit))
+              }
               options={stepChoices.map((s) => ({
                 value: s,
-                label: `${s} ${props.units}`,
+                label: `${s} ${unit}`,
               }))}
             />
           </Field>

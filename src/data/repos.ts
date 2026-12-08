@@ -87,11 +87,19 @@ export async function getProfile(now: Date = new Date()): Promise<Profile> {
   return draftToRows(defaultDraft(), todayISO(now), now.toISOString()).profile;
 }
 
+type ProfilePatch = Partial<Omit<Profile, 'id'>>;
+
+/**
+ * Changes the profile. Pass a function to build the change from the stored row, so quick
+ * edits stack instead of one overwriting another with a stale copy.
+ */
 export async function updateProfile(
-  patch: Partial<Omit<Profile, 'id'>>,
+  change: ProfilePatch | ((current: Profile) => ProfilePatch),
 ): Promise<Profile> {
   return db.transaction('rw', db.profile, async () => {
-    const next = profileSchema.parse({ ...(await getProfile()), ...patch });
+    const current = await getProfile();
+    const patch = typeof change === 'function' ? change(current) : change;
+    const next = profileSchema.parse({ ...current, ...patch });
     await db.profile.put(next);
     return next;
   });

@@ -3,7 +3,8 @@ import { db } from './db';
 import { BackupError, formatPath, type BackupIssue } from './backupError';
 import { fromKickRange, isKickRangeBackup } from './legacyImport';
 import { migrateBackup } from './migrations';
-import { setMeta } from './repos';
+import { getMeta, setMeta } from './repos';
+import { requestPersistence } from './storage';
 import {
   APP_ID,
   SCHEMA_VERSION,
@@ -110,10 +111,22 @@ export async function applyImport(
   const data = validateTables(backup.data, present);
 
   await db.transaction('rw', db.tables, async () => {
+    // Whether this browser has been asked to keep the data is a fact about this device,
+    // not about the backup. Keep the local answer and ignore the file's.
+    const askedHere = (await db.meta.get('app'))?.persistAskedAt;
     for (const name of present) {
       const table = tableOf(name);
       if (mode === 'replace') await table.clear();
       await table.bulkPut(data[name]);
+    }
+    if (present.includes('meta')) {
+      const imported = await db.meta.get('app');
+      if (imported) {
+        const local = { ...imported };
+        delete local.persistAskedAt;
+        if (askedHere) local.persistAskedAt = askedHere;
+        await db.meta.put(local);
+      }
     }
     if (!patches) return;
 
@@ -131,4 +144,8 @@ export async function applyImport(
     }
     await db.meta.put(metaSchema.parse(next));
   });
+
+  // A restored install has finished onboarding, so ask the browser to keep the data now.
+  // This does nothing if this device was asked before.
+  if ((await getMeta()).onboardedAt) await requestPersistence();
 }

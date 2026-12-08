@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { completeOnboarding } from '../../data/onboarding';
-import { defaultDraft, type OnboardingDraft } from '../../domain/onboarding';
+import {
+  defaultDraft,
+  type Equipment,
+  type OnboardingDraft,
+} from '../../domain/onboarding';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Section';
 import { STEPS } from './steps';
@@ -20,6 +24,8 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
   const last = index === STEPS.length - 1;
   const update = (patch: Partial<OnboardingDraft>) =>
     setDraft((d) => ({ ...d, ...patch }));
+  const updateEquipment = (change: (eq: Equipment) => Equipment) =>
+    setDraft((d) => ({ ...d, equipment: change(d.equipment) }));
 
   async function finish() {
     setBusy(true);
@@ -40,7 +46,7 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
         </p>
         <h1>{step.title}</h1>
         {step.intro ? <p>{step.intro}</p> : null}
-        <Section>{step.render({ draft, update })}</Section>
+        <Section>{step.render({ draft, update, updateEquipment })}</Section>
         {error ? (
           <p className={styles.error} role="alert">
             {error}
