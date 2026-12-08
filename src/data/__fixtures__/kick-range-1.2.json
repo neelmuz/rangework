@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "custom": {
+    "custom_neck_roll": {
+      "name": "Neck roll",
+      "target": "Neck",
+      "kind": "Dynamic",
+      "secs": 30,
+      "sides": [
+        "Left",
+        "Right"
+      ],
+      "cues": [
+        "Tilt the ear toward the shoulder."
+      ],
+      "feel": "Gentle pull.",
+      "easy": "Smaller range.",
+      "avoid": "Do not roll the head backward.",
+      "pose": "custom"
+    }
+  },
+  "routines": [
+    [
+      {
+        "id": "lunge",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "quad",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "butterfly",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Both"
+        ]
+      },
+      {
+        "id": "figure",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "ham",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "calf",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "soleus",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "straddle",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Both"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "shoulder",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "triceps",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "chest",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Both"
+        ]
+      },
+      {
+        "id": "wrist",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "wristback",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "custom_neck_roll",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "butterfly",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Both"
+        ]
+      },
+      {
+        "id": "straddle",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Both"
+        ]
+      },
+      {
+        "id": "lunge",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "ham",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "knee",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "twist",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "child",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Both"
+        ]
+      },
+      {
+        "id": "neck",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "figure",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "twist",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "lunge",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "butterfly",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Both"
+        ]
+      }
+    ],
+    [
+      {
+        "id": "calf",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "soleus",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "ham",
+        "secs": 30,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "id": "ankle",
+        "secs": 60,
+        "rest": 0,
+        "rounds": 2,
+        "sides": [
+          "30s each foot"
+        ]
+      }
+    ]
+  ],
+  "adaptive": {
+    "start": "2026-01-05",
+    "levels": [
+      1,
+      0,
+      2,
+      1,
+      0,
+      3,
+      1
+    ],
+    "generatedWeek": 3,
+    "manual": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "feedback": {
+      "1": {
+        "0": {
+          "rating": "easy",
+          "pain": false
+        },
+        "4": {
+          "rating": "hard",
+          "pain": true
+        }
+      },
+      "2": {
+        "0": {
+          "rating": "right",
+          "pain": false
+        }
+      }
+    }
+  }
+}

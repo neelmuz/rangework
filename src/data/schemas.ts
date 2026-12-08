@@ -1,0 +1,234 @@
+import { z } from 'zod';
+
+export const SCHEMA_VERSION = 1;
+export const APP_ID = 'Rangework';
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
+const isoDateTime = z.string().min(10);
+const weightUnit = z.enum(['kg', 'lb']);
+const region = z.number().int().min(0).max(6);
+const band = z.number().int().min(0).max(3);
+
+// Stretch sides follow the legacy rule: one of the single labels, or Left then Right.
+const SINGLE_SIDES = ['Both', 'Alternate', '30s each leg', '30s each foot'];
+export const sidesSchema = z.array(z.string()).refine(
+  (s) =>
+    (s.length === 1 && SINGLE_SIDES.includes(s[0])) ||
+    (s.length === 2 && s[0] === 'Left' && s[1] === 'Right'),
+  'invalid sides',
+);
+
+export const routineRowSchema = z.object({
+  id: z.string().min(1),
+  secs: z.number().int().min(5).max(600),
+  rest: z.number().int().min(0).max(300),
+  rounds: z.number().int().min(1).max(10),
+  sides: sidesSchema,
+});
+
+const text = (max: number) => z.string().max(max);
+
+export const profileSchema = z.object({
+  id: z.literal('me'),
+  goalRegions: z.array(region),
+  goalTags: z.array(z.string()),
+  bands: z.array(band).length(7),
+  stretchTarget: z.number().int().min(1).max(7),
+  stretchMinutes: z.union([z.literal(10), z.literal(15), z.literal(20)]),
+  liftTarget: z.number().int().min(0).max(6),
+  preferredLiftDays: z.array(z.number().int().min(0).max(6)),
+  experience: z.enum(['new', 'experienced']),
+  equipment: z.object({
+    keys: z.array(z.string()),
+    dumbbellMax: z.number().optional(),
+    dumbbellStep: z.number().optional(),
+  }),
+});
+
+export const settingsSchema = z.object({
+  id: z.literal('app'),
+  theme: z.enum(['system', 'light', 'dark']),
+  units: weightUnit,
+  weekStart: z.enum(['monday', 'sunday']),
+  autoAdvance: z.boolean(),
+  sound: z.boolean(),
+  vibration: z.boolean(),
+});
+
+export const metaSchema = z.object({
+  id: z.literal('app'),
+  schemaVersion: z.number().int(),
+  programStartDate: isoDate.optional(),
+  stretchStartDate: isoDate.optional(),
+  lastBackupAt: isoDateTime.optional(),
+  onboardedAt: isoDateTime.optional(),
+});
+
+export const stretchExerciseSchema = z.object({
+  id: z.string().regex(/^custom_[a-zA-Z0-9_-]{1,80}$/),
+  name: text(100).refine((s) => s.trim().length > 0, 'name is empty'),
+  target: text(100),
+  kind: z.enum(['Hold', 'Dynamic']),
+  secs: z.number().int().min(5).max(600),
+  sides: sidesSchema,
+  cues: z.array(text(500).min(1)).min(1).max(20),
+  feel: text(500),
+  easy: text(500),
+  avoid: text(500),
+  pose: z.string().min(1),
+});
+
+export const stretchRoutineSchema = z.object({
+  region,
+  rows: z.array(routineRowSchema).max(60),
+  manual: z.boolean(),
+  updatedAt: isoDateTime,
+});
+
+export const stretchSessionSchema = z.object({
+  id: z.string().min(1),
+  date: isoDate,
+  region,
+  rows: z.array(routineRowSchema),
+  durationSec: z.number().int().min(0),
+  completed: z.boolean(),
+});
+
+export const stretchFeedbackSchema = z.object({
+  id: z.string().min(1),
+  week: z.number().int().min(1).max(10000),
+  region,
+  rating: z.enum(['easy', 'right', 'hard']),
+  pain: z.boolean(),
+  date: isoDate.optional(),
+});
+
+export const strengthExerciseSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  focus: z.enum(['push', 'pull', 'legs']),
+  primaryMuscles: z.array(z.string()),
+  equipment: z.array(z.string()),
+  kind: z.enum(['compound', 'isolation']),
+  incrementClass: z.string(),
+  location: z.enum(['gym', 'home', 'both']),
+  failureSetMode: z.enum(['true', 'technical']),
+  scheme: z.enum(['load', 'reps', 'band_level', 'ladder']),
+  cues: z.array(z.string()),
+  homeAlternatives: z.array(z.string()).default([]),
+  ladder: z.string().optional(),
+  fromOwnerRoutine: z.boolean().optional(),
+  custom: z.literal(true).optional(),
+});
+
+export const exerciseStateSchema = z.object({
+  exerciseId: z.string().min(1),
+  load: z.number().min(0).optional(),
+  unit: weightUnit,
+  loadKg: z.number().min(0).optional(),
+  progress: z.number().min(0),
+  stallCount: z.number().int().min(0),
+  lastIncreaseDate: isoDate.optional(),
+  notes: z.string(),
+  ladderLevel: z.number().int().min(1).optional(),
+  bandLevel: z.number().int().min(0).optional(),
+});
+
+export const liftSessionSchema = z.object({
+  id: z.string().min(1),
+  date: isoDate,
+  location: z.enum(['gym', 'home']),
+  focus: z.enum(['push', 'pull', 'legs']),
+  startedAt: isoDateTime,
+  endedAt: isoDateTime.optional(),
+  status: z.enum(['active', 'done']),
+  exercises: z.array(
+    z.object({
+      exerciseId: z.string().min(1),
+      effort: z.enum(['easy', 'solid', 'hard', 'missed']).optional(),
+    }),
+  ),
+});
+
+export const liftSetSchema = z.object({
+  id: z.string().min(1),
+  sessionId: z.string().min(1),
+  exerciseId: z.string().min(1),
+  order: z.number().int().min(0),
+  kind: z.enum(['warmup', 'working', 'failure']),
+  reps: z.number().int().min(0),
+  load: z.number().min(0),
+  unit: weightUnit,
+  loadKg: z.number().min(0),
+  done: z.boolean(),
+});
+
+export const weekPlanSchema = z.object({
+  weekStart: isoDate,
+  liftTarget: z.number().int().min(0).max(6).optional(),
+  stretchTarget: z.number().int().min(0).max(7).optional(),
+  days: z.array(z.object({ date: isoDate, track: z.enum(['lift', 'stretch']) })),
+});
+
+export const checkInSchema = z.object({
+  id: z.string().min(1),
+  date: isoDate,
+  bands: z.array(band).length(7),
+  measurements: z.object({
+    unit: z.enum(['in', 'cm']),
+    sitReach: z.number().optional(),
+    fingertipFloor: z.number().optional(),
+    frontSplit: z.number().optional(),
+    sideSplit: z.number().optional(),
+  }),
+});
+
+/** One entry per Dexie table. The key is the table name used in the backup file. */
+export const TABLE_SCHEMAS = {
+  profile: profileSchema,
+  settings: settingsSchema,
+  meta: metaSchema,
+  stretchExercises: stretchExerciseSchema,
+  stretchRoutines: stretchRoutineSchema,
+  stretchSessions: stretchSessionSchema,
+  stretchFeedback: stretchFeedbackSchema,
+  strengthExercises: strengthExerciseSchema,
+  exerciseState: exerciseStateSchema,
+  liftSessions: liftSessionSchema,
+  liftSets: liftSetSchema,
+  weekPlans: weekPlanSchema,
+  checkIns: checkInSchema,
+} as const;
+
+export type TableName = keyof typeof TABLE_SCHEMAS;
+export const TABLE_NAMES = Object.keys(TABLE_SCHEMAS) as TableName[];
+
+export type Profile = z.infer<typeof profileSchema>;
+export type SettingsRow = z.infer<typeof settingsSchema>;
+export type Meta = z.infer<typeof metaSchema>;
+export type StretchExercise = z.infer<typeof stretchExerciseSchema>;
+export type StretchRoutine = z.infer<typeof stretchRoutineSchema>;
+export type StretchSession = z.infer<typeof stretchSessionSchema>;
+export type StretchFeedback = z.infer<typeof stretchFeedbackSchema>;
+export type StrengthExercise = z.infer<typeof strengthExerciseSchema>;
+export type ExerciseState = z.infer<typeof exerciseStateSchema>;
+export type LiftSession = z.infer<typeof liftSessionSchema>;
+export type LiftSet = z.infer<typeof liftSetSchema>;
+export type WeekPlan = z.infer<typeof weekPlanSchema>;
+export type CheckIn = z.infer<typeof checkInSchema>;
+
+export type BackupData = { [K in TableName]: z.infer<(typeof TABLE_SCHEMAS)[K]>[] };
+
+export interface Backup {
+  app: typeof APP_ID;
+  schemaVersion: number;
+  exportedAt: string;
+  data: BackupData;
+}
+
+export const backupEnvelopeSchema = z.object({
+  app: z.literal(APP_ID),
+  schemaVersion: z.number().int().min(1),
+  exportedAt: isoDateTime,
+  data: z.record(z.string(), z.unknown()),
+});

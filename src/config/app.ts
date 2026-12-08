@@ -16,7 +16,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
-  units: 'kg',
+  units: 'lb',
   weekStart: 'monday',
   autoAdvance: true,
   sound: true,

@@ -1,6 +1,6 @@
 # Progress
 
-Next phase: **1**
+Next phase: **2**
 
 ## Completed phases
 
@@ -17,14 +17,33 @@ Next phase: **1**
 - `.github/workflows/deploy.yml` builds and deploys to GitHub Pages on push to `main`, with `VITE_BASE` set from the repo name.
 - Results: `npm run check` has 3 tests passing and 0 lint warnings. `npm run build` precaches 14 entries. In Chrome on `vite preview`, the shell rendered and the service worker was `activated`.
 
+### Phase 1: data layer and backup
+
+- `src/domain/dates.ts`: local `YYYY-MM-DD` helpers (add, diff, week start, weekday index, program week). Day math uses `Date.UTC`, so DST cannot shift a day.
+- `src/data/schemas.ts`: one zod schema per table (13), the backup envelope, and `SCHEMA_VERSION = 1`.
+- `src/data/db.ts`: Dexie database `rangework`, version 1, 13 tables. `src/data/repos.ts`: validated table access plus settings and meta helpers.
+- `src/data/seed.ts`: validated, bundled seeds (45 stretches, 7 regions, 61 strength exercises, 6 ladders) and merged reads with custom rows.
+- `src/data/backup.ts`: export, parse with per-section errors, import preview, replace or merge import in one transaction. `legacyImport.ts` reads Kick Range 1.2 files. `csv.ts` exports lift sets. `migrations.ts` rejects newer schema versions.
+- Results: `npm run check` passes with 43 tests in 6 files and 0 lint warnings. `npm run build` still precaches 14 entries. No UI changed.
+
 ## Decisions
 
 - Placeholder icons are drawn by `scripts/make-icons.mjs` with Node `zlib`. No image dependency. Phase 8 replaces them.
-- Dexie, zod and Playwright are not installed yet. Phases 1 and 9 add them.
+- Dexie and zod were added in Phase 1 (storage and validation), with fake-indexeddb for tests. Playwright is added in Phase 9.
 - `vite.config.ts` repeats the app name and theme colors from `src/config/app.ts` and `tokens.css`. The config file cannot import app code.
 - Dark theme values were picked by eye for the same hues. A measured AA contrast check is not done yet. Phase 8 does it.
 - GitHub Pages on the free plan needs a public repo (SPEC 11). Use Cloudflare Pages for a private repo.
-- Dependency reasons: react, react-dom, react-router-dom (app and HashRouter); vite, @vitejs/plugin-react, vite-plugin-pwa (build and PWA); vitest, jsdom, @testing-library/react, @testing-library/jest-dom (tests); eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, eslint-config-prettier, prettier (lint and format); typescript, @types/node, @types/react, @types/react-dom (types).
+- Phase 0 dependency reasons: react, react-dom, react-router-dom (app and HashRouter); vite, @vitejs/plugin-react, vite-plugin-pwa (build and PWA); vitest, jsdom, @testing-library/react, @testing-library/jest-dom (tests); eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, eslint-config-prettier, prettier (lint and format); typescript, @types/node, @types/react, @types/react-dom (types).
+- Default units are lb, as SPEC 3 says. Phase 0 had kg.
+- Seeds are imported as JSON modules and validated at load. They enter the bundle once a screen imports them, so the precache count is unchanged.
+- Merge import means the incoming row wins on the same key and other rows stay. Replace clears every table first.
+- A Kick Range file with an adaptive block also writes a profile row with default targets (7 stretch sessions, 3 lift sessions). Merging it would overwrite an existing profile. Phase 2 should not offer merge for legacy files.
+- A Kick Range file without an adaptive block marks all 7 routines as manual and writes no profile.
+- Legacy day index 0 to 6 maps to region 0 to 6, as the seed note says. Feedback ids are `legacy-w<week>-r<region>`.
+- Seed strength exercises with no `homeAlternatives` (40 home or both exercises) default to an empty list.
+- Tests run in the America/New_York zone so DST cases cross a real transition.
+- Program week counts 7-day blocks from the start date, as legacy `currentWeek` did. Week 1 starts on the start date, not on a Monday.
+- The `weekPlans`, `exerciseState`, `profile` and `checkIns` shapes are first guesses. Phases 4 to 7 may extend them with a Dexie version bump and a migration step.
 
 ## Open questions for the owner
 
@@ -36,3 +55,4 @@ Next phase: **1**
 
 - GitHub repo creation and first push (owner).
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
+- Download and file-picker UI for backup and CSV export (later phases). The backup reminder banner is Phase 6.
