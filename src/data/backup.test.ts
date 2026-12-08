@@ -1,8 +1,8 @@
 import { db } from './db';
-import { applyImport, exportBackup, parseBackup, previewImport } from './backup';
+import { applyImport, exportBackup, markBackedUp, parseBackup, previewImport } from './backup';
 import { BackupError } from './backupError';
 import { SCHEMA_VERSION, TABLE_NAMES, type Backup } from './schemas';
-import { getMeta, getSettings, repos, saveSettings } from './repos';
+import { getMeta, getSettings, repos, saveSettings, setMeta } from './repos';
 
 async function clearAll() {
   await Promise.all(db.tables.map((t) => t.clear()));
@@ -22,6 +22,7 @@ async function seedOneRowEverywhere() {
     equipment: { keys: ['dumbbell', 'bench'], dumbbellMax: 50, dumbbellStep: 5 },
   });
   await saveSettings({ units: 'kg', theme: 'dark' });
+  await setMeta({ programStartDate: '2026-12-07', onboardedAt: '2026-12-07T08:00:00.000Z' });
   await repos.stretchExercises.put({
     id: 'custom_neck_roll',
     name: 'Neck roll',
@@ -128,8 +129,10 @@ describe('backup round trip', () => {
     expect(again.data).toEqual(backup.data);
   });
 
-  it('records the export time in meta', async () => {
+  it('does not record a backup date until the caller confirms the save', async () => {
     await exportBackup(new Date('2026-12-08T12:00:00Z'));
+    expect((await getMeta()).lastBackupAt).toBeUndefined();
+    await markBackedUp(new Date('2026-12-08T12:00:00Z'));
     expect((await getMeta()).lastBackupAt).toBe('2026-12-08T12:00:00.000Z');
   });
 
@@ -265,14 +268,80 @@ describe('invalid backups', () => {
     expect(() => parseBackup(raw)).toThrow(/newer version/);
   });
 
-  it('treats missing tables as empty', () => {
+  it('rejects a file that lacks a table, so replace cannot wipe it', async () => {
+    const raw = await valid();
+    delete raw.data.liftSets;
+    let error: BackupError | undefined;
+    try {
+      parseBackup(raw);
+    } catch (e) {
+      error = e as BackupError;
+    }
+    expect(error?.sections).toEqual(['liftSets']);
+    expect(error?.message).toContain('missing from the file');
+  });
+
+  it('accepts a complete file with empty tables', () => {
+    const data = Object.fromEntries(TABLE_NAMES.map((t) => [t, []]));
     const backup = parseBackup({
       app: 'Rangework',
       schemaVersion: 1,
       exportedAt: '2026-12-08T00:00:00.000Z',
-      data: {},
+      data,
     });
     expect(Object.values(previewImport(backup)).every((n) => n === 0)).toBe(true);
+  });
+
+  it('rejects an unknown table', async () => {
+    const raw = await valid();
+    raw.data.liftSet = [];
+    expect(() => parseBackup(raw)).toThrow(/liftSet.*unknown table/);
+  });
+
+  it('rejects dates that are not real days or times', async () => {
+    const raw = await valid();
+    raw.data.liftSessions[0].date = '2026-02-31';
+    raw.data.liftSessions[0].startedAt = 'yesterday-ish';
+    const err = (() => {
+      try {
+        parseBackup(raw);
+      } catch (e) {
+        return e as BackupError;
+      }
+    })();
+    expect(err?.issues.map((i) => i.path).sort()).toEqual(['[0].date', '[0].startedAt']);
+  });
+
+  it('requires loadKg to be present and to match the load', async () => {
+    const raw = await valid();
+    delete raw.data.exerciseState[0].loadKg;
+    raw.data.liftSets[0].loadKg = 100;
+    const err = (() => {
+      try {
+        parseBackup(raw);
+      } catch (e) {
+        return e as BackupError;
+      }
+    })();
+    expect(err?.sections.sort()).toEqual(['exerciseState', 'liftSets']);
+    expect(err?.message).toContain('loadKg');
+  });
+
+  it('accepts a kg load that equals its canonical value', async () => {
+    const raw = await valid();
+    raw.data.liftSets[0].unit = 'kg';
+    raw.data.liftSets[0].load = 60;
+    raw.data.liftSets[0].loadKg = 60;
+    expect(() => parseBackup(raw)).not.toThrow();
+  });
+
+  it('checks rows again on apply, so a caller that skips parse cannot write bad data', async () => {
+    await seedOneRowEverywhere();
+    const backup = await exportBackup();
+    const bad = structuredClone(backup);
+    bad.data.liftSets[0].reps = -3;
+    await expect(applyImport(bad, 'replace')).rejects.toThrow(/liftSets/);
+    expect(await repos.liftSets.get('set1')).toBeDefined();
   });
 });
 

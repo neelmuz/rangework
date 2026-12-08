@@ -24,7 +24,7 @@ Next phase: **2**
 - `src/data/db.ts`: Dexie database `rangework`, version 1, 13 tables. `src/data/repos.ts`: validated table access plus settings and meta helpers.
 - `src/data/seed.ts`: validated, bundled seeds (45 stretches, 7 regions, 61 strength exercises, 6 ladders) and merged reads with custom rows.
 - `src/data/backup.ts`: export, parse with per-section errors, import preview, replace or merge import in one transaction. `legacyImport.ts` reads Kick Range 1.2 files. `csv.ts` exports lift sets. `migrations.ts` rejects newer schema versions.
-- Results: `npm run check` passes with 43 tests in 6 files and 0 lint warnings. `npm run build` still precaches 14 entries. No UI changed.
+- Results: `npm run check` passes with 55 tests in 6 files and 0 lint warnings. `npm run build` still precaches 14 entries. No UI changed. The reviewer's 6 data-safety findings are fixed (see Decisions).
 
 ## Decisions
 
@@ -36,9 +36,13 @@ Next phase: **2**
 - Phase 0 dependency reasons: react, react-dom, react-router-dom (app and HashRouter); vite, @vitejs/plugin-react, vite-plugin-pwa (build and PWA); vitest, jsdom, @testing-library/react, @testing-library/jest-dom (tests); eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, eslint-config-prettier, prettier (lint and format); typescript, @types/node, @types/react, @types/react-dom (types).
 - Default units are lb, as SPEC 3 says. Phase 0 had kg.
 - Seeds are imported as JSON modules and validated at load. They enter the bundle once a screen imports them, so the precache count is unchanged.
-- Merge import means the incoming row wins on the same key and other rows stay. Replace clears every table first.
-- A Kick Range file with an adaptive block also writes a profile row with default targets (7 stretch sessions, 3 lift sessions). Merging it would overwrite an existing profile. Phase 2 should not offer merge for legacy files.
-- A Kick Range file without an adaptive block marks all 7 routines as manual and writes no profile.
+- Merge import means the incoming row wins on the same key and other rows stay. Replace clears only the tables the file carries. A Rangework file must carry all 13 tables (an empty list is fine) and may not carry unknown ones, so a truncated file is rejected instead of wiping data.
+- A Kick Range file owns three tables: `stretchExercises`, `stretchRoutines`, `stretchFeedback`. Replace clears only those. It never writes a profile. Its start date goes to `meta.stretchStartDate`. Its bands update the profile if one exists, else they are kept in `meta.importedBands` for onboarding to offer.
+- A Kick Range file without an adaptive block marks all 7 routines as manual and has no patches.
+- Import checks every row against its table schema twice, at parse and again at apply.
+- `exportBackup` no longer writes `meta.lastBackupAt`. The caller runs `markBackedUp()` after the file is saved, so the 14-day reminder cannot clear for an export that never reached disk. Export reads all tables in one read transaction.
+- Dates must be real days (`2026-02-31` fails). Date-times must start with `YYYY-MM-DDT` and parse. `loadKg` is required whenever `load` is set, and must match `load` and `unit` within 0.05 kg.
+- `weekIndex` returns 0 before the start date. The legacy `currentWeek` returned at least 1. Callers must handle 0.
 - Legacy day index 0 to 6 maps to region 0 to 6, as the seed note says. Feedback ids are `legacy-w<week>-r<region>`.
 - Seed strength exercises with no `homeAlternatives` (40 home or both exercises) default to an empty list.
 - Tests run in the America/New_York zone so DST cases cross a real transition.

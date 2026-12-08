@@ -8,29 +8,43 @@ import {
   APP_ID,
   SCHEMA_VERSION,
   TABLE_NAMES,
-  TABLE_SCHEMAS,
   backupEnvelopeSchema,
+  metaSchema,
+  profileSchema,
   type Backup,
   type BackupData,
+  type ParsedBackup,
   type TableName,
 } from './schemas';
+import { validateTables } from './validate';
 
 export type ImportMode = 'replace' | 'merge';
-export type ImportPreview = Record<TableName, number>;
+/** Row counts for the tables the file carries. */
+export type ImportPreview = Partial<Record<TableName, number>>;
 
 const tableOf = (name: TableName) => db[name] as unknown as Table<unknown, unknown>;
 
-/** Reads every table. Records the export time in meta so the reminder can use it. */
+/** Reads every table in one transaction, so the snapshot is consistent. */
 export async function exportBackup(now: Date = new Date()): Promise<Backup> {
-  const exportedAt = now.toISOString();
-  await setMeta({ lastBackupAt: exportedAt });
   const data = {} as Record<string, unknown[]>;
-  for (const name of TABLE_NAMES) data[name] = await tableOf(name).toArray();
-  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt, data: data as unknown as BackupData };
+  await db.transaction('r', db.tables, async () => {
+    for (const name of TABLE_NAMES) data[name] = await tableOf(name).toArray();
+  });
+  return {
+    app: APP_ID,
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: now.toISOString(),
+    data: data as unknown as BackupData,
+  };
+}
+
+/** Call after the file is saved. The backup reminder reads this date. */
+export async function markBackedUp(now: Date = new Date()): Promise<void> {
+  await setMeta({ lastBackupAt: now.toISOString() });
 }
 
 /** Validates a parsed JSON value. Accepts a Rangework backup or a Kick Range 1.2 file. */
-export function parseBackup(raw: unknown): Backup {
+export function parseBackup(raw: unknown): ParsedBackup {
   if (isKickRangeBackup(raw)) return fromKickRange(raw);
 
   const envelope = backupEnvelopeSchema.safeParse(raw);
@@ -45,51 +59,63 @@ export function parseBackup(raw: unknown): Backup {
   }
   const migrated = migrateBackup(envelope.data);
 
-  const issues: BackupIssue[] = [];
-  const data = {} as Record<string, unknown[]>;
+  // A Rangework file carries every table. A missing one would otherwise wipe data on replace.
+  const structure: BackupIssue[] = [];
   for (const name of TABLE_NAMES) {
-    const rows = migrated.data[name] ?? [];
-    if (!Array.isArray(rows)) {
-      issues.push({ section: name, path: '', message: 'expected a list of rows' });
-      continue;
+    if (!(name in migrated.data)) {
+      structure.push({ section: name, path: '', message: 'table is missing from the file' });
     }
-    const parsed = rows.map((row, i) => {
-      const r = TABLE_SCHEMAS[name].safeParse(row);
-      if (!r.success) {
-        for (const issue of r.error.issues) {
-          issues.push({ section: name, path: `[${i}]${issue.path.length ? '.' : ''}${formatPath(issue.path)}`, message: issue.message });
-        }
-        return null;
-      }
-      return r.data;
-    });
-    data[name] = parsed.filter((r) => r !== null);
   }
-  if (issues.length) throw new BackupError(issues);
+  for (const key of Object.keys(migrated.data)) {
+    if (!(TABLE_NAMES as string[]).includes(key)) {
+      structure.push({ section: key, path: '', message: 'unknown table' });
+    }
+  }
+  const present = TABLE_NAMES.filter((n) => n in migrated.data);
+  const data = validateTables(migrated.data, present, structure);
 
   return {
     app: APP_ID,
     schemaVersion: migrated.schemaVersion,
     exportedAt: envelope.data.exportedAt,
-    data: data as unknown as BackupData,
+    data,
+    present: [...TABLE_NAMES],
   };
 }
 
 /** Row counts per table, for the confirm screen before an import. */
-export function previewImport(backup: Backup): ImportPreview {
-  return Object.fromEntries(TABLE_NAMES.map((t) => [t, backup.data[t].length])) as ImportPreview;
+export function previewImport(backup: Backup | ParsedBackup): ImportPreview {
+  const present = 'present' in backup ? backup.present : TABLE_NAMES;
+  return Object.fromEntries(present.map((t) => [t, backup.data[t].length])) as ImportPreview;
 }
 
 /**
- * Replace clears every table first. Merge writes incoming rows over rows with the same key
- * and keeps everything else. Runs in one transaction, so a failure leaves the data unchanged.
+ * Replace clears the tables the file carries, then writes its rows. Merge writes incoming rows
+ * over rows with the same key and keeps everything else. Tables the file does not carry are
+ * never touched. Rows are validated again, and the write runs in one transaction, so a failure
+ * leaves the data unchanged.
  */
-export async function applyImport(backup: Backup, mode: ImportMode): Promise<void> {
+export async function applyImport(backup: Backup | ParsedBackup, mode: ImportMode): Promise<void> {
+  const present = 'present' in backup ? backup.present : [...TABLE_NAMES];
+  const patches = 'patches' in backup ? backup.patches : undefined;
+  const data = validateTables(backup.data, present);
+
   await db.transaction('rw', db.tables, async () => {
-    for (const name of TABLE_NAMES) {
+    for (const name of present) {
       const table = tableOf(name);
       if (mode === 'replace') await table.clear();
-      await table.bulkPut(backup.data[name]);
+      await table.bulkPut(data[name]);
     }
+    if (!patches) return;
+
+    const meta = (await db.meta.get('app')) ?? { id: 'app' as const, schemaVersion: SCHEMA_VERSION };
+    const next = { ...meta };
+    if (patches.stretchStartDate) next.stretchStartDate = patches.stretchStartDate;
+    if (patches.bands) {
+      const profile = await db.profile.get('me');
+      if (profile) await db.profile.put(profileSchema.parse({ ...profile, bands: patches.bands }));
+      else next.importedBands = patches.bands;
+    }
+    await db.meta.put(metaSchema.parse(next));
   });
 }

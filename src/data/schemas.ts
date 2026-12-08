@@ -1,10 +1,27 @@
 import { z } from 'zod';
+import { isISODate } from '../domain/dates';
 
 export const SCHEMA_VERSION = 1;
 export const APP_ID = 'Rangework';
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
-const isoDateTime = z.string().min(10);
+const isoDate = z.string().refine(isISODate, 'expected a real date as YYYY-MM-DD');
+const isoDateTime = z
+  .string()
+  .refine(
+    (s) => /^\d{4}-\d{2}-\d{2}T/.test(s) && !Number.isNaN(Date.parse(s)),
+    'expected a date and time such as 2026-12-08T10:00:00.000Z',
+  );
+
+const LB_TO_KG = 0.45359237;
+const LOAD_MESSAGE = 'loadKg must be present and match load and unit';
+
+/** A stored weight carries its canonical kg value, and the two agree. */
+function loadMatchesKg(row: { load?: number; unit: 'kg' | 'lb'; loadKg?: number }): boolean {
+  if (row.load === undefined) return true;
+  if (row.loadKg === undefined) return false;
+  const expected = row.unit === 'kg' ? row.load : row.load * LB_TO_KG;
+  return Math.abs(row.loadKg - expected) <= 0.05;
+}
 const weightUnit = z.enum(['kg', 'lb']);
 const region = z.number().int().min(0).max(6);
 const band = z.number().int().min(0).max(3);
@@ -60,6 +77,8 @@ export const metaSchema = z.object({
   schemaVersion: z.number().int(),
   programStartDate: isoDate.optional(),
   stretchStartDate: isoDate.optional(),
+  // Bands from a Kick Range file when no profile exists yet. Onboarding can offer them.
+  importedBands: z.array(band).length(7).optional(),
   lastBackupAt: isoDateTime.optional(),
   onboardedAt: isoDateTime.optional(),
 });
@@ -121,18 +140,20 @@ export const strengthExerciseSchema = z.object({
   custom: z.literal(true).optional(),
 });
 
-export const exerciseStateSchema = z.object({
-  exerciseId: z.string().min(1),
-  load: z.number().min(0).optional(),
-  unit: weightUnit,
-  loadKg: z.number().min(0).optional(),
-  progress: z.number().min(0),
-  stallCount: z.number().int().min(0),
-  lastIncreaseDate: isoDate.optional(),
-  notes: z.string(),
-  ladderLevel: z.number().int().min(1).optional(),
-  bandLevel: z.number().int().min(0).optional(),
-});
+export const exerciseStateSchema = z
+  .object({
+    exerciseId: z.string().min(1),
+    load: z.number().min(0).optional(),
+    unit: weightUnit,
+    loadKg: z.number().min(0).optional(),
+    progress: z.number().min(0),
+    stallCount: z.number().int().min(0),
+    lastIncreaseDate: isoDate.optional(),
+    notes: z.string(),
+    ladderLevel: z.number().int().min(1).optional(),
+    bandLevel: z.number().int().min(0).optional(),
+  })
+  .refine(loadMatchesKg, { message: LOAD_MESSAGE, path: ['loadKg'] });
 
 export const liftSessionSchema = z.object({
   id: z.string().min(1),
@@ -150,18 +171,20 @@ export const liftSessionSchema = z.object({
   ),
 });
 
-export const liftSetSchema = z.object({
-  id: z.string().min(1),
-  sessionId: z.string().min(1),
-  exerciseId: z.string().min(1),
-  order: z.number().int().min(0),
-  kind: z.enum(['warmup', 'working', 'failure']),
-  reps: z.number().int().min(0),
-  load: z.number().min(0),
-  unit: weightUnit,
-  loadKg: z.number().min(0),
-  done: z.boolean(),
-});
+export const liftSetSchema = z
+  .object({
+    id: z.string().min(1),
+    sessionId: z.string().min(1),
+    exerciseId: z.string().min(1),
+    order: z.number().int().min(0),
+    kind: z.enum(['warmup', 'working', 'failure']),
+    reps: z.number().int().min(0),
+    load: z.number().min(0),
+    unit: weightUnit,
+    loadKg: z.number().min(0),
+    done: z.boolean(),
+  })
+  .refine(loadMatchesKg, { message: LOAD_MESSAGE, path: ['loadKg'] });
 
 export const weekPlanSchema = z.object({
   weekStart: isoDate,
@@ -219,11 +242,27 @@ export type CheckIn = z.infer<typeof checkInSchema>;
 
 export type BackupData = { [K in TableName]: z.infer<(typeof TABLE_SCHEMAS)[K]>[] };
 
+/** The file format. A Rangework file always carries every table. */
 export interface Backup {
   app: typeof APP_ID;
   schemaVersion: number;
   exportedAt: string;
   data: BackupData;
+}
+
+/** Small changes a legacy file makes to rows it does not own. */
+export interface ImportPatches {
+  stretchStartDate?: string;
+  bands?: number[];
+}
+
+/**
+ * A validated backup ready to import. `present` lists the tables the file owns.
+ * Import only touches those tables, so a partial file cannot wipe the rest.
+ */
+export interface ParsedBackup extends Backup {
+  present: TableName[];
+  patches?: ImportPatches;
 }
 
 export const backupEnvelopeSchema = z.object({

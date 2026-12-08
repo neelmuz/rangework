@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BackupError, formatPath, type BackupIssue } from './backupError';
+import { isISODate } from '../domain/dates';
 import { seedStretches } from './seed';
 import {
   APP_ID,
@@ -7,30 +8,38 @@ import {
   TABLE_NAMES,
   routineRowSchema,
   stretchExerciseSchema,
-  type Backup,
   type BackupData,
+  type ImportPatches,
+  type ParsedBackup,
+  type TableName,
 } from './schemas';
+import { validateTables } from './validate';
 
 // Kick Range 1.2 format: { version: 1, custom, routines[7], adaptive? }.
 // Mirrors the checks in legacy/model.js > validate.
 
-const isoDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((s) => Number.isFinite(Date.parse(s)), 'not a real date');
+// The only tables a legacy file owns. Import leaves every other table alone.
+const LEGACY_TABLES: TableName[] = ['stretchExercises', 'stretchRoutines', 'stretchFeedback'];
+
+const isoDate = z.string().refine(isISODate, 'not a real date');
 
 const legacyAdaptiveSchema = z.object({
   start: isoDate,
   levels: z.array(z.number().int().min(0).max(3)).length(7),
   generatedWeek: z.number().int().min(1).max(10000),
   manual: z.array(z.boolean()).length(7),
-  feedback: z.record(
-    z.string().regex(/^\d+$/),
-    z.record(
-      z.string().regex(/^[0-6]$/),
-      z.object({ rating: z.enum(['easy', 'right', 'hard']), pain: z.boolean() }),
+  feedback: z
+    .record(
+      z.string().regex(/^\d+$/),
+      z.record(
+        z.string().regex(/^[0-6]$/),
+        z.object({ rating: z.enum(['easy', 'right', 'hard']), pain: z.boolean() }),
+      ),
+    )
+    .refine(
+      (fb) => Object.keys(fb).every((w) => Number(w) >= 1 && Number(w) <= 10000),
+      'feedback week must be 1 to 10000',
     ),
-  ),
 });
 
 const legacySchema = z.object({
@@ -56,7 +65,7 @@ function emptyData(): BackupData {
   return Object.fromEntries(TABLE_NAMES.map((t) => [t, []])) as unknown as BackupData;
 }
 
-export function fromKickRange(raw: unknown, now: Date = new Date()): Backup {
+export function fromKickRange(raw: unknown, now: Date = new Date()): ParsedBackup {
   const parsed = legacySchema.safeParse(raw);
   if (!parsed.success) {
     throw new BackupError(
@@ -104,21 +113,12 @@ export function fromKickRange(raw: unknown, now: Date = new Date()): Backup {
     });
   });
 
+  // Bands and the start date belong to rows a legacy file does not own (profile, meta).
+  // They travel as patches. Import never writes a made-up profile.
+  let patches: ImportPatches | undefined;
   if (legacy.adaptive) {
     const a = legacy.adaptive;
-    data.profile.push({
-      id: 'me',
-      goalRegions: [],
-      goalTags: [],
-      bands: a.levels,
-      stretchTarget: 7,
-      stretchMinutes: 15,
-      liftTarget: 3,
-      preferredLiftDays: [],
-      experience: 'new',
-      equipment: { keys: [] },
-    });
-    data.meta.push({ id: 'app', schemaVersion: SCHEMA_VERSION, stretchStartDate: a.start });
+    patches = { stretchStartDate: a.start, bands: a.levels };
     for (const [week, days] of Object.entries(a.feedback)) {
       for (const [day, f] of Object.entries(days)) {
         data.stretchFeedback.push({
@@ -133,5 +133,14 @@ export function fromKickRange(raw: unknown, now: Date = new Date()): Backup {
   }
 
   if (issues.length) throw new BackupError(issues);
-  return { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: stamp, data };
+  // Validate the mapped rows against the table schemas, so a bad row fails here and not on write.
+  const valid = validateTables(data, LEGACY_TABLES);
+  return {
+    app: APP_ID,
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: stamp,
+    data: valid,
+    present: LEGACY_TABLES,
+    ...(patches ? { patches } : {}),
+  };
 }
