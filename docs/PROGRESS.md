@@ -1,6 +1,11 @@
 # Progress
 
-Next phase: **3**
+Next phase: **3** (in progress: 3a done, 3b is next)
+
+### Phase 3 in progress
+
+- 3a done: `src/domain/stretch/` (bands, routine generation, session steps, timer, region suggestion), `src/data/stretch.ts` (save and reset routines, custom stretches, sessions, feedback), `src/features/stretch/plan.ts` and `hooks.ts`. 290 tests pass.
+- 3b next: Stretch home, session player, feedback screen. 3c after: library, custom stretches, routine editor.
 
 ## Completed phases
 

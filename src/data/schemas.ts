@@ -133,6 +133,8 @@ export const stretchSessionSchema = z.object({
   date: isoDate,
   region,
   rows: z.array(routineRowSchema),
+  // Quick full body sessions do not belong to one region and do not move the rotation. Missing means false.
+  quick: z.boolean().optional(),
   durationSec: z.number().int().min(0),
   completed: z.boolean(),
 });
