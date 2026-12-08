@@ -32,10 +32,12 @@ export function FeedbackScreen({ ctx, region, regionTitle, week, today, onDone }
   const saved = savedRow?.rating ?? null;
   const [error, setError] = useState('');
 
-  async function rate(rating: Rating) {
+  async function rate(rating: Rating, painNow: boolean = pain) {
     setError('');
     try {
-      setSavedRow(await saveFeedback({ week, region, rating, pain, date: today }));
+      setSavedRow(
+        await saveFeedback({ week, region, rating, pain: painNow, date: today }),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save your rating.');
     }
@@ -72,7 +74,11 @@ export function FeedbackScreen({ ctx, region, regionTitle, week, today, onDone }
         <Switch
           label="I felt pain, pinching, or tingling."
           checked={pain}
-          onChange={setPain}
+          onChange={(value) => {
+            setPain(value);
+            // If a rating is already saved, save it again with the new pain answer.
+            if (saved) void rate(saved, value);
+          }}
         />
       </Section>
 

@@ -62,7 +62,21 @@ function ActiveSession({ ctx, region }: { ctx: StretchContext; region: SessionRe
   const step = steps[index];
   const quick = region === 'quick';
 
+  // The timer needs an end handler and the handler needs the timer. A ref joins the two.
+  const endHandler = useRef<() => void>(() => {});
+  const timer = useDeadlineTimer(() => endHandler.current(), step?.secs ?? 0);
+  useWakeLock(timer.running && phase === 'running');
+
+  // A session is recorded once. A second tap on Finish, or the timer ending while the
+  // session is being saved, must not write another row.
+  const finishing = useRef(false);
+  const [saving, setSaving] = useState(false);
+
   async function finish() {
+    if (finishing.current) return;
+    finishing.current = true;
+    setSaving(true);
+    timer.pause();
     setProblem('');
     try {
       await recordSession({
@@ -74,14 +88,12 @@ function ActiveSession({ ctx, region }: { ctx: StretchContext; region: SessionRe
       });
       setPhase(quick ? 'done' : 'feedback');
     } catch (e) {
+      // Let the user try again.
+      finishing.current = false;
+      setSaving(false);
       setProblem(e instanceof Error ? e.message : 'Could not save the session.');
     }
   }
-
-  // The timer needs an end handler and the handler needs the timer. A ref joins the two.
-  const endHandler = useRef<() => void>(() => {});
-  const timer = useDeadlineTimer(() => endHandler.current(), step?.secs ?? 0);
-  useWakeLock(timer.running && phase === 'running');
 
   function goTo(next: number, autoStart: boolean) {
     setIndex(next);
@@ -89,6 +101,7 @@ function ActiveSession({ ctx, region }: { ctx: StretchContext; region: SessionRe
   }
 
   function onEnd() {
+    if (finishing.current) return;
     if (settings.sound) chime();
     if (settings.vibration) vibrate();
     if (!settings.autoAdvance) return;
@@ -193,13 +206,14 @@ function ActiveSession({ ctx, region }: { ctx: StretchContext; region: SessionRe
         <p className={styles.kind}>{step.kind === 'warmup' ? 'Warm-up' : plan.title}</p>
         <h1 className={styles.name}>{step.name}</h1>
         <p className={styles.side}>{sideText}</p>
-        <output
-          className={`${styles.clock} num`}
-          aria-live="polite"
-          aria-label="Time left"
-        >
+        {/* A timer role does not announce each second. The status line below speaks when
+            the step changes and when time is up. */}
+        <div role="timer" className={`${styles.clock} num`} aria-label="Time left">
           {formatClock(timer.remaining)}
-        </output>
+        </div>
+        <p role="status" className={styles.srOnly}>
+          {finished && !timer.running ? 'Time is up.' : `${step.name}. ${sideText}`}
+        </p>
 
         {details ? (
           <PoseGuide id={details.pose} name={details.name} kind={details.kind} />
@@ -226,7 +240,7 @@ function ActiveSession({ ctx, region }: { ctx: StretchContext; region: SessionRe
           {mainLabel}
         </Button>
         {index === last ? (
-          <Button variant="secondary" onClick={() => void finish()}>
+          <Button variant="secondary" disabled={saving} onClick={() => void finish()}>
             Finish
           </Button>
         ) : (

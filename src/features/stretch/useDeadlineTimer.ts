@@ -58,11 +58,17 @@ export function useDeadlineTimer(onEnd: () => void, initialSecs = 0) {
   const pause = useCallback(() => {
     if (!runningRef.current) return;
     // Read the clock once more, so the seconds shown are the seconds that really are left.
-    remainingRef.current = remainingSeconds(deadlineRef.current, Date.now());
+    const left = remainingSeconds(deadlineRef.current, Date.now());
+    if (left === 0) {
+      // The time ran out before this tap. End the step as a tick would, with its chime.
+      tick();
+      return;
+    }
+    remainingRef.current = left;
     runningRef.current = false;
-    setRemaining(remainingRef.current);
+    setRemaining(left);
     setRunning(false);
-  }, []);
+  }, [tick]);
 
   useEffect(() => {
     if (!running) return;

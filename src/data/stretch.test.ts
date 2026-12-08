@@ -206,3 +206,72 @@ describe('feedback', () => {
     expect(await db.stretchFeedback.count()).toBe(3);
   });
 });
+
+describe('feedback from an imported Kick Range file', () => {
+  const input = {
+    week: 1,
+    region: 0,
+    rating: 'hard' as const,
+    pain: false,
+    date: '2026-12-08',
+  };
+
+  it('updates the imported row instead of adding a second one', async () => {
+    await db.stretchFeedback.put({
+      id: 'legacy-w1-r0',
+      week: 1,
+      region: 0,
+      rating: 'easy',
+      pain: false,
+    });
+    const row = await saveFeedback(input);
+    expect(row.id).toBe('legacy-w1-r0');
+    expect(await db.stretchFeedback.count()).toBe(1);
+    expect(await db.stretchFeedback.get('legacy-w1-r0')).toMatchObject({
+      rating: 'hard',
+    });
+  });
+
+  it('collapses rows that were already doubled', async () => {
+    await db.stretchFeedback.put({
+      id: 'legacy-w1-r0',
+      week: 1,
+      region: 0,
+      rating: 'easy',
+      pain: false,
+    });
+    await db.stretchFeedback.put({
+      id: 'w1-r0',
+      week: 1,
+      region: 0,
+      rating: 'right',
+      pain: false,
+    });
+    await db.stretchFeedback.put({
+      id: 'w1-r3',
+      week: 1,
+      region: 3,
+      rating: 'easy',
+      pain: false,
+    });
+    await saveFeedback(input);
+    const rows = (await db.stretchFeedback.toArray()).sort((a, b) =>
+      a.id.localeCompare(b.id),
+    );
+    expect(rows.map((r) => r.id)).toEqual(['legacy-w1-r0', 'w1-r3']);
+    expect(rows[0].rating).toBe('hard');
+    expect(rows[1].rating).toBe('easy');
+  });
+
+  it('keeps another week and region apart', async () => {
+    await db.stretchFeedback.put({
+      id: 'legacy-w2-r0',
+      week: 2,
+      region: 0,
+      rating: 'easy',
+      pain: false,
+    });
+    await saveFeedback(input);
+    expect(await db.stretchFeedback.count()).toBe(2);
+  });
+});

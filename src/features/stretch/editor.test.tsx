@@ -297,11 +297,81 @@ describe('saving, discarding and restoring', () => {
     expect(stored?.rows.every((r) => r.rest === 0)).toBe(true);
   });
 
-  it('marks a routine as edited even when saved without changes', async () => {
+  it('keeps Save off until something changes, and writes nothing for an untouched routine', async () => {
     renderAt('/stretch/edit/2');
-    fireEvent.click(await screen.findByRole('button', { name: 'Save routine' }));
+    await screen.findByRole('heading', { name: 'Edit routine' });
+    expect(button('Save routine')).toBeDisabled();
+    expect(await db.stretchRoutines.count()).toBe(0);
+
+    // A change turns Save on. Undoing it turns Save off again.
+    fireEvent.click(screen.getAllByRole('button', { name: /^Remove / })[0]);
+    expect(button('Save routine')).toBeEnabled();
+    fireEvent.click(button('Restore suggested routine'));
+    expect(button('Save routine')).toBeDisabled();
+  });
+
+  it('does not freeze a routine that was edited back to the suggested one', async () => {
+    // A saved edit exists. Restoring the suggestion and saving clears it.
+    await saveManualRoutine(0, [THREE[2]]);
+    renderAt('/stretch/edit/0');
+    await screen.findByRole('heading', { name: 'Edit routine' });
+    expect(names()).toEqual([HAM]);
+
+    fireEvent.click(button('Restore suggested routine'));
+    fireEvent.click(button('Save routine'));
+
+    expect(await screen.findByRole('heading', { name: 'Stretch' })).toBeInTheDocument();
+    expect(await db.stretchRoutines.get(0)).toBeUndefined();
+    // The home screen shows the suggested routine, not an Edited one.
+    await screen.findByRole('heading', { name: 'Front of hips & quads' });
+    expect(screen.queryByText('Edited')).not.toBeInTheDocument();
+  });
+
+  it('keeps following the band after a restore and save', async () => {
+    await saveManualRoutine(0, [THREE[2]]);
+    renderAt('/stretch/edit/0');
+    await screen.findByRole('heading', { name: 'Edit routine' });
+    fireEvent.click(button('Restore suggested routine'));
+    fireEvent.click(button('Save routine'));
     await screen.findByRole('heading', { name: 'Stretch' });
-    expect((await db.stretchRoutines.get(2))?.manual).toBe(true);
+
+    const routine = () =>
+      within(screen.getByRole('list', { name: 'Routine' }))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent);
+    await screen.findByText(/Beginner · Week 1/);
+    const beginner = routine();
+
+    // The edit is gone, so a higher band gives different stretches.
+    const { updateProfile } = await import('../../data/repos');
+    await updateProfile({ bands: [3, 3, 3, 3, 3, 3, 3] });
+    await screen.findByText(/Athlete \/ very flexible · Week 1/);
+    expect(routine()).not.toEqual(beginner);
+  });
+
+  it('explains a save failure in plain words, not with the raw check message', async () => {
+    await saveManualRoutine(0, THREE);
+    renderAt('/stretch/edit/0');
+    await screen.findByRole('heading', { name: 'Edit routine' });
+    fireEvent.click(button(`Remove ${QUAD}`));
+
+    const zod = Object.assign(new Error('[{"code":"too_small","path":["secs"]}]'), {
+      name: 'ZodError',
+    });
+    const spy = vi.spyOn(db.stretchRoutines, 'put').mockRejectedValueOnce(zod);
+    try {
+      fireEvent.click(button('Save routine'));
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(
+        'Could not save. Check the hold times, rounds and sides.',
+      );
+      expect(alert).not.toHaveTextContent('too_small');
+    } finally {
+      spy.mockRestore();
+    }
+    // The user is still in the editor and can try again.
+    expect(screen.getByRole('heading', { name: 'Edit routine' })).toBeInTheDocument();
+    expect(button('Save routine')).toBeEnabled();
   });
 
   it('will not save an empty routine', async () => {

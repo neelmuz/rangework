@@ -4,6 +4,7 @@ import {
   stretchExerciseSchema,
   type StretchExercise,
   type StretchFeedback,
+  type StretchRoutine,
   type StretchSession,
 } from './schemas';
 import type { Rating } from '../domain/stretch/bands';
@@ -19,12 +20,13 @@ export async function saveManualRoutine(
   now: Date = new Date(),
 ): Promise<void> {
   const clean = rows.map((r) => routineRowSchema.parse({ ...r, rest: 0 }));
-  await db.stretchRoutines.put({
+  const row: StretchRoutine = {
     region,
     rows: clean,
     manual: true,
     updatedAt: now.toISOString(),
-  } as never);
+  };
+  await db.stretchRoutines.put(row);
 }
 
 /** Back to the suggested routine. Deletes the stored edit. */
@@ -135,14 +137,24 @@ export async function saveFeedback(input: {
   pain: boolean;
   date: string;
 }): Promise<StretchFeedback> {
-  const row: StretchFeedback = {
-    id: `w${input.week}-r${input.region}`,
-    week: input.week,
-    region: input.region,
-    rating: input.rating,
-    pain: input.pain,
-    date: input.date,
-  };
-  await db.stretchFeedback.put(row);
-  return row;
+  return db.transaction('rw', db.stretchFeedback, async () => {
+    // A Kick Range import stores its rows under a different id. Reuse whatever row already
+    // holds this week and region, and drop any extra, so there is exactly one rating.
+    const existing = (await db.stretchFeedback.where('week').equals(input.week).toArray())
+      .filter((r) => r.region === input.region)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    const id = existing[0]?.id ?? `w${input.week}-r${input.region}`;
+    for (const extra of existing.slice(1)) await db.stretchFeedback.delete(extra.id);
+
+    const row: StretchFeedback = {
+      id,
+      week: input.week,
+      region: input.region,
+      rating: input.rating,
+      pain: input.pain,
+      date: input.date,
+    };
+    await db.stretchFeedback.put(row);
+    return row;
+  });
 }

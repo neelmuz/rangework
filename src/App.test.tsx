@@ -367,8 +367,8 @@ describe('sheets and failures', () => {
     renderApp('/settings/data');
     fireEvent.click(await screen.findByRole('button', { name: 'Reset app' }));
     const input = await screen.findByLabelText('Type reset to confirm');
-    // The typing field is focused first.
-    expect(document.activeElement).toBe(input);
+    // The typing field is focused first. Focus is set after the sheet paints, so wait for it.
+    await waitFor(() => expect(document.activeElement).toBe(input));
 
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     cancel.focus();
@@ -384,7 +384,7 @@ describe('sheets and failures', () => {
     const input = await screen.findByLabelText('Backup file');
     fireEvent.change(input, { target: { files: [jsonFile(fixture)] } });
     const sheet = await screen.findByRole('dialog', { name: 'Import this backup?' });
-    expect(document.activeElement).toBe(sheet);
+    await waitFor(() => expect(document.activeElement).toBe(sheet));
     expect(screen.getByRole('button', { name: 'Merge' })).not.toHaveFocus();
     expect(screen.getByRole('button', { name: 'Replace' })).not.toHaveFocus();
   });

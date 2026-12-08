@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { saveManualRoutine } from '../../data/stretch';
+import { resetRoutine, saveManualRoutine } from '../../data/stretch';
 import { todayISO } from '../../domain/dates';
 import {
   isLongSession,
@@ -60,6 +60,11 @@ function Editor({ ctx, region }: { ctx: StretchContext; region: number }) {
   const shown = useMemo(() => searchLibrary(library, query), [library, query]);
 
   const dirty = JSON.stringify(rows) !== JSON.stringify(initial.rows);
+  const suggested = useMemo(
+    () => suggestedRows(ctx, region, today),
+    [ctx, region, today],
+  );
+  const matchesSuggested = JSON.stringify(rows) === JSON.stringify(suggested);
   const total = totalSeconds(rows, ctx.settings.stretchWarmupSec);
   const atCap = rows.length >= MAX_ROWS;
   const nameOf = (id: string) => exercises[id]?.name ?? id;
@@ -96,10 +101,20 @@ function Editor({ ctx, region }: { ctx: StretchContext; region: number }) {
     setBusy(true);
     setProblem('');
     try {
-      await saveManualRoutine(region, rows);
+      // A routine that matches the suggestion is not an edit. Keeping it as one would freeze
+      // it, so later band changes would show a new band with the old stretches.
+      if (matchesSuggested) await resetRoutine(region);
+      else await saveManualRoutine(region, rows);
       navigate('/stretch', { state: { region } });
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : 'Could not save this routine.');
+      // Row limits are checked on save. Say what to look at, not the raw check message.
+      setProblem(
+        e instanceof Error && e.name === 'ZodError'
+          ? 'Could not save. Check the hold times, rounds and sides.'
+          : e instanceof Error
+            ? e.message
+            : 'Could not save this routine.',
+      );
       setBusy(false);
     }
   }
@@ -209,7 +224,10 @@ function Editor({ ctx, region }: { ctx: StretchContext; region: number }) {
         >
           Discard
         </Button>
-        <Button disabled={busy || rows.length === 0} onClick={() => void save()}>
+        <Button
+          disabled={busy || rows.length === 0 || !dirty}
+          onClick={() => void save()}
+        >
           Save routine
         </Button>
       </div>

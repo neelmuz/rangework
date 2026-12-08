@@ -456,3 +456,159 @@ describe('cues sheet', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('finishing once', () => {
+  async function toLastStep() {
+    await setup();
+    renderAt('/stretch/session/0');
+    await screen.findByRole('heading', { name: QUAD });
+    fireEvent.click(button('Next'));
+    fireEvent.click(button('Next'));
+    await screen.findByText('Step 3 of 3');
+  }
+
+  it('records one session when Finish is tapped twice', async () => {
+    await toLastStep();
+    const finish = button('Finish');
+    fireEvent.click(finish);
+    fireEvent.click(finish);
+    expect(
+      await screen.findByRole('heading', { name: 'How did it feel?' }),
+    ).toBeInTheDocument();
+    expect(await db.stretchSessions.count()).toBe(1);
+  });
+
+  it('records one session, and stays quiet, when Finish is tapped while the timer runs', async () => {
+    await toLastStep();
+    fireEvent.click(button('Start'));
+    vi.mocked(chime).mockClear();
+    vi.mocked(vibrate).mockClear();
+
+    fireEvent.click(button('Finish'));
+    await screen.findByRole('heading', { name: 'How did it feel?' });
+
+    // The old step's time runs out while the feedback screen is open.
+    jump(60_000);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(await db.stretchSessions.count()).toBe(1);
+    expect(chime).not.toHaveBeenCalled();
+    expect(vibrate).not.toHaveBeenCalled();
+  });
+
+  it('records one session when the last step ends by itself', async () => {
+    await toLastStep();
+    fireEvent.click(button('Start'));
+    jump(5000);
+    await screen.findByRole('heading', { name: 'How did it feel?' });
+    jump(60_000);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(await db.stretchSessions.count()).toBe(1);
+  });
+
+  it('lets the user try again when saving fails', async () => {
+    await toLastStep();
+    const spy = vi
+      .spyOn(db.stretchSessions, 'put')
+      .mockRejectedValueOnce(new Error('disk full'));
+    try {
+      fireEvent.click(button('Finish'));
+      expect(await screen.findByRole('alert')).toHaveTextContent('disk full');
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await db.stretchSessions.count()).toBe(0);
+    await waitFor(() => expect(button('Finish')).toBeEnabled());
+    fireEvent.click(button('Finish'));
+    expect(
+      await screen.findByRole('heading', { name: 'How did it feel?' }),
+    ).toBeInTheDocument();
+    expect(await db.stretchSessions.count()).toBe(1);
+  });
+});
+
+describe('screen reader support', () => {
+  it('does not announce every second, and speaks when the step changes', async () => {
+    await setup();
+    renderAt('/stretch/session/0');
+    await screen.findByRole('heading', { name: QUAD });
+
+    const timerEl = screen.getByRole('timer', { name: 'Time left' });
+    // Neither the clock nor a parent is a polite live region that would repeat each tick.
+    expect(timerEl.closest('[aria-live]')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent(`${QUAD}. Both · Round 1 of 1`);
+
+    fireEvent.click(button('Start'));
+    jump(2000);
+    await waitFor(() => expect(timerEl).toHaveTextContent('0:03'));
+    // The announcement did not change with the clock.
+    expect(screen.getByRole('status')).toHaveTextContent(`${QUAD}. Both · Round 1 of 1`);
+
+    jump(5000);
+    await screen.findByRole('heading', { name: HAM });
+    expect(screen.getByRole('status')).toHaveTextContent(`${HAM}. Left · Round 1 of 1`);
+  });
+
+  it('announces when time is up and the step waits', async () => {
+    await setup();
+    await saveSettings({ autoAdvance: false });
+    renderAt('/stretch/session/0');
+    await screen.findByRole('heading', { name: QUAD });
+    fireEvent.click(button('Start'));
+    jump(5000);
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Time is up.'),
+    );
+  });
+});
+
+describe('feedback after the rating', () => {
+  it('saves again when pain is ticked after a rating', async () => {
+    await setup();
+    await updateProfile({ bands: [1, 1, 1, 1, 1, 1, 1] });
+    renderAt('/stretch/session/0');
+    await screen.findByRole('heading', { name: QUAD });
+    fireEvent.click(button('Next'));
+    fireEvent.click(button('Next'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    await screen.findByRole('heading', { name: 'How did it feel?' });
+
+    fireEvent.click(button('Just right'));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Next week uses Intermediate.',
+      ),
+    );
+    expect((await db.stretchFeedback.get('w1-r0'))?.pain).toBe(false);
+
+    fireEvent.click(screen.getByRole('switch', { name: /pain, pinching, or tingling/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Next week uses Beginner.'),
+    );
+    expect(await db.stretchFeedback.get('w1-r0')).toMatchObject({
+      rating: 'right',
+      pain: true,
+    });
+    expect(await db.stretchFeedback.count()).toBe(1);
+
+    // Unticking goes back.
+    fireEvent.click(screen.getByRole('switch', { name: /pain, pinching, or tingling/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Next week uses Intermediate.',
+      ),
+    );
+  });
+
+  it('does not save anything when pain is ticked before any rating', async () => {
+    await setup();
+    renderAt('/stretch/session/0');
+    await screen.findByRole('heading', { name: QUAD });
+    fireEvent.click(button('Next'));
+    fireEvent.click(button('Next'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish' }));
+    await screen.findByRole('heading', { name: 'How did it feel?' });
+    fireEvent.click(screen.getByRole('switch', { name: /pain, pinching, or tingling/ }));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(await db.stretchFeedback.count()).toBe(0);
+  });
+});
