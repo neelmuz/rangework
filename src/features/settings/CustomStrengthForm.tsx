@@ -11,6 +11,7 @@ import { ChoiceChips, MultiChips } from '../../ui/Chips';
 import { Field, Section } from '../../ui/Section';
 import layout from '../../ui/layout.module.css';
 import styles from './ExercisesSettings.module.css';
+import { Loading } from '../../ui/Loading';
 
 const pretty = (key: string) => {
   const s = key.replace(/_/g, ' ');
@@ -33,7 +34,7 @@ export function CustomStrengthForm() {
     [id],
   );
   // undefined: still loading (edit) or a new exercise. null: no such exercise.
-  if (id && existing === undefined) return null;
+  if (id && existing === undefined) return <Loading />;
   if (id && existing === null) {
     return (
       <div className={layout.page}>

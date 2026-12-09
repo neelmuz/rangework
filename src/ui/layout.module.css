@@ -90,3 +90,32 @@
   display: grid;
   gap: var(--space-1);
 }
+
+/* A text link in a list or paragraph that still has a full-size touch target. */
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--green);
+  font-weight: 600;
+}
+
+.fileInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--tap);
+  font: inherit;
+  color: var(--ink);
+}
+
+.fileInput::file-selector-button {
+  min-height: calc(var(--tap) - 8px);
+  margin-right: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}

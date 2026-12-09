@@ -20,6 +20,7 @@ import {
   UnitFields,
 } from '../profile/fields';
 import { SettingsPage } from './Page';
+import { Loading } from '../../ui/Loading';
 
 const CLASS_LABELS: Record<IncrementClass, string> = {
   lower_compound: 'Lower body compounds',
@@ -44,7 +45,7 @@ const ACCENT_LABELS: Record<Accent, string> = {
 
 export function AppearanceSettings() {
   const settings = useSettings();
-  if (!settings) return null;
+  if (!settings) return <Loading />;
   return (
     <SettingsPage title="Appearance">
       <Section>
@@ -88,7 +89,7 @@ export function AppearanceSettings() {
 export function UnitsSettings() {
   const settings = useSettings();
   const profile = useProfile();
-  if (!settings || !profile) return null;
+  if (!settings || !profile) return <Loading />;
   const { units } = settings;
 
   return (
@@ -133,7 +134,7 @@ export function UnitsSettings() {
 export function StretchSettings() {
   const settings = useSettings();
   const profile = useProfile();
-  if (!settings || !profile) return null;
+  if (!settings || !profile) return <Loading />;
   return (
     <SettingsPage title="Stretch">
       <Section>
@@ -215,7 +216,7 @@ export function StretchSettings() {
 export function GoalsSettings() {
   const settings = useSettings();
   const profile = useProfile();
-  if (!settings || !profile) return null;
+  if (!settings || !profile) return <Loading />;
   return (
     <SettingsPage title="Goals and schedule">
       <Section title="Stretch goals">
@@ -265,7 +266,7 @@ export function GoalsSettings() {
 export function EquipmentSettings() {
   const settings = useSettings();
   const profile = useProfile();
-  if (!settings || !profile) return null;
+  if (!settings || !profile) return <Loading />;
   return (
     <SettingsPage title="Home equipment">
       <Section>

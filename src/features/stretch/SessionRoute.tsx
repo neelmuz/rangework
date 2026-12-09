@@ -15,6 +15,7 @@ import { useDeadlineTimer } from './useDeadlineTimer';
 import { useStretchContext } from './hooks';
 import { useWakeLock } from './useWakeLock';
 import styles from './SessionRoute.module.css';
+import { Loading } from '../../ui/Loading';
 
 function parseRegion(param: string | undefined): SessionRegion | null {
   if (param === 'quick') return 'quick';
@@ -28,7 +29,7 @@ export function SessionRoute() {
   const ctx = useStretchContext();
   const region = parseRegion(param);
   if (region === null) return <Navigate to="/stretch" replace />;
-  if (!ctx) return null;
+  if (!ctx) return <Loading />;
   return <ActiveSession key={String(region)} ctx={ctx} region={region} />;
 }
 

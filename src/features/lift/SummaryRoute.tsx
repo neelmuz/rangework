@@ -9,6 +9,7 @@ import { Section } from '../../ui/Section';
 import layout from '../../ui/layout.module.css';
 import { describePrescription } from './format';
 import { useLiftData } from './hooks';
+import { Loading } from '../../ui/Loading';
 
 function duration(sec: number): string {
   const m = Math.max(1, Math.round(sec / 60));
@@ -35,7 +36,7 @@ export function SummaryRoute() {
   const { id = '' } = useParams();
   const data = useLiftData();
   const summary = useLiveQuery(async () => (await loadSummary(id)) ?? null, [id]);
-  if (!data || summary === undefined) return null;
+  if (!data || summary === undefined) return <Loading />;
   if (summary === null || summary.session.status !== 'done') {
     return <Navigate to="/lift" replace />;
   }

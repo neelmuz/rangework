@@ -14,6 +14,7 @@ import layout from '../../ui/layout.module.css';
 import { useStretchContext } from './hooks';
 import { buildPlan, todaysRegion } from './plan';
 import styles from './StretchScreen.module.css';
+import { Loading } from '../../ui/Loading';
 
 const REGION_OPTIONS: { value: SessionRegion; label: string }[] = [
   ...STRETCH_REGIONS.map((r) => ({ value: r.index as SessionRegion, label: r.title })),
@@ -40,7 +41,7 @@ export function StretchScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [problem, setProblem] = useState('');
 
-  if (!ctx) return null;
+  if (!ctx) return <Loading />;
 
   const today = todayISO();
   const region = picked ?? todaysRegion(ctx);

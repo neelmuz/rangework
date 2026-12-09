@@ -16,6 +16,7 @@ import { Stepper } from '../../ui/Stepper';
 import { useSettings } from '../../ui/hooks';
 import layout from '../../ui/layout.module.css';
 import { SettingsPage } from './Page';
+import { Loading } from '../../ui/Loading';
 
 const FAILURE_OPTIONS: { value: FailureFrequency; label: string }[] = [
   { value: 'every_other', label: 'Every other week' },
@@ -38,7 +39,7 @@ export function ProgramSettings() {
   const settings = useSettings();
   const [confirm, setConfirm] = useState(false);
   const [status, setStatus] = useState('');
-  if (!settings) return null;
+  if (!settings) return <Loading />;
   const p = settings.program;
 
   async function restart() {

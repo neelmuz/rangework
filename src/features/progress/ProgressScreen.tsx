@@ -7,6 +7,7 @@ import { StrengthView } from './StrengthView';
 import { FlexibilityView } from './FlexibilityView';
 import { CheckInScreen } from './CheckInScreen';
 import { useProgressData } from './hooks';
+import { Loading } from '../../ui/Loading';
 
 const SECTIONS = [
   { value: 'consistency', label: 'Consistency' },
@@ -34,7 +35,9 @@ function ProgressHome() {
         value={section}
         onChange={(s) => setParams({ s }, { replace: true })}
       />
-      {!data ? null : section === 'consistency' ? (
+      {!data ? (
+        <Loading />
+      ) : section === 'consistency' ? (
         <ConsistencyView data={data} today={today} />
       ) : section === 'strength' ? (
         <StrengthView data={data} today={today} />

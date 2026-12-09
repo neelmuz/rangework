@@ -21,6 +21,7 @@ import { WeekTarget } from '../today/WeekTarget';
 import { PickSheet } from './PickSheet';
 import { candidateExercises, planExercises, proposeExercises } from './plan';
 import styles from './LiftScreen.module.css';
+import { Loading } from '../../ui/Loading';
 
 type SheetState = { mode: 'add' } | { mode: 'swap'; index: number } | null;
 
@@ -43,7 +44,7 @@ export function LiftScreen() {
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (!data) return null;
+  if (!data) return <Loading />;
 
   const today = todayISO();
   const location = locationPick ?? lastLocation(data.sessions) ?? 'gym';

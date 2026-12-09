@@ -1,6 +1,6 @@
 # Progress
 
-Next phase: **8b** (Phase 8a is done: remaining settings. 8b is the design pass.)
+Next phase: **9** (Phase 8 is done: 8a settings, 8b design pass)
 
 ## Completed phases
 
@@ -86,6 +86,17 @@ Next phase: **8b** (Phase 8a is done: remaining settings. 8b is the design pass.
 - Results: `npm run check` passes with 1067 tests in 43 files and 0 lint warnings. `npm run build` passes, 14 precache entries.
 - Done-when tests: a target change from 3 to 2 mid-week drops one planned day and 3 brings it back. A missed planned day moves the session to a later day and the next focus stays Legs.
 - Not checked in a browser (no Chrome run this phase). Not checked at 360 and 430 px.
+
+### Phase 8b: design pass
+
+- Dark theme contrast measured: `--ink` 15.1 and `--muted` 8.6 on `--paper`, `--muted` 7.6 on `--card`, `--danger` 7.8 on `--card`. Light: `--ink` 11.9, `--muted` 5.6 on `--paper`, `--danger` 6.9 on `--card`. All pass 4.5:1. The comment in `tokens.css` now says so.
+- `ui/Loading.tsx` replaces `return null` while a live read loads, in 19 places. It stays blank for 300 ms, then says "Loading".
+- `ui/ErrorBoundary.tsx` wraps the routes, keyed by path. It shows "Something went wrong" with Reload and a link to Settings > Data and backup.
+- Checked in Chrome on `vite dev` with demo data, in iframes at 360 and 430 px, light and dark. A script measured horizontal overflow and touch targets under 47 px on 21 routes (Today, Stretch home, library, add stretch, editor, Lift home, Progress three sections and check-in, all nine Settings pages plus the Settings home, Exercises add form) and on the stretch session, quick session, lift summary and all 8 onboarding steps. Result: no overflow anywhere. Two touch target problems, both fixed: the About source links (21 px) and the backup file input (21 px). A re-run showed 0.
+- Looked at by eye at 360 px: Today (dark), Program (dark), Exercises (dark), Appearance with Rust and Large text (dark), Progress Flexibility with Rust accent (light).
+- Not checked: the active lift session screen (needs a started session), and a real phone. Phase 9 covers a phone.
+- Motion: the existing reduced-motion block already shortens every transition and animation. No new motion was added.
+- Results: `npm run check` passes with 1163 tests in 57 files and 0 lint warnings. `npm run build` passes with 14 precache entries.
 
 ### Phase 8a: remaining settings
 

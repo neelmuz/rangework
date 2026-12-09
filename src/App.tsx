@@ -10,6 +10,8 @@ import { ProgressScreen } from './features/progress/ProgressScreen';
 import { SettingsRoutes } from './features/settings/SettingsRoutes';
 import { OnboardingFlow } from './features/onboarding/OnboardingFlow';
 import styles from './App.module.css';
+import { ErrorBoundary } from './ui/ErrorBoundary';
+import { Loading } from './ui/Loading';
 
 /** Session screens have their own bottom dock, so the tab bar hides there. */
 const isSessionPath = (path: string) =>
@@ -23,14 +25,16 @@ export function AppShell() {
   return (
     <div className={styles.shell}>
       <main className={inSession ? `${styles.main} ${styles.session}` : styles.main}>
-        <Routes>
-          <Route path="/today" element={<TodayScreen />} />
-          <Route path="/stretch/*" element={<StretchRoutes />} />
-          <Route path="/lift/*" element={<LiftRoutes />} />
-          <Route path="/progress/*" element={<ProgressScreen />} />
-          <Route path="/settings/*" element={<SettingsRoutes />} />
-          <Route path="*" element={<Navigate to="/today" replace />} />
-        </Routes>
+        <ErrorBoundary key={pathname}>
+          <Routes>
+            <Route path="/today" element={<TodayScreen />} />
+            <Route path="/stretch/*" element={<StretchRoutes />} />
+            <Route path="/lift/*" element={<LiftRoutes />} />
+            <Route path="/progress/*" element={<ProgressScreen />} />
+            <Route path="/settings/*" element={<SettingsRoutes />} />
+            <Route path="*" element={<Navigate to="/today" replace />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
       {inSession || pathname === '/today' ? null : <UpdatePrompt />}
       {inSession ? null : <TabBar />}
@@ -44,7 +48,7 @@ export function App() {
   const settings = useSettings();
   useTheme(settings?.theme, settings?.accent, settings?.textSize);
 
-  if (!meta) return null;
+  if (!meta) return <Loading />;
   if (!meta.onboardedAt) return <OnboardingFlow importedBands={meta.importedBands} />;
   return (
     <UpdateProvider>

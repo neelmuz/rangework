@@ -8,6 +8,7 @@ import { useStretchContext } from './hooks';
 import { PoseGuide } from './PoseGuide';
 import { libraryItems, searchLibrary, type StretchDetails } from './plan';
 import styles from './LibraryScreen.module.css';
+import { Loading } from '../../ui/Loading';
 
 /** Cues, notes and source for one stretch. Used by the library and the editor. */
 export function StretchDetailsBody({ item }: { item: StretchDetails }) {
@@ -44,7 +45,7 @@ export function LibraryScreen() {
   const items = useMemo(() => libraryItems(ctx?.custom ?? []), [ctx?.custom]);
   const shown = useMemo(() => searchLibrary(items, query), [items, query]);
 
-  if (!ctx) return null;
+  if (!ctx) return <Loading />;
 
   const current = open ? items.find((i) => i.id === open) : undefined;
 

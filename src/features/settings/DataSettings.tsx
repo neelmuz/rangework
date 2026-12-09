@@ -18,6 +18,7 @@ import { useMeta, useSettings } from '../../ui/hooks';
 import { ReminderFields } from '../profile/fields';
 import { SettingsPage } from './Page';
 import layout from '../../ui/layout.module.css';
+import { Loading } from '../../ui/Loading';
 
 const TABLE_LABELS: Record<string, string> = {
   profile: 'profile',
@@ -109,7 +110,7 @@ export function DataSettings() {
     ? Object.entries(previewImport(pending)).filter(([, n]) => n > 0)
     : [];
 
-  if (!settings || !meta) return null;
+  if (!settings || !meta) return <Loading />;
 
   return (
     <SettingsPage title="Data and backup">
@@ -143,6 +144,7 @@ export function DataSettings() {
         </label>
         <input
           id={fileId}
+          className={layout.fileInput}
           type="file"
           accept=".json,application/json"
           onChange={onPickFile}

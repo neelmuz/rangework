@@ -39,7 +39,12 @@ export function AboutSettings() {
         <ul className={layout.list}>
           {Object.entries(STRETCH_SOURCES).map(([key, [title, url]]) => (
             <li key={key}>
-              <a href={url} target="_blank" rel="noopener noreferrer">
+              <a
+                className={layout.textLink}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {title}
               </a>
             </li>

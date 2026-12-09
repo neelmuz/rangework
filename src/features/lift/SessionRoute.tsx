@@ -32,6 +32,7 @@ import { useLiftData } from './hooks';
 import { RestDock } from './RestDock';
 import { SetRow } from './SetRow';
 import styles from './SessionRoute.module.css';
+import { Loading } from '../../ui/Loading';
 
 const EFFORTS = [
   { value: 'easy', label: 'Easy' },
@@ -44,7 +45,7 @@ export function SessionRoute() {
   const { id = '' } = useParams();
   const data = useLiftData();
   const sets = useLiveQuery(() => getSessionSets(id), [id]);
-  if (!data || !sets) return null;
+  if (!data || !sets) return <Loading />;
   const session = data.sessions.find((s) => s.id === id);
   if (!session) return <Navigate to="/lift" replace />;
   if (session.status === 'done') return <Navigate to={`/lift/summary/${id}`} replace />;

@@ -12,6 +12,7 @@ import { bandForRegion, currentWeek } from '../stretch/plan';
 import { useStretchContext } from '../stretch/hooks';
 import { STRETCH_REGIONS } from '../../data/seed';
 import styles from './Progress.module.css';
+import { Loading } from '../../ui/Loading';
 
 type Unit = 'in' | 'cm';
 
@@ -26,7 +27,7 @@ export function CheckInScreen() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  if (!ctx) return null;
+  if (!ctx) return <Loading />;
   const today = todayISO();
   const week = currentWeek(ctx.meta, today);
   const current = STRETCH_REGIONS.map((r) => bandForRegion(ctx, r.index, week, today));

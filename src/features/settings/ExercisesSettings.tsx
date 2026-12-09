@@ -18,6 +18,7 @@ import { CustomStrengthForm } from './CustomStrengthForm';
 import { searchExercises } from './exerciseSearch';
 import { SettingsPage } from './Page';
 import styles from './ExercisesSettings.module.css';
+import { Loading } from '../../ui/Loading';
 
 const FOCUS: { value: StrengthExercise['focus']; label: string }[] = [
   { value: 'push', label: 'Push' },
@@ -30,7 +31,7 @@ function List() {
   const custom = useLiveQuery(() => db.strengthExercises.toArray(), []);
   const [query, setQuery] = useState('');
   const [removing, setRemoving] = useState<StrengthExercise | null>(null);
-  if (!settings || !custom) return null;
+  if (!settings || !custom) return <Loading />;
 
   const favorites = new Set(settings.favoriteExercises);
   const hidden = new Set(settings.hiddenExercises);
@@ -82,7 +83,7 @@ function List() {
                       aria-label={`Favorite ${e.name}`}
                       onClick={() => void toggleFavorite(e.id)}
                     >
-                      {favorites.has(e.id) ? 'Favorite' : 'Favorite?'}
+                      {favorites.has(e.id) ? 'Favorited' : 'Favorite'}
                     </Button>
                     <Button
                       variant="secondary"

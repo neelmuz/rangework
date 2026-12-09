@@ -24,6 +24,7 @@ import {
 } from './plan';
 import { SIDE_CHOICES, sideKey, sidesFor, type SideChoice } from './sides';
 import styles from './EditorScreen.module.css';
+import { Loading } from '../../ui/Loading';
 
 /** The most stretches one routine can hold (legacy limit). */
 export const MAX_ROWS = 60;
@@ -34,7 +35,7 @@ export function EditorRoute() {
   const ctx = useStretchContext();
   if (param === undefined || !/^[0-6]$/.test(param))
     return <Navigate to="/stretch" replace />;
-  if (!ctx) return null;
+  if (!ctx) return <Loading />;
   return <Editor key={param} ctx={ctx} region={Number(param)} />;
 }
 

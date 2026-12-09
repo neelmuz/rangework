@@ -11,11 +11,12 @@ import { PoseGuide } from './PoseGuide';
 import { POSE_OPTIONS } from './plan';
 import { SIDE_CHOICES, sidesFor, type SideChoice } from './sides';
 import styles from './CustomStretchForm.module.css';
+import { Loading } from '../../ui/Loading';
 
 /** The form for a custom stretch. Same fields and limits as the legacy app. */
 export function CustomStretchForm() {
   const ctx = useStretchContext();
-  if (!ctx) return null;
+  if (!ctx) return <Loading />;
   return <Form defaultSecs={ctx.settings.defaultHoldSec} />;
 }
 
