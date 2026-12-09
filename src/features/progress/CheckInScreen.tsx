@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { saveCheckIn } from '../../data/checkIns';
-import { MEASUREMENTS, type MeasurementKey } from '../../domain/progress';
+import { MEASUREMENTS, checkInOn, type MeasurementKey } from '../../domain/progress';
 import { todayISO } from '../../domain/dates';
 import { Button } from '../../ui/Button';
 import { ChoiceChips } from '../../ui/Chips';
 import { Field, Section } from '../../ui/Section';
 import layout from '../../ui/layout.module.css';
 import { BandFields } from '../profile/fields';
-import { bandForRegion, currentWeek, latestCheckIn } from '../stretch/plan';
+import { bandForRegion, currentWeek } from '../stretch/plan';
 import { useStretchContext } from '../stretch/hooks';
 import { STRETCH_REGIONS } from '../../data/seed';
 import styles from './Progress.module.css';
@@ -31,7 +31,7 @@ export function CheckInScreen() {
   const week = currentWeek(ctx.meta, today);
   const current = STRETCH_REGIONS.map((r) => bandForRegion(ctx, r.index, week, today));
   const picked = bands ?? current;
-  const last = latestCheckIn(ctx.checkIns, today);
+  const last = checkInOn(ctx.checkIns, today);
   const chosenUnit: Unit =
     unit ?? last?.measurements.unit ?? (ctx.settings.units === 'lb' ? 'in' : 'cm');
 
@@ -79,7 +79,7 @@ export function CheckInScreen() {
           <Section>
             <p>
               Pick the band that fits each region now. Your picks become the new starting
-              point. Feedback from before today stops counting.
+              point. Feedback up to this week stops counting.
             </p>
           </Section>
           <BandFields bands={picked} onChange={setBands} />

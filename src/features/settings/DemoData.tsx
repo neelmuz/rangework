@@ -13,9 +13,13 @@ export function DemoData() {
 
   async function load() {
     setOpen(false);
-    const { seedDemoData } = await import('../../data/demo');
-    const r = await seedDemoData(todayISO());
-    setStatus(`Loaded ${r.lift} lift sessions and ${r.stretch} stretch sessions.`);
+    try {
+      const { seedDemoData } = await import('../../data/demo');
+      const r = await seedDemoData(todayISO());
+      setStatus(`Loaded ${r.lift} lift sessions and ${r.stretch} stretch sessions.`);
+    } catch (e) {
+      setStatus(e instanceof Error ? e.message : 'Could not load demo data.');
+    }
   }
 
   return (

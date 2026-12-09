@@ -58,10 +58,11 @@ export function FlexibilityView({ data, today }: { data: ProgressData; today: st
 
       <Section title="Band by region">
         {regions.length === 0 ? (
-          <p>Finish a stretch session to see your bands over time.</p>
+          <p>Your band history starts once the stretch program has started.</p>
         ) : (
           <p className={layout.hint}>
-            One point per program week. A check-in resets the band.
+            One point per program week. A check-in resets the band. 0 is Beginner, 1
+            Intermediate, 2 Advanced, 3 Athlete.
           </p>
         )}
         {regions.map(({ region, points }) => (
@@ -71,6 +72,7 @@ export function FlexibilityView({ data, today }: { data: ProgressData; today: st
               label={`${region.title} band`}
               points={points}
               format={(v) => BANDS[v] ?? String(v)}
+              tickFormat={String}
               color="stretch"
               yRange={{ min: 0, max: 3, ticks: [0, 1, 2, 3] }}
             />

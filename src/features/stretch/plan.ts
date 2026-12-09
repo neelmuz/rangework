@@ -1,4 +1,5 @@
 import { weekIndex } from '../../domain/dates';
+import { checkInOn } from '../../domain/progress';
 import { bandInWeek, feedbackByWeek } from '../../domain/stretch/bands';
 import {
   generateQuickFullBody,
@@ -67,14 +68,6 @@ export function currentWeek(meta: Meta, today: string): number {
   return Math.max(1, weekIndex(start, today));
 }
 
-/** The latest check-in dated on or before `today`. A later one is not in effect yet. */
-export function latestCheckIn(checkIns: CheckIn[], today: string): CheckIn | undefined {
-  return checkIns
-    .filter((c) => c.date <= today)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .at(-1);
-}
-
 /**
  * The band for a region in `week`. The latest check-in resets the baseline: its band is the
  * start and only feedback from later weeks counts.
@@ -89,7 +82,7 @@ export function bandForRegion(
     region,
     profileBands: ctx.profile.bands,
     feedback: feedbackByWeek(ctx.feedback, region),
-    checkIn: latestCheckIn(ctx.checkIns, today),
+    checkIn: checkInOn(ctx.checkIns, today),
     startDate: ctx.meta.stretchStartDate ?? ctx.meta.programStartDate ?? today,
     week,
   });

@@ -17,6 +17,8 @@ interface Props {
   color: 'lift' | 'stretch';
   /** Fix the vertical range, for example 0 to 3 for a band. */
   yRange?: { min: number; max: number; ticks?: number[] };
+  /** A short label for the vertical axis when `format` is too long to fit. */
+  tickFormat?: (value: number) => string;
 }
 
 const W = 320;
@@ -24,7 +26,7 @@ const H = 180;
 const PAD = { left: 44, right: 14, top: 12, bottom: 28 };
 
 /** One series over time. Tap, hover or focus a marker to read its value. */
-export function LineChart({ label, points, format, color, yRange }: Props) {
+export function LineChart({ label, points, format, color, yRange, tickFormat }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   if (points.length === 0) return null;
 
@@ -68,7 +70,7 @@ export function LineChart({ label, points, format, color, yRange }: Props) {
               textAnchor="end"
               dominantBaseline="middle"
             >
-              {format(t)}
+              {(tickFormat ?? format)(t)}
             </text>
           </g>
         ))}

@@ -90,7 +90,10 @@ export function TodayScreen() {
       lift.meta.onboardedAt ? toISODate(new Date(lift.meta.onboardedAt)) : undefined,
     ),
     checkInDue: checkInDue(
-      [...data.checkInDates].sort().at(-1),
+      [...data.checkInDates]
+        .filter((d) => d <= today)
+        .sort()
+        .at(-1),
       lift.meta.stretchStartDate ?? lift.meta.programStartDate,
       today,
       lift.settings.checkInWeeks,

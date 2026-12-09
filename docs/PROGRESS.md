@@ -95,7 +95,9 @@ Next phase: **8** (Phase 7 is done: 7a charts, Consistency, Strength; 7b Flexibi
 - `data/checkIns.ts`: `saveCheckIn`, one row per day, in a transaction.
 - `features/progress/`: route `/progress/*`, `CheckInScreen` (step 1 bands via `BandFields`, step 2 optional measurements), `FlexibilityView` (check-in status and button, a band chart per region, a chart per measurement with data).
 - Results: `npm run check` passes with 1145 tests in 53 files and 0 lint warnings. `npm run build` passes with 14 precache entries, and `dist` has no "Load demo data" string.
-- Not checked in a browser: Flexibility and the check-in screen in light and dark at 360 px, real logs, and a check-in changing the Stretch tab band on screen (unit tests only).
+- Review fixes: the band chart axis shows 0 to 3 because the band names were clipped. The check-in copy says feedback "up to this week" stops counting. The Today banner ignores future-dated check-ins. `latestCheckIn` is replaced by `checkInOn`. The demo loader shows an error instead of failing silently.
+- Chrome on `vite dev` at the app column width, demo data: Flexibility looked right in dark and light. A real check-in saved one row, and the Stretch tab showed the re-picked band.
+- Not checked in a browser: real logged sessions (only demo data and tests so far), and a viewport truly narrower than the app column.
 
 ### Phase 7a: charts, Consistency and Strength
 
