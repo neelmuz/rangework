@@ -2,12 +2,12 @@ import { Link, Route, Routes } from 'react-router-dom';
 import layout from '../../ui/layout.module.css';
 import { AboutSettings } from './AboutSettings';
 import { DataSettings } from './DataSettings';
+import { ExercisesSettings } from './ExercisesSettings';
+import { ProgramSettings } from './ProgramSettings';
 import {
   AppearanceSettings,
   EquipmentSettings,
-  ExercisesSettings,
   GoalsSettings,
-  ProgramSettings,
   StretchSettings,
   UnitsSettings,
 } from './screens';
@@ -55,7 +55,7 @@ export function SettingsRoutes() {
       <Route path="goals" element={<GoalsSettings />} />
       <Route path="stretch" element={<StretchSettings />} />
       <Route path="program" element={<ProgramSettings />} />
-      <Route path="exercises" element={<ExercisesSettings />} />
+      <Route path="exercises/*" element={<ExercisesSettings />} />
       <Route path="equipment" element={<EquipmentSettings />} />
       <Route path="data" element={<DataSettings />} />
       <Route path="about" element={<AboutSettings />} />

@@ -42,7 +42,7 @@ export function AppShell() {
 export function App() {
   const meta = useMeta();
   const settings = useSettings();
-  useTheme(settings?.theme);
+  useTheme(settings?.theme, settings?.accent, settings?.textSize);
 
   if (!meta) return null;
   if (!meta.onboardedAt) return <OnboardingFlow importedBands={meta.importedBands} />;

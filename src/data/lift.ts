@@ -4,6 +4,7 @@ import { countsAsWork, detectPRs, type PR, type SetLog } from '../domain/strengt
 import type { PickExercise, Focus } from '../domain/strength/picker';
 import { prescribe, type Prescription } from '../domain/strength/prescription';
 import { progressExercise } from '../domain/strength/progression';
+import { restartProgress } from '../domain/strength/restart';
 import { countWorkSets, secondsBetween, volumeKg } from '../domain/strength/summary';
 import type { WarmupSet } from '../domain/strength/warmup';
 import { canonicalKg } from '../domain/units';
@@ -581,4 +582,25 @@ export async function loadSummary(
     prs,
     next,
   };
+}
+
+/**
+ * Starts a new program cycle today: program week 1, phase 1. Each exercise keeps its current
+ * load as the new baseline. Sessions, sets and records stay. Not allowed mid-session.
+ */
+export async function restartProgram(today: string = todayISO()): Promise<void> {
+  await db.transaction('rw', db.liftSessions, db.exerciseState, db.meta, async () => {
+    if ((await db.liftSessions.where('status').equals('active').count()) > 0) {
+      throw new Error('Finish or discard the session in progress first.');
+    }
+    const meta = (await db.meta.get('app')) ?? {
+      id: 'app' as const,
+      schemaVersion: SCHEMA_VERSION,
+    };
+    await db.meta.put(metaSchema.parse({ ...meta, liftStartDate: today }));
+    const rows = await db.exerciseState.toArray();
+    await db.exerciseState.bulkPut(
+      rows.map((r) => exerciseStateSchema.parse(restartProgress(r))),
+    );
+  });
 }

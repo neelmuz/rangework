@@ -27,7 +27,3 @@ export function Field({
     </div>
   );
 }
-
-export function Stub({ children }: { children: ReactNode }) {
-  return <p className={styles.stub}>{children}</p>;
-}

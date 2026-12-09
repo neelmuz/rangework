@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isISODate } from '../domain/dates';
+import { ACCENTS } from '../config/app';
 import { DEFAULT_PROGRAM } from '../config/program';
 import { DEFAULT_INCREMENTS, INCREMENT_CLASSES, KG_PER_LB } from '../domain/units';
 
@@ -104,6 +105,8 @@ const programSchema = z.object({
 export const settingsSchema = z.object({
   id: z.literal('app'),
   theme: z.enum(['system', 'light', 'dark']),
+  accent: z.enum(ACCENTS).default('green'),
+  textSize: z.enum(['small', 'default', 'large']).default('default'),
   units: weightUnit,
   weekStart: z.enum(['monday', 'sunday']),
   increments: z
@@ -118,6 +121,8 @@ export const settingsSchema = z.object({
   checkInWeeks: z
     .union([z.literal(0), z.literal(4), z.literal(6), z.literal(8)])
     .default(4),
+  favoriteExercises: z.array(z.string()).default([]),
+  hiddenExercises: z.array(z.string()).default([]),
   program: programSchema.default(() => structuredClone(DEFAULT_PROGRAM)),
 });
 

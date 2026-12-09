@@ -66,6 +66,97 @@
   color-scheme: dark;
 }
 
+/* Accent presets. Each pair passes 4.5:1 for --on-green on --green and for --green on --paper
+   and --card, and --ink on --lime. Green is the default and is defined above. */
+:root[data-accent='teal'] {
+  --green: #1f6f6b;
+  --lime: #cfeae6;
+  --on-green: #ffffff;
+}
+:root[data-accent='blue'] {
+  --green: #2b5fa8;
+  --lime: #d4e2f6;
+  --on-green: #ffffff;
+}
+:root[data-accent='plum'] {
+  --green: #7a3f7a;
+  --lime: #ecd9ec;
+  --on-green: #ffffff;
+}
+:root[data-accent='rust'] {
+  --green: #a4492a;
+  --lime: #f3dccf;
+  --on-green: #ffffff;
+}
+:root[data-accent='slate'] {
+  --green: #4a5a6a;
+  --lime: #dde3ea;
+  --on-green: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-accent='teal'] {
+    --green: #7fd0c9;
+    --lime: #1f4a46;
+    --on-green: #0d1f1e;
+    }
+  :root:not([data-theme='light'])[data-accent='blue'] {
+    --green: #8fb6ee;
+    --lime: #25406a;
+    --on-green: #0e1624;
+    }
+  :root:not([data-theme='light'])[data-accent='plum'] {
+    --green: #d9a3d9;
+    --lime: #512e51;
+    --on-green: #1f0f1f;
+    }
+  :root:not([data-theme='light'])[data-accent='rust'] {
+    --green: #f0a688;
+    --lime: #5a3220;
+    --on-green: #241309;
+    }
+  :root:not([data-theme='light'])[data-accent='slate'] {
+    --green: #a9bccf;
+    --lime: #34424f;
+    --on-green: #10161c;
+    }
+}
+
+:root[data-theme='dark'][data-accent='teal'] {
+  --green: #7fd0c9;
+  --lime: #1f4a46;
+  --on-green: #0d1f1e;
+}
+:root[data-theme='dark'][data-accent='blue'] {
+  --green: #8fb6ee;
+  --lime: #25406a;
+  --on-green: #0e1624;
+}
+:root[data-theme='dark'][data-accent='plum'] {
+  --green: #d9a3d9;
+  --lime: #512e51;
+  --on-green: #1f0f1f;
+}
+:root[data-theme='dark'][data-accent='rust'] {
+  --green: #f0a688;
+  --lime: #5a3220;
+  --on-green: #241309;
+}
+:root[data-theme='dark'][data-accent='slate'] {
+  --green: #a9bccf;
+  --lime: #34424f;
+  --on-green: #10161c;
+}
+
+/* Text size scales every rem value. */
+:root[data-text='small'] {
+  font-size: 93.75%;
+}
+
+:root[data-text='large'] {
+  font-size: 112.5%;
+}
+
 .num {
   font-variant-numeric: tabular-nums;
 }

@@ -3,9 +3,10 @@ import {
   INCREMENT_CLASSES,
   type IncrementClass,
 } from '../../domain/units';
+import { ACCENTS, type Accent } from '../../config/app';
 import { saveSettings, updateProfile } from '../../data/repos';
 import { ChoiceChips } from '../../ui/Chips';
-import { Field, Section, Stub } from '../../ui/Section';
+import { Field, Section } from '../../ui/Section';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
 import { useProfile, useSettings } from '../../ui/hooks';
@@ -32,6 +33,15 @@ const CLASS_HINTS: Record<IncrementClass, string> = {
   isolation: 'Everything else. Use your smallest stack or dumbbell jump.',
 };
 
+const ACCENT_LABELS: Record<Accent, string> = {
+  green: 'Green',
+  teal: 'Teal',
+  blue: 'Blue',
+  plum: 'Plum',
+  rust: 'Rust',
+  slate: 'Slate',
+};
+
 export function AppearanceSettings() {
   const settings = useSettings();
   if (!settings) return null;
@@ -50,10 +60,27 @@ export function AppearanceSettings() {
             ]}
           />
         </Field>
+        <Field label="Accent color">
+          <ChoiceChips
+            label="Accent color"
+            value={settings.accent}
+            onChange={(accent) => saveSettings({ accent })}
+            options={ACCENTS.map((a) => ({ value: a, label: ACCENT_LABELS[a] }))}
+          />
+        </Field>
+        <Field label="Text size">
+          <ChoiceChips
+            label="Text size"
+            value={settings.textSize}
+            onChange={(textSize) => saveSettings({ textSize })}
+            options={[
+              { value: 'small', label: 'Small' },
+              { value: 'default', label: 'Default' },
+              { value: 'large', label: 'Large' },
+            ]}
+          />
+        </Field>
       </Section>
-      <Stub>
-        Accent colors and text size are not built yet. They are planned for a later phase.
-      </Stub>
     </SettingsPage>
   );
 }
@@ -251,29 +278,6 @@ export function EquipmentSettings() {
           }
         />
       </Section>
-    </SettingsPage>
-  );
-}
-
-export function ProgramSettings() {
-  return (
-    <SettingsPage title="Program">
-      <Stub>
-        Phase lengths, sets and reps, failure set frequency, exercises per session, rest
-        times and the phase 2 and 3 load jump are not built yet. They arrive with the
-        strength engine in a later phase.
-      </Stub>
-    </SettingsPage>
-  );
-}
-
-export function ExercisesSettings() {
-  return (
-    <SettingsPage title="Exercises">
-      <Stub>
-        Hide, favorite and custom exercises are not built yet. They are planned for a
-        later phase.
-      </Stub>
     </SettingsPage>
   );
 }

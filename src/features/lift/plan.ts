@@ -39,6 +39,8 @@ function pickInput(
     catalog: catalogOf(data.custom),
     equipmentKeys: data.profile.equipment.keys,
     lastDone: lastDoneByExercise(data.sessions, data.sets),
+    favorites: new Set(data.settings.favoriteExercises),
+    hidden: new Set(data.settings.hiddenExercises),
   };
 }
 

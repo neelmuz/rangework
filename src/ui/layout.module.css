@@ -86,13 +86,6 @@
   color: var(--danger);
 }
 
-.stub {
-  padding: var(--space-2);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-}
-
 .actions {
   display: grid;
   gap: var(--space-1);

@@ -5,6 +5,9 @@ export const APP_NAME = 'Rangework';
 export const APP_SHORT_NAME = 'Rangework';
 
 export type ThemeSetting = 'system' | 'light' | 'dark';
+export const ACCENTS = ['green', 'teal', 'blue', 'plum', 'rust', 'slate'] as const;
+export type Accent = (typeof ACCENTS)[number];
+export type TextSize = 'small' | 'default' | 'large';
 export type WeightUnit = 'kg' | 'lb';
 export type WeekStart = 'monday' | 'sunday';
 /** Days between backup reminders. 0 turns the reminder off. */
@@ -14,6 +17,8 @@ export type CheckInWeeks = 0 | 4 | 6 | 8;
 
 export interface Settings {
   theme: ThemeSetting;
+  accent: Accent;
+  textSize: TextSize;
   units: WeightUnit;
   weekStart: WeekStart;
   increments: Increments;
@@ -26,11 +31,17 @@ export interface Settings {
   defaultHoldSec: number;
   backupReminderDays: BackupReminderDays;
   checkInWeeks: CheckInWeeks;
+  /** Strength exercise ids the picker chooses first. */
+  favoriteExercises: string[];
+  /** Strength exercise ids the picker never proposes. */
+  hiddenExercises: string[];
   program: ProgramConfig;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
+  accent: 'green',
+  textSize: 'default',
   units: 'lb',
   weekStart: 'monday',
   increments: DEFAULT_INCREMENTS,
@@ -41,5 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultHoldSec: 30,
   backupReminderDays: 14,
   checkInWeeks: 4,
+  favoriteExercises: [],
+  hiddenExercises: [],
   program: DEFAULT_PROGRAM,
 };

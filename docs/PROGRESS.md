@@ -1,6 +1,6 @@
 # Progress
 
-Next phase: **8** (Phase 7 is done: 7a charts, Consistency, Strength; 7b Flexibility and check-ins)
+Next phase: **8b** (Phase 8a is done: remaining settings. 8b is the design pass.)
 
 ## Completed phases
 
@@ -86,6 +86,17 @@ Next phase: **8** (Phase 7 is done: 7a charts, Consistency, Strength; 7b Flexibi
 - Results: `npm run check` passes with 1067 tests in 43 files and 0 lint warnings. `npm run build` passes, 14 precache entries.
 - Done-when tests: a target change from 3 to 2 mid-week drops one planned day and 3 brings it back. A missed planned day moves the session to a later day and the next focus stays Legs.
 - Not checked in a browser (no Chrome run this phase). Not checked at 360 and 430 px.
+
+### Phase 8a: remaining settings
+
+- Appearance: `accent` (green, teal, blue, plum, rust, slate) and `textSize` (small, default, large) in settings. `useTheme` sets `data-accent` and `data-text` on the root. `tokens.css` has the accent steps for light and dark and scales the root font size to 93.75 percent or 112.5 percent. Every accent passes 4.5:1 for `--on-green` on `--green`, for `--green` on `--paper` and `--card`, and for `--ink` on `--lime`, in both themes. Chart series colors do not change with the accent.
+- Program page (`features/settings/ProgramSettings.tsx`): phase 1 and 2 lengths, sets and reps for the three phases, exercises per session, failure set frequency, four rest times, the two load jump factors, and a reset to defaults. Changes read the stored program inside a transaction, so quick taps stack.
+- Program restart: `restartProgram` in `data/lift.ts` and the rule in `domain/strength/restart.ts`. It sets `liftStartDate` to today, and each exercise keeps its load as the baseline with phase 1, no stalls and no last increase date. Ladder and band levels and bodyweight targets stay. History stays. It refuses while a session is active. A confirm sheet guards it.
+- Exercises page (`ExercisesSettings.tsx`, `CustomStrengthForm.tsx`, `data/strengthCustom.ts`): list by focus with search, favorite and hide toggles, add, edit and delete for custom exercises, and a link to the stretch library. `favoriteExercises` and `hiddenExercises` are settings fields, so backups carry them. `pickInput` in `features/lift/plan.ts` passes them to the picker. Deleting a custom exercise also takes it off both lists.
+- The smallest dumbbell jump was already in Settings > Home equipment (`dumbbellStep`).
+- The `Stub` component is gone, because no settings page is a stub now.
+- Results: `npm run check` passes with 1160 tests in 56 files and 0 lint warnings. `npm run build` passes with 14 precache entries, and `dist` has no "Load demo data" string.
+- Not checked in a browser yet: the new pages. 8b does the screen pass.
 
 ### Phase 7b: Flexibility and check-ins
 
@@ -220,6 +231,10 @@ Next phase: **8** (Phase 7 is done: 7a charts, Consistency, Strength; 7b Flexibi
 - Phase 7b: a check-in's re-picked bands become the new baseline from the week after the check-in week. Feedback from that week and earlier stops counting.
 - Phase 7b: the band chart has one point per program week and does not mark check-ins separately. A step to the re-picked band shows the check-in.
 - Phase 7b: the measurement unit defaults to the last check-in's unit, else inches for lb users and centimeters for kg users. Charts show the last check-in's unit and convert older points.
+- Phase 8a: a restart keeps bodyweight targets and ladder and band levels. They are the baseline, like the load.
+- Phase 8a: deleting a custom exercise leaves its logged sets. History shows the id where the name was.
+- Phase 8a: a custom exercise supports load and reps schemes only. Ladders and bands need seed data.
+- Phase 8a: a custom load exercise uses a true failure set, and a reps exercise uses a technical one.
 - Phase 7b: demo check-in ids differ from `checkin-DATE`. Saving a real check-in on the same date replaces them.
 
 ## Open questions for the owner
