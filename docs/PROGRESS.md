@@ -1,6 +1,6 @@
 # Progress
 
-Next phase: **7**
+Next phase: **7b** (Phase 7a is done: charts, Consistency, Strength)
 
 ## Completed phases
 
@@ -86,6 +86,17 @@ Next phase: **7**
 - Results: `npm run check` passes with 1067 tests in 43 files and 0 lint warnings. `npm run build` passes, 14 precache entries.
 - Done-when tests: a target change from 3 to 2 mid-week drops one planned day and 3 brings it back. A missed planned day moves the session to a later day and the next focus stays Legs.
 - Not checked in a browser (no Chrome run this phase). Not checked at 360 and 430 px.
+
+### Phase 7a: charts, Consistency and Strength
+
+- `src/domain/progress/`: `consistency` (`dayKinds`, `monthGrid`, `shiftMonth`, `weekSummaries`, `streakWeeks`, `totals`) and `strength` (`exercisesWithHistory`, `sessionSeries`, `prTimeline`, `muscleWeek`).
+- `src/ui/charts/`: `LineChart`, `BarChart`, `CalendarHeatmap`, `Ring`, a "Show table" toggle on each, and scale helpers. Plain SVG with a fixed viewBox, so there is no resize code. Colors come from `--series-lift` and `--series-stretch` in `tokens.css`.
+- Series colors: lift orange (#e8601c light, #e76624 dark) and stretch blue (#257de0 light, #338ced dark). Both modes pass `validate_palette.js` against the card surface (lightness, chroma, CVD, 3:1 contrast). The brand green failed the chroma floor, so it is not a series color.
+- `src/features/progress/`: a segmented control (Consistency, Strength) kept in `?s=`. Consistency has this week's rings, the streak, a month heatmap and totals. Strength has an exercise picker, three line charts, a records list and hard sets per muscle for a chosen week with a line at 10.
+- `src/data/demo.ts` and `features/settings/DemoData.tsx`: a deterministic demo history (10 weeks) behind a "Load demo data" button in Settings > Data. The button renders only when `import.meta.env.DEV` is true. A test covers both cases, and `dist` has no demo strings. The seed sets the weekly targets to 3 lifts and 4 stretches.
+- Results: `npm run check` passes with 1123 tests in 51 files and 0 lint warnings. `npm run build` passes with 14 precache entries.
+- Chrome on `vite dev` at about 360 px, demo data: Consistency and Strength looked right in dark and in light. This found two bugs, both fixed: a both-tracks day drew as a black dot, and the axes read 88.2 and 132.3 lb because ticks were chosen in kg.
+- Not checked in a browser: real logs (only demo data and unit tests so far), and a viewport that is truly narrower than the app column.
 
 ### Phase 6 review fixes
 
@@ -187,6 +198,13 @@ Next phase: **7**
 - Phase 6: stretch has no preferred days, so its days are spread.
 - Phase 6: the backup banner measures from `lastBackupAt`, else from the onboarding date. The check-in banner measures from the last check-in, else the stretch start date. Both banners are links until Phase 7 adds the check-in flow.
 - Phase 6: the lift week override allows 0 to 6 and stretch 0 to 7, while the profile default for stretch is 1 to 7.
+
+- Phase 7a: past weeks are judged against the current default targets, since past defaults are not stored. A stored per-week override still applies to its week.
+- Phase 7a: the streak counts the current week once both targets are met. An open week never breaks it. A week with both targets at 0 counts as met.
+- Phase 7a: a quick stretch session counts as a stretch day on the heatmap, rings and streak.
+- Phase 7a: charts take values in the display unit, so gridlines are round in lb and in kg. The stored values stay kg.
+- Phase 7a: session volume sums load x reps over working and failure sets. Warm-ups do not count. Two sessions on one day merge into one point.
+- Phase 7a: the e1RM line is empty for sets above 10 reps. Bodyweight exercises with no load show "no load to chart".
 
 ## Open questions for the owner
 

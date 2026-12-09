@@ -12,6 +12,7 @@ import { resetApp } from '../../data/reset';
 import { TABLE_NAMES, type ParsedBackup } from '../../data/schemas';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Section';
+import { DemoData } from './DemoData';
 import { Sheet } from '../../ui/Sheet';
 import { useMeta, useSettings } from '../../ui/hooks';
 import { ReminderFields } from '../profile/fields';
@@ -173,6 +174,8 @@ export function DataSettings() {
           </ul>
         </div>
       ) : null}
+
+      <DemoData />
 
       <Section title="Reset">
         <p className={layout.hint}>

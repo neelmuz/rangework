@@ -1,0 +1,167 @@
+.figure {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--font);
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.value {
+  fill: var(--ink);
+  font-size: 12px;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.marker {
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.hit:focus-visible .marker {
+  stroke: var(--ink);
+}
+
+.reference {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.readout {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tableWrap {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.toggle {
+  justify-self: start;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--green);
+  font-weight: 600;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 6px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.dayNum {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.today {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.dotRing {
+  stroke: var(--card);
+  stroke-width: 2;
+  fill-opacity: 1;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ring {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+
+.ringSvg {
+  width: 84px;
+  height: 84px;
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 8;
+}
+
+.ringFill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.ringText {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}

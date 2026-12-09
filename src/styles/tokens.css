@@ -9,6 +9,9 @@
   --card: #ffffff;
   --on-green: #ffffff;
   --danger: #a1342a;
+  /* Chart series. Checked with validate_palette.js against --card: CVD, lightness, 3:1. */
+  --series-stretch: #257de0;
+  --series-lift: #e8601c;
 
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --text-sm: 0.875rem;
@@ -42,6 +45,8 @@
     --card: #1a251e;
     --on-green: #10200f;
     --danger: #ff9b8f;
+    --series-stretch: #338ced;
+    --series-lift: #e76624;
     color-scheme: dark;
   }
 }
@@ -56,6 +61,8 @@
   --card: #1a251e;
   --on-green: #10200f;
   --danger: #ff9b8f;
+  --series-stretch: #338ced;
+  --series-lift: #e76624;
   color-scheme: dark;
 }
 
