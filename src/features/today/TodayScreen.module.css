@@ -1,0 +1,80 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-2);
+  background: var(--lime);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+}
+
+.banner button,
+.banner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  background: var(--green);
+  color: var(--on-green);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+.strip li {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-sm);
+}
+
+.today {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.dots {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.planned {
+  border-color: var(--green);
+}
+
+.done {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.doneText {
+  margin: 0;
+  font-weight: 600;
+}

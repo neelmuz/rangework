@@ -31,6 +31,9 @@ describe('tab bar', () => {
 
   it('redirects unknown paths to Today', () => {
     renderAt('/nowhere');
-    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 });

@@ -18,7 +18,7 @@ export interface PlanInput {
   previous: readonly string[];
 }
 
-export interface WeekPlan {
+export interface PlannedWeek {
   /** Future days with a session planned, oldest first. */
   days: string[];
   /** Sessions still to do this week. */
@@ -94,7 +94,7 @@ function fillDays(
  * - A session on an unplanned day lowers the remaining count. A missed planned day is simply
  *   gone, since it is in the past, so its session moves to a later day.
  */
-export function planWeek(input: PlanInput): WeekPlan {
+export function planWeek(input: PlanInput): PlannedWeek {
   const start = weekStartOf(input.today, input.weekStart);
   const end = addDays(start, 6);
   const done = input.doneDates.filter((d) => d >= start && d <= end);

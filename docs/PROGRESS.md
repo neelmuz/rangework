@@ -1,6 +1,6 @@
 # Progress
 
-Next phase: **6**
+Next phase: **7**
 
 ## Completed phases
 
@@ -75,6 +75,17 @@ Next phase: **6**
 - The exercise detail line on the start sheet uses a colon, not a middle dot.
 - Left for later: zod parse and done-set handling in `setExerciseLevel`, note save on a debounce, whole-table reload on each tap.
 - Checks: 1046 tests pass, build passes.
+
+### Phase 6: Today tab and week planning
+
+- `src/domain/schedule/today.ts`: `effectiveTarget`, `buildWeekRow` (runs `planWeek` for both tracks into one `weekPlans` row), `weekStrip`, `dayStatus`, `phaseLabel`. `src/domain/banners.ts`: `backupDue`, `checkInDue`, `pickBanner`, `CHECK_IN_WEEKS` (4).
+- `src/data/weekPlan.ts`: `replanWeek(today)` (one transaction, same inputs give the same row), `setWeekTarget`, `clearWeekTarget`.
+- `src/features/today/`: Today screen (week number and phase label, one banner at most, week strip, lift card, stretch card, "Lift, then stretch" line) and `WeekTarget` stepper. The stepper also sits on the Lift and Stretch tabs.
+- `src/ui/update.tsx` and `updateContext.ts`: the service worker is registered once in a provider. Today shows the update banner inline. Other tabs keep the floating one.
+- The domain `WeekPlan` type is now `PlannedWeek`, so it no longer clashes with the zod type.
+- Results: `npm run check` passes with 1067 tests in 43 files and 0 lint warnings. `npm run build` passes, 14 precache entries.
+- Done-when tests: a target change from 3 to 2 mid-week drops one planned day and 3 brings it back. A missed planned day moves the session to a later day and the next focus stays Legs.
+- Not checked in a browser (no Chrome run this phase). Not checked at 360 and 430 px.
 
 ## Decisions
 
@@ -159,6 +170,12 @@ Next phase: **6**
 - Phase 5: the picker gets empty favorite and hidden sets until Phase 8.
 - Phase 5: one active session at a time. Number entry opens by tapping the value, not by long press.
 
+- Phase 6: the plan is replanned when the Today tab opens and when its inputs change (finished sessions, targets, preferred days, week start). Finishing a session on another tab replans the next time Today is open. Nothing else reads the stored plan yet.
+- Phase 6: a quick stretch session counts as a stretch day.
+- Phase 6: stretch has no preferred days, so its days are spread.
+- Phase 6: the backup banner measures from `lastBackupAt`, else from the onboarding date. The check-in banner measures from the last check-in, else the stretch start date. Both banners are links until Phase 7 adds the check-in flow.
+- Phase 6: the lift week override allows 0 to 6 and stretch 0 to 7, while the profile default for stretch is 1 to 7.
+
 ## Open questions for the owner
 
 - TRAINING_RULES 1: confirm the readings of "Hips", "overhead pulls", "vertical, diagonal" curls, and the two row biases.
@@ -171,7 +188,9 @@ Next phase: **6**
 
 - GitHub repo creation and first push (owner).
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
-- The backup reminder banner on Today is Phase 6. The setting exists now.
+- The check-in cadence is fixed at 4 weeks (`CHECK_IN_WEEKS`). Phase 7 can make it a setting.
+- SPEC 4 "stretch first caps holds at 30 s x 2 for muscles lifted today" is not built. Today only shows "Lift, then stretch."
+- `planWeek` reads preferred days as Monday-based even with a Sunday week start. The profile stores them that way, so it is consistent, but check the Settings labels.
 - Check Phase 2 screens at 360 px and 430 px, and confirm file export, import and CSV on a phone. Phase 8 does the full visual pass.
 - Phase 5 saves exercise state and sets `programStartDate` on the first lift session. Phase 6 runs `planWeek` on app open and stores `weekPlans`. The picker, warm-up placement and exercises-per-session setting are wired in Phase 5.
 - The "lift, then stretch" rule (30 s by 2 holds for muscles trained that day, SPEC 4) needs the lift schedule. It belongs with Phases 4 and 6.

@@ -17,6 +17,7 @@ import { Sheet } from '../../ui/Sheet';
 import layout from '../../ui/layout.module.css';
 import { FOCUS_LABELS, describePrescription } from './format';
 import { useLiftData } from './hooks';
+import { WeekTarget } from '../today/WeekTarget';
 import { PickSheet } from './PickSheet';
 import { candidateExercises, planExercises, proposeExercises } from './plan';
 import styles from './LiftScreen.module.css';
@@ -121,6 +122,8 @@ export function LiftScreen() {
         <h1>Lift</h1>
         <p>{`Next in your rotation: ${FOCUS_LABELS[suggested]}.`}</p>
       </div>
+
+      <WeekTarget track="lift" />
 
       {active ? (
         <Section title="Session in progress">

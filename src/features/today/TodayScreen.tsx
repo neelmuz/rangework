@@ -1,8 +1,208 @@
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { replanWeek } from '../../data/weekPlan';
+import { finishedSessions, liftWeek, suggestedFocus } from '../../data/liftContext';
+import { todayISO } from '../../domain/dates';
+import { backupDue, checkInDue, pickBanner } from '../../domain/banners';
+import {
+  dayStatus,
+  phaseLabel,
+  weekStrip,
+  type CardStatus,
+} from '../../domain/schedule/today';
+import { Button } from '../../ui/Button';
+import { Section } from '../../ui/Section';
+import { useUpdate } from '../../ui/updateContext';
+import layout from '../../ui/layout.module.css';
+import { FOCUS_LABELS } from '../lift/format';
+import { buildPlan, todaysRegion } from '../stretch/plan';
+import { STRETCH_REGIONS } from '../../data/seed';
+import { useTodayData } from './hooks';
+import { WeekTarget } from './WeekTarget';
+import styles from './TodayScreen.module.css';
+
+const DOT = { done: 'Done', planned: 'Planned' } as const;
+
 export function TodayScreen() {
+  const today = todayISO();
+  const data = useTodayData(today);
+  const navigate = useNavigate();
+  const update = useUpdate();
+
+  // Re-plan on open, and whenever a session, a target or the preferred days change.
+  const liftDone = data ? finishedSessions(data.lift.sessions).map((s) => s.date) : [];
+  const stretchDone = data
+    ? data.stretch.sessions.filter((s) => s.completed).map((s) => s.date)
+    : [];
+  const signature = data
+    ? [
+        liftDone.join(','),
+        stretchDone.join(','),
+        data.lift.profile.liftTarget,
+        data.lift.profile.stretchTarget,
+        data.lift.profile.preferredLiftDays.join(','),
+        data.lift.settings.weekStart,
+      ].join('|')
+    : '';
+  useEffect(() => {
+    if (signature) void replanWeek(today);
+  }, [signature, today]);
+
+  if (!data) return null;
+  const { lift, stretch, week } = data;
+  const planned = week?.days ?? [];
+
+  const liftStatus = dayStatus({ today, track: 'lift', planned, doneDates: liftDone });
+  const stretchStatus = dayStatus({
+    today,
+    track: 'stretch',
+    planned,
+    doneDates: stretchDone,
+  });
+  const focus = suggestedFocus(lift.sessions);
+  const region = todaysRegion(stretch);
+  const plan = buildPlan(stretch, region, today);
+  const minutes = Math.round(plan.totalSec / 60);
+
+  const strip = weekStrip({
+    weekStart: lift.settings.weekStart,
+    today,
+    planned,
+    liftDates: liftDone,
+    stretchDates: stretchDone,
+  });
+
+  const banner = pickBanner({
+    updateReady: update.ready,
+    backupDue: backupDue(
+      lift.meta.lastBackupAt,
+      lift.settings.backupReminderDays,
+      today,
+      lift.meta.onboardedAt?.slice(0, 10),
+    ),
+    checkInDue: checkInDue(
+      [...data.checkInDates].sort().at(-1),
+      lift.meta.stretchStartDate ?? lift.meta.programStartDate,
+      today,
+    ),
+  });
+
+  const week1 = liftWeek(lift.meta, today, lift.settings.weekStart);
+  const liftToday = liftStatus === 'start';
+  const stretchToday = stretchStatus === 'start';
+
   return (
-    <section>
-      <h1>Today</h1>
-      <p>Your plan for today will appear here.</p>
-    </section>
+    <div className={layout.page}>
+      <header>
+        <h1>Today</h1>
+        <p className={layout.hint}>
+          Week {week1} · {phaseLabel(week1, lift.settings.program)}
+        </p>
+      </header>
+
+      {banner === 'update' ? (
+        <div className={styles.banner} role="status">
+          <span>Update ready</span>
+          <button type="button" onClick={update.reload}>
+            Reload
+          </button>
+        </div>
+      ) : null}
+      {banner === 'backup' ? (
+        <div className={styles.banner} role="status">
+          <span>Your last backup is out of date.</span>
+          <Link to="/settings/data">Back up</Link>
+        </div>
+      ) : null}
+      {banner === 'checkin' ? (
+        <div className={styles.banner} role="status">
+          <span>A flexibility check-in is due.</span>
+          <Link to="/progress">Open</Link>
+        </div>
+      ) : null}
+
+      <Section title="This week">
+        <ol className={styles.strip} aria-label="Week">
+          {strip.map((d) => (
+            <li key={d.date} className={d.isToday ? styles.today : undefined}>
+              <span>{d.label}</span>
+              <span className={styles.dots}>
+                <span
+                  className={`${styles.dot} ${d.lift ? styles[d.lift] : ''}`}
+                  aria-label={d.lift ? `${d.label} lift ${DOT[d.lift]}` : undefined}
+                />
+                <span
+                  className={`${styles.dot} ${d.stretch ? styles[d.stretch] : ''}`}
+                  aria-label={
+                    d.stretch ? `${d.label} stretch ${DOT[d.stretch]}` : undefined
+                  }
+                />
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className={layout.hint}>Top dot is lift. Bottom dot is stretch.</p>
+        <WeekTarget track="lift" />
+        <WeekTarget track="stretch" />
+      </Section>
+
+      {liftToday && stretchToday ? (
+        <p className={layout.hint}>Lift, then stretch.</p>
+      ) : null}
+
+      <Card
+        title="Lift"
+        status={liftStatus}
+        text={`Next: ${FOCUS_LABELS[focus]}`}
+        doneText="Lift done today."
+        restText="Rest day."
+        startLabel="Start lift"
+        anywayLabel="Lift anyway"
+        onGo={() => navigate('/lift')}
+      />
+      <Card
+        title="Stretch"
+        status={stretchStatus}
+        text={`${STRETCH_REGIONS[region].title}, about ${minutes} min`}
+        doneText="Stretch done today."
+        restText="Rest day."
+        startLabel="Start stretch"
+        anywayLabel="Stretch anyway"
+        onGo={() => navigate('/stretch')}
+      />
+    </div>
+  );
+}
+
+function Card(props: {
+  title: string;
+  status: CardStatus;
+  text: string;
+  doneText: string;
+  restText: string;
+  startLabel: string;
+  anywayLabel: string;
+  onGo: () => void;
+}) {
+  return (
+    <Section title={props.title}>
+      {props.status === 'done' ? (
+        <p className={styles.doneText}>✓ {props.doneText}</p>
+      ) : (
+        <>
+          <p className={styles.text}>
+            {props.status === 'rest' ? props.restText : props.text}
+          </p>
+          {props.status === 'rest' ? <p className={layout.hint}>{props.text}</p> : null}
+          <Button
+            full
+            variant={props.status === 'start' ? 'primary' : 'secondary'}
+            onClick={props.onGo}
+          >
+            {props.status === 'start' ? props.startLabel : props.anywayLabel}
+          </Button>
+        </>
+      )}
+    </Section>
   );
 }

@@ -5,6 +5,7 @@ import { resetRoutine } from '../../data/stretch';
 import { todayISO } from '../../domain/dates';
 import { isLongSession, type RoutineRow } from '../../domain/stretch/routine';
 import type { SessionRegion } from '../../domain/stretch/session';
+import { WeekTarget } from '../today/WeekTarget';
 import { Button } from '../../ui/Button';
 import { ChoiceChips } from '../../ui/Chips';
 import { Section } from '../../ui/Section';
@@ -69,6 +70,8 @@ export function StretchScreen() {
             : 'Pick a region, then start.'}
         </p>
       </div>
+
+      <WeekTarget track="stretch" />
 
       <Section title="Region">
         <ChoiceChips

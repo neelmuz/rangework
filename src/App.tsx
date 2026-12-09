@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './ui/TabBar';
 import { UpdatePrompt } from './ui/UpdatePrompt';
+import { UpdateProvider } from './ui/update';
 import { useMeta, useSettings, useTheme } from './ui/hooks';
 import { TodayScreen } from './features/today/TodayScreen';
 import { StretchRoutes } from './features/stretch/StretchRoutes';
@@ -31,7 +32,7 @@ export function AppShell() {
           <Route path="*" element={<Navigate to="/today" replace />} />
         </Routes>
       </main>
-      {inSession ? null : <UpdatePrompt />}
+      {inSession || pathname === '/today' ? null : <UpdatePrompt />}
       {inSession ? null : <TabBar />}
     </div>
   );
@@ -45,5 +46,9 @@ export function App() {
 
   if (!meta) return null;
   if (!meta.onboardedAt) return <OnboardingFlow importedBands={meta.importedBands} />;
-  return <AppShell />;
+  return (
+    <UpdateProvider>
+      <AppShell />
+    </UpdateProvider>
+  );
 }
