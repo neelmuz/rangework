@@ -1,3 +1,4 @@
+import { afterEach, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../../App';
@@ -14,11 +15,18 @@ function renderToday() {
   );
 }
 
+// A fixed Wednesday, so the planned day counts do not depend on when the test runs.
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 1, 4, 12, 0, 0));
   await Promise.all(db.tables.map((t) => t.clear()));
   await completeOnboarding(defaultDraft());
   await updateProfile({ liftTarget: 3 });
   await setMeta({ lastBackupAt: new Date().toISOString() });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('Today tab', () => {
@@ -37,6 +45,9 @@ describe('Today tab', () => {
     renderToday();
     await screen.findByRole('heading', { name: 'Today' });
     await waitFor(async () => expect(await db.weekPlans.count()).toBe(1));
+    await waitFor(() =>
+      expect(screen.getAllByLabelText(/lift planned/i)).toHaveLength(3),
+    );
     fireEvent.click(
       await screen.findByRole('button', { name: 'Decrease This week: lift sessions' }),
     );
@@ -46,6 +57,25 @@ describe('Today tab', () => {
     expect(
       await screen.findByRole('group', { name: 'This week: lift sessions' }),
     ).toHaveTextContent('2');
+    await waitFor(() =>
+      expect(screen.getAllByLabelText(/lift planned/i)).toHaveLength(2),
+    );
+  });
+
+  it('shows Resume lift while a session is in progress', async () => {
+    await db.liftSessions.put({
+      id: 'active1',
+      date: '2026-02-04',
+      location: 'gym',
+      focus: 'push',
+      startedAt: '2026-02-04T16:00:00.000Z',
+      status: 'active',
+      exercises: [],
+    });
+    renderToday();
+    expect(
+      await screen.findByRole('button', { name: 'Resume lift' }),
+    ).toBeInTheDocument();
   });
 
   it('shows one banner when a backup is overdue', async () => {

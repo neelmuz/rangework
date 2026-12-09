@@ -54,17 +54,30 @@ describe('replanWeek', () => {
     expect(liftDays(cleared)).toHaveLength(2);
   });
 
-  it('a missed planned day moves the session later and the next focus stays the same', async () => {
+  it('a missed planned day is dropped, its session moves later, and the next focus stays', async () => {
     await liftDone(MON, 'push');
     const onWed = await replanWeek(WED);
-    expect(liftDays(onWed)).toHaveLength(2);
+    expect(liftDays(onWed).map((x) => x.date)).toEqual([WED, '2026-02-06']);
     // Nothing is done on Wednesday. The app opens on Thursday.
     const onThu = await replanWeek(THU);
-    const days = liftDays(onThu);
-    expect(days).toHaveLength(2);
-    expect(days.every((d) => d.date >= THU)).toBe(true);
+    const dates = liftDays(onThu).map((x) => x.date);
+    expect(dates).not.toContain(WED);
+    expect(dates).toEqual(['2026-02-06', '2026-02-08']);
     const sessions = await db.liftSessions.toArray();
     expect(suggestedFocus(sessions)).toBe('legs');
+  });
+
+  it('a missed preferred day keeps the other preferred day and moves its session to the next open day', async () => {
+    // Preferred: Wednesday (2) and Saturday (5).
+    await updateProfile({ liftTarget: 2, preferredLiftDays: [2, 5] });
+    expect(liftDays(await replanWeek(WED)).map((x) => x.date)).toEqual([
+      WED,
+      '2026-02-07',
+    ]);
+    expect(liftDays(await replanWeek(THU)).map((x) => x.date)).toEqual([
+      THU,
+      '2026-02-07',
+    ]);
   });
 
   it('a session on an unplanned day lowers what remains', async () => {

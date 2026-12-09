@@ -62,7 +62,8 @@ export async function replanWeek(
         stretchOverride,
       });
       const parsed = weekPlanSchema.parse(row);
-      await db.weekPlans.put(parsed);
+      if (JSON.stringify(parsed) !== JSON.stringify(stored))
+        await db.weekPlans.put(parsed);
       return parsed;
     },
   );

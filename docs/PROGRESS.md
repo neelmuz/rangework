@@ -87,6 +87,18 @@ Next phase: **7**
 - Done-when tests: a target change from 3 to 2 mid-week drops one planned day and 3 brings it back. A missed planned day moves the session to a later day and the next focus stays Legs.
 - Not checked in a browser (no Chrome run this phase). Not checked at 360 and 430 px.
 
+### Phase 6 review fixes
+
+- Today's date is state (`useToday`). It refreshes at local midnight and when the tab becomes visible or focused, so an app left open overnight drops the missed day and rolls to the new week.
+- The week target stepper shows the tapped value until the stored one changes, so quick taps stack.
+- The lift card says "Resume lift" while a session is active.
+- `replanWeek` skips the write when the row is unchanged.
+- Backup and onboarding timestamps are converted to local dates before the day count.
+- The inline update banner is replaced by the floating prompt while Today data loads, so the prompt never goes missing.
+- Tests: the missed-day tests check the exact days (Wednesday planned, then gone on Thursday, and with preferred days). The component test runs on a fixed Wednesday and checks the strip dots for 3 to 2. New tests for `useToday` and "Resume lift".
+- Checks: 1071 tests in 44 files pass, 0 lint warnings, build passes (14 precache entries).
+- Left for later: a replan after a session finishes on another tab still waits for Today to open, and `weekStart` changes leave the old week's row behind.
+
 ## Decisions
 
 - Generated routines are computed, not stored. A `stretchRoutines` row means "the user edited this region". A row with `manual: false` (from a Kick Range import) is ignored. "Suggested routine" deletes the row. A change to session length or warm-up applies at once, so there is no weekly sync step.

@@ -1,8 +1,13 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { replanWeek } from '../../data/weekPlan';
-import { finishedSessions, liftWeek, suggestedFocus } from '../../data/liftContext';
-import { todayISO } from '../../domain/dates';
+import {
+  activeSession,
+  finishedSessions,
+  liftWeek,
+  suggestedFocus,
+} from '../../data/liftContext';
+import { toISODate } from '../../domain/dates';
 import { backupDue, checkInDue, pickBanner } from '../../domain/banners';
 import {
   dayStatus,
@@ -17,14 +22,16 @@ import layout from '../../ui/layout.module.css';
 import { FOCUS_LABELS } from '../lift/format';
 import { buildPlan, todaysRegion } from '../stretch/plan';
 import { STRETCH_REGIONS } from '../../data/seed';
+import { UpdatePrompt } from '../../ui/UpdatePrompt';
 import { useTodayData } from './hooks';
+import { useToday } from './useToday';
 import { WeekTarget } from './WeekTarget';
 import styles from './TodayScreen.module.css';
 
 const DOT = { done: 'Done', planned: 'Planned' } as const;
 
 export function TodayScreen() {
-  const today = todayISO();
+  const today = useToday();
   const data = useTodayData(today);
   const navigate = useNavigate();
   const update = useUpdate();
@@ -48,7 +55,8 @@ export function TodayScreen() {
     if (signature) void replanWeek(today);
   }, [signature, today]);
 
-  if (!data) return null;
+  // The floating prompt stands in for the inline banner until the data has loaded.
+  if (!data) return <UpdatePrompt />;
   const { lift, stretch, week } = data;
   const planned = week?.days ?? [];
 
@@ -60,6 +68,7 @@ export function TodayScreen() {
     doneDates: stretchDone,
   });
   const focus = suggestedFocus(lift.sessions);
+  const resuming = activeSession(lift.sessions) !== undefined;
   const region = todaysRegion(stretch);
   const plan = buildPlan(stretch, region, today);
   const minutes = Math.round(plan.totalSec / 60);
@@ -78,7 +87,7 @@ export function TodayScreen() {
       lift.meta.lastBackupAt,
       lift.settings.backupReminderDays,
       today,
-      lift.meta.onboardedAt?.slice(0, 10),
+      lift.meta.onboardedAt ? toISODate(new Date(lift.meta.onboardedAt)) : undefined,
     ),
     checkInDue: checkInDue(
       [...data.checkInDates].sort().at(-1),
@@ -156,8 +165,8 @@ export function TodayScreen() {
         text={`Next: ${FOCUS_LABELS[focus]}`}
         doneText="Lift done today."
         restText="Rest day."
-        startLabel="Start lift"
-        anywayLabel="Lift anyway"
+        startLabel={resuming ? 'Resume lift' : 'Start lift'}
+        anywayLabel={resuming ? 'Resume lift' : 'Lift anyway'}
         onGo={() => navigate('/lift')}
       />
       <Card

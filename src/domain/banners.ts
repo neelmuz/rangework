@@ -1,4 +1,4 @@
-import { daysBetween } from './dates';
+import { daysBetween, toISODate } from './dates';
 
 export const CHECK_IN_WEEKS = 4;
 
@@ -12,7 +12,7 @@ export function backupDue(
   startedOn?: string,
 ): boolean {
   if (days <= 0) return false;
-  const since = lastBackupAt?.slice(0, 10) ?? startedOn;
+  const since = lastBackupAt ? toISODate(new Date(lastBackupAt)) : startedOn;
   // With no backup and no start date there is nothing to measure from.
   if (!since) return false;
   return daysBetween(since, today) >= days;
