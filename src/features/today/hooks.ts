@@ -34,6 +34,7 @@ export function useTodayData(today: string): TodayData | undefined {
       profile: lift.profile,
       meta: lift.meta,
       feedback,
+      checkIns,
       routines,
       sessions,
       custom,

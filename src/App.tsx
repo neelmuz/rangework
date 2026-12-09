@@ -27,7 +27,7 @@ export function AppShell() {
           <Route path="/today" element={<TodayScreen />} />
           <Route path="/stretch/*" element={<StretchRoutes />} />
           <Route path="/lift/*" element={<LiftRoutes />} />
-          <Route path="/progress" element={<ProgressScreen />} />
+          <Route path="/progress/*" element={<ProgressScreen />} />
           <Route path="/settings/*" element={<SettingsRoutes />} />
           <Route path="*" element={<Navigate to="/today" replace />} />
         </Routes>

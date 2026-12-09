@@ -1,6 +1,6 @@
 # Progress
 
-Next phase: **7b** (Phase 7a is done: charts, Consistency, Strength)
+Next phase: **8** (Phase 7 is done: 7a charts, Consistency, Strength; 7b Flexibility and check-ins)
 
 ## Completed phases
 
@@ -86,6 +86,16 @@ Next phase: **7b** (Phase 7a is done: charts, Consistency, Strength)
 - Results: `npm run check` passes with 1067 tests in 43 files and 0 lint warnings. `npm run build` passes, 14 precache entries.
 - Done-when tests: a target change from 3 to 2 mid-week drops one planned day and 3 brings it back. A missed planned day moves the session to a later day and the next focus stays Legs.
 - Not checked in a browser (no Chrome run this phase). Not checked at 360 and 430 px.
+
+### Phase 7b: Flexibility and check-ins
+
+- Setting `checkInWeeks` (0, 4, 6, 8, default 4) in `config/app.ts` and `settingsSchema`. Settings > Stretch has a chip row for it. `checkInDue` takes the weeks and returns false for 0. `CHECK_IN_WEEKS` is gone. The Today banner links to `/progress/check-in`.
+- `domain/stretch/bands.ts`: `levelFrom(baseline, feedback, fromWeek, week)` and `bandInWeek`. `levelFor` is `levelFrom` from week 1. `bandForRegion` in `features/stretch/plan.ts` now takes `today` and uses the latest check-in on or before it. `StretchContext` has `checkIns`.
+- `domain/progress/flexibility.ts`: `bandSeries`, `measurementSeries` (converts in and cm), `nextCheckInDate`, `MEASUREMENTS`.
+- `data/checkIns.ts`: `saveCheckIn`, one row per day, in a transaction.
+- `features/progress/`: route `/progress/*`, `CheckInScreen` (step 1 bands via `BandFields`, step 2 optional measurements), `FlexibilityView` (check-in status and button, a band chart per region, a chart per measurement with data).
+- Results: `npm run check` passes with 1145 tests in 53 files and 0 lint warnings. `npm run build` passes with 14 precache entries, and `dist` has no "Load demo data" string.
+- Not checked in a browser: Flexibility and the check-in screen in light and dark at 360 px, real logs, and a check-in changing the Stretch tab band on screen (unit tests only).
 
 ### Phase 7a: charts, Consistency and Strength
 
@@ -205,6 +215,10 @@ Next phase: **7b** (Phase 7a is done: charts, Consistency, Strength)
 - Phase 7a: charts take values in the display unit, so gridlines are round in lb and in kg. The stored values stay kg.
 - Phase 7a: session volume sums load x reps over working and failure sets. Warm-ups do not count. Two sessions on one day merge into one point.
 - Phase 7a: the e1RM line is empty for sets above 10 reps. Bodyweight exercises with no load show "no load to chart".
+- Phase 7b: a check-in's re-picked bands become the new baseline from the week after the check-in week. Feedback from that week and earlier stops counting.
+- Phase 7b: the band chart has one point per program week and does not mark check-ins separately. A step to the re-picked band shows the check-in.
+- Phase 7b: the measurement unit defaults to the last check-in's unit, else inches for lb users and centimeters for kg users. Charts show the last check-in's unit and convert older points.
+- Phase 7b: demo check-in ids differ from `checkin-DATE`. Saving a real check-in on the same date replaces them.
 
 ## Open questions for the owner
 
@@ -218,7 +232,6 @@ Next phase: **7b** (Phase 7a is done: charts, Consistency, Strength)
 
 - GitHub repo creation and first push (owner).
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
-- The check-in cadence is fixed at 4 weeks (`CHECK_IN_WEEKS`). Phase 7 can make it a setting.
 - SPEC 4 "stretch first caps holds at 30 s x 2 for muscles lifted today" is not built. Today only shows "Lift, then stretch."
 - `planWeek` reads preferred days as Monday-based even with a Sunday week start. The profile stores them that way, so it is consistent, but check the Settings labels.
 - Check Phase 2 screens at 360 px and 430 px, and confirm file export, import and CSV on a phone. Phase 8 does the full visual pass.

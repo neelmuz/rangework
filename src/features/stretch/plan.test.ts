@@ -28,6 +28,7 @@ function makeContext(over: Partial<StretchContext> = {}): StretchContext {
     profile: rows.profile,
     meta: rows.meta,
     feedback: [],
+    checkIns: [],
     routines: [],
     sessions: [],
     custom: [],
@@ -82,15 +83,67 @@ describe('band for a region', () => {
   it('starts at the profile baseline', () => {
     const ctx = makeContext();
     ctx.profile.bands = [0, 1, 2, 3, 0, 1, 2];
-    expect([0, 1, 2, 3].map((r) => bandForRegion(ctx, r, 1))).toEqual([0, 1, 2, 3]);
+    expect([0, 1, 2, 3].map((r) => bandForRegion(ctx, r, 1, TODAY))).toEqual([
+      0, 1, 2, 3,
+    ]);
   });
 
   it('changes next week, for that region only', () => {
     const ctx = makeContext({ feedback: [feedback(1, 2, 'hard')] });
     ctx.profile.bands = [1, 1, 2, 1, 1, 1, 1];
-    expect(bandForRegion(ctx, 2, 1)).toBe(2); // this week: unchanged
-    expect(bandForRegion(ctx, 2, 2)).toBe(1); // next week: lower
-    expect(bandForRegion(ctx, 3, 2)).toBe(1); // another region: unchanged
+    expect(bandForRegion(ctx, 2, 1, TODAY)).toBe(2); // this week: unchanged
+    expect(bandForRegion(ctx, 2, 2, TODAY)).toBe(1); // next week: lower
+    expect(bandForRegion(ctx, 3, 2, TODAY)).toBe(1); // another region: unchanged
+  });
+
+  describe('with a check-in', () => {
+    // Stretch week 1 starts 2026-11-03, so 2026-11-17 is week 3 and TODAY is week 5.
+    const START = '2026-11-03';
+    const checkIn = (date: string, bands: number[]) => ({
+      id: `c-${date}`,
+      date,
+      bands,
+      measurements: { unit: 'cm' as const },
+    });
+    const base = (over: Partial<StretchContext> = {}) => {
+      const ctx = makeContext(over);
+      ctx.meta.stretchStartDate = START;
+      ctx.profile.bands = [1, 1, 1, 1, 1, 1, 1];
+      return ctx;
+    };
+
+    it('uses the check-in band as the new baseline', () => {
+      const ctx = base({ checkIns: [checkIn('2026-11-17', [3, 0, 0, 0, 0, 0, 0])] });
+      expect(bandForRegion(ctx, 0, 5, TODAY)).toBe(3);
+      expect(bandForRegion(ctx, 1, 5, TODAY)).toBe(0);
+    });
+
+    it('ignores feedback from before the check-in', () => {
+      const ctx = base({
+        feedback: [feedback(2, 0, 'easy'), feedback(3, 0, 'easy')],
+        checkIns: [checkIn('2026-11-17', [1, 1, 1, 1, 1, 1, 1])],
+      });
+      expect(bandForRegion(ctx, 0, 5, TODAY)).toBe(1);
+    });
+
+    it('adjusts from the new band with feedback after the check-in', () => {
+      const ctx = base({
+        feedback: [feedback(4, 0, 'hard')],
+        checkIns: [checkIn('2026-11-17', [2, 1, 1, 1, 1, 1, 1])],
+      });
+      expect(bandForRegion(ctx, 0, 5, TODAY)).toBe(1);
+    });
+
+    it('uses the latest check-in on or before today', () => {
+      const ctx = base({
+        checkIns: [
+          checkIn('2026-11-10', [2, 2, 2, 2, 2, 2, 2]),
+          checkIn('2026-11-24', [3, 3, 3, 3, 3, 3, 3]),
+          checkIn('2026-12-20', [0, 0, 0, 0, 0, 0, 0]),
+        ],
+      });
+      expect(bandForRegion(ctx, 0, 5, TODAY)).toBe(3);
+    });
   });
 });
 

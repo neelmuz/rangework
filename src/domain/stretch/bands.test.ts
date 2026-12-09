@@ -1,4 +1,10 @@
-import { adjust, feedbackByWeek, levelFor, type FeedbackByWeek } from './bands';
+import {
+  adjust,
+  feedbackByWeek,
+  levelFor,
+  levelFrom,
+  type FeedbackByWeek,
+} from './bands';
 
 describe('adjust', () => {
   it.each([
@@ -86,5 +92,33 @@ describe('feedbackByWeek', () => {
       2: { rating: 'easy', pain: true },
     });
     expect(feedbackByWeek(rows, 5)).toEqual({});
+  });
+});
+
+describe('levelFrom', () => {
+  const fb: FeedbackByWeek = {
+    1: { rating: 'easy', pain: false },
+    2: { rating: 'easy', pain: false },
+    3: { rating: 'hard', pain: false },
+    4: { rating: 'easy', pain: false },
+  };
+
+  it('matches levelFor when it starts at week 1', () => {
+    for (const week of [1, 2, 3, 4, 5, 9]) {
+      expect(levelFrom(1, fb, 1, week)).toBe(levelFor(1, fb, week));
+    }
+  });
+
+  it('holds the baseline until the first week after the reset', () => {
+    for (const week of [1, 2, 3]) expect(levelFrom(2, fb, 3, week)).toBe(2);
+  });
+
+  it('adjusts from the new baseline using only later feedback', () => {
+    expect(levelFrom(2, fb, 3, 4)).toBe(1);
+    expect(levelFrom(2, fb, 3, 5)).toBe(2);
+  });
+
+  it('ignores feedback from before the reset', () => {
+    expect(levelFrom(0, fb, 5, 9)).toBe(0);
   });
 });

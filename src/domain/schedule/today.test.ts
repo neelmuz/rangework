@@ -112,10 +112,12 @@ describe('banners', () => {
     expect(backupDue(undefined, 14, '2026-01-15')).toBe(false);
   });
   it('check-in is due 4 weeks after the last one or the start', () => {
-    expect(checkInDue('2026-01-01', undefined, '2026-01-29')).toBe(true);
-    expect(checkInDue('2026-01-02', undefined, '2026-01-29')).toBe(false);
-    expect(checkInDue(undefined, '2026-01-01', '2026-01-29')).toBe(true);
-    expect(checkInDue(undefined, undefined, '2026-01-29')).toBe(false);
+    expect(checkInDue('2026-01-01', undefined, '2026-01-29', 4)).toBe(true);
+    expect(checkInDue('2026-01-02', undefined, '2026-01-29', 4)).toBe(false);
+    expect(checkInDue(undefined, '2026-01-01', '2026-01-29', 4)).toBe(true);
+    expect(checkInDue('2026-01-01', undefined, '2026-01-29', 6)).toBe(false);
+    expect(checkInDue('2026-01-01', undefined, '2026-01-29', 0)).toBe(false);
+    expect(checkInDue(undefined, undefined, '2026-01-29', 4)).toBe(false);
   });
   it('shows one banner: update, then backup, then check-in', () => {
     const all = { updateReady: true, backupDue: true, checkInDue: true };

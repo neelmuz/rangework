@@ -136,6 +136,22 @@ export function StretchSettings() {
             onChange={(stretchWarmupSec) => saveSettings({ stretchWarmupSec })}
           />
         </Field>
+        <Field
+          label="Check-in reminder"
+          hint="How often the Today tab asks for a flexibility check-in."
+        >
+          <ChoiceChips
+            label="Check-in reminder"
+            value={settings.checkInWeeks}
+            onChange={(checkInWeeks) => saveSettings({ checkInWeeks })}
+            options={[
+              { value: 0, label: 'Off' },
+              { value: 4, label: '4 weeks' },
+              { value: 6, label: '6 weeks' },
+              { value: 8, label: '8 weeks' },
+            ]}
+          />
+        </Field>
         <Field label="Default hold" hint="Used for stretches you add yourself.">
           <Stepper
             label="default hold"

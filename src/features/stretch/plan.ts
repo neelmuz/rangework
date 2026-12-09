@@ -1,5 +1,5 @@
 import { weekIndex } from '../../domain/dates';
-import { feedbackByWeek, levelFor } from '../../domain/stretch/bands';
+import { bandInWeek, feedbackByWeek } from '../../domain/stretch/bands';
 import {
   generateQuickFullBody,
   generateRoutine,
@@ -11,6 +11,7 @@ import type { SessionRegion } from '../../domain/stretch/session';
 import { buildStretchQueue, nextInQueue } from '../../domain/schedule/queue';
 import { BANDS, STRETCH_REGIONS, STRETCH_SOURCES, seedStretches } from '../../data/seed';
 import type {
+  CheckIn,
   Meta,
   Profile,
   SettingsRow,
@@ -26,6 +27,7 @@ export interface StretchContext {
   profile: Profile;
   meta: Meta;
   feedback: StretchFeedback[];
+  checkIns: CheckIn[];
   routines: StretchRoutine[];
   sessions: StretchSession[];
   custom: StretchExercise[];
@@ -65,9 +67,32 @@ export function currentWeek(meta: Meta, today: string): number {
   return Math.max(1, weekIndex(start, today));
 }
 
-export function bandForRegion(ctx: StretchContext, region: number, week: number): number {
-  const baseline = ctx.profile.bands[region] ?? 0;
-  return levelFor(baseline, feedbackByWeek(ctx.feedback, region), week);
+/** The latest check-in dated on or before `today`. A later one is not in effect yet. */
+export function latestCheckIn(checkIns: CheckIn[], today: string): CheckIn | undefined {
+  return checkIns
+    .filter((c) => c.date <= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
+}
+
+/**
+ * The band for a region in `week`. The latest check-in resets the baseline: its band is the
+ * start and only feedback from later weeks counts.
+ */
+export function bandForRegion(
+  ctx: StretchContext,
+  region: number,
+  week: number,
+  today: string,
+): number {
+  return bandInWeek({
+    region,
+    profileBands: ctx.profile.bands,
+    feedback: feedbackByWeek(ctx.feedback, region),
+    checkIn: latestCheckIn(ctx.checkIns, today),
+    startDate: ctx.meta.stretchStartDate ?? ctx.meta.programStartDate ?? today,
+    week,
+  });
 }
 
 /** The most recent region done in a normal session. Quick sessions do not count. */
@@ -116,7 +141,7 @@ export function suggestedRows(
 ): RoutineRow[] {
   const week = currentWeek(ctx.meta, today);
   return generateRoutine({
-    band: bandForRegion(ctx, region, week),
+    band: bandForRegion(ctx, region, week, today),
     minutes: ctx.profile.stretchMinutes,
     warmupSec: ctx.settings.stretchWarmupSec,
     pools: POOLS[region],
@@ -136,7 +161,7 @@ export function buildPlan(
   if (region === 'quick') {
     const rows = generateQuickFullBody({
       pools: POOLS,
-      bandOf: (r) => bandForRegion(ctx, r, week),
+      bandOf: (r) => bandForRegion(ctx, r, week, today),
       exercises,
     });
     return {
@@ -153,7 +178,7 @@ export function buildPlan(
     };
   }
 
-  const band = bandForRegion(ctx, region, week);
+  const band = bandForRegion(ctx, region, week, today);
   const stored = manualRoutine(ctx, region);
   const rows = stored
     ? stored.rows.map((r) => ({ ...r }))

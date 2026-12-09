@@ -54,3 +54,14 @@
   padding: var(--space-1) 0;
   border-top: 1px solid var(--line);
 }
+
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--space-1);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}

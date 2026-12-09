@@ -93,6 +93,7 @@ export function TodayScreen() {
       [...data.checkInDates].sort().at(-1),
       lift.meta.stretchStartDate ?? lift.meta.programStartDate,
       today,
+      lift.settings.checkInWeeks,
     ),
   });
 
@@ -126,7 +127,7 @@ export function TodayScreen() {
       {banner === 'checkin' ? (
         <div className={styles.banner} role="status">
           <span>A flexibility check-in is due.</span>
-          <Link to="/progress">Open</Link>
+          <Link to="/progress/check-in">Open</Link>
         </div>
       ) : null}
 

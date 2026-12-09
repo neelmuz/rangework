@@ -9,6 +9,8 @@ export type WeightUnit = 'kg' | 'lb';
 export type WeekStart = 'monday' | 'sunday';
 /** Days between backup reminders. 0 turns the reminder off. */
 export type BackupReminderDays = 0 | 14 | 30;
+/** Weeks between flexibility check-ins. 0 turns the reminder off. */
+export type CheckInWeeks = 0 | 4 | 6 | 8;
 
 export interface Settings {
   theme: ThemeSetting;
@@ -23,6 +25,7 @@ export interface Settings {
   /** Hold time for a new stretch. */
   defaultHoldSec: number;
   backupReminderDays: BackupReminderDays;
+  checkInWeeks: CheckInWeeks;
   program: ProgramConfig;
 }
 
@@ -37,5 +40,6 @@ export const DEFAULT_SETTINGS: Settings = {
   stretchWarmupSec: 300,
   defaultHoldSec: 30,
   backupReminderDays: 14,
+  checkInWeeks: 4,
   program: DEFAULT_PROGRAM,
 };

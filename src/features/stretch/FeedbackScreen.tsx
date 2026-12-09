@@ -51,7 +51,7 @@ export function FeedbackScreen({ ctx, region, regionTitle, week, today, onDone }
         feedback: [...ctx.feedback.filter((f) => f.id !== savedRow.id), savedRow],
       }
     : ctx;
-  const nextBand = BANDS[bandForRegion(withSaved, region, week + 1)];
+  const nextBand = BANDS[bandForRegion(withSaved, region, week + 1, today)];
 
   return (
     <div className={styles.screen}>

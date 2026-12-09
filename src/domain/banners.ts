@@ -1,7 +1,5 @@
 import { daysBetween, toISODate } from './dates';
 
-export const CHECK_IN_WEEKS = 4;
-
 export type Banner = 'update' | 'backup' | 'checkin';
 
 /** True when the last backup is older than `days`. 0 turns the reminder off. */
@@ -18,13 +16,14 @@ export function backupDue(
   return daysBetween(since, today) >= days;
 }
 
-/** True when the last check-in (or the program start, if none) is `weeks` or more ago. */
+/** True when the last check-in (or the program start, if none) is `weeks` or more ago. 0 turns it off. */
 export function checkInDue(
   lastCheckIn: string | undefined,
   startedOn: string | undefined,
   today: string,
-  weeks: number = CHECK_IN_WEEKS,
+  weeks: number,
 ): boolean {
+  if (weeks <= 0) return false;
   const since = lastCheckIn ?? startedOn;
   if (!since) return false;
   return daysBetween(since, today) >= weeks * 7;

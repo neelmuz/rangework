@@ -115,6 +115,9 @@ export const settingsSchema = z.object({
   stretchWarmupSec: z.number().int().min(0).max(600).default(300),
   defaultHoldSec: z.number().int().min(5).max(600).default(30),
   backupReminderDays: z.union([z.literal(0), z.literal(14), z.literal(30)]).default(14),
+  checkInWeeks: z
+    .union([z.literal(0), z.literal(4), z.literal(6), z.literal(8)])
+    .default(4),
   program: programSchema.default(() => structuredClone(DEFAULT_PROGRAM)),
 });
 
