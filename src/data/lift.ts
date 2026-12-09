@@ -210,6 +210,32 @@ export async function updateSet(id: string, patch: SetPatch): Promise<LiftSet> {
   });
 }
 
+export interface SetDelta {
+  reps?: number;
+  load?: number;
+}
+
+/**
+ * Moves reps or load up or down by an amount, on the stored value, so two quick taps on a
+ * stepper both count. Neither goes below 0. A load is tidied to 4 decimals.
+ */
+export async function adjustSet(id: string, delta: SetDelta): Promise<LiftSet> {
+  return db.transaction('rw', db.liftSets, async () => {
+    const row = await db.liftSets.get(id);
+    if (!row) throw new Error('That set is not in this session.');
+    const next = { ...row };
+    if (delta.reps !== undefined)
+      next.reps = Math.max(0, Math.round(row.reps + delta.reps));
+    if (delta.load !== undefined) {
+      next.load = Math.max(0, Number((row.load + delta.load).toFixed(4)));
+      next.loadKg = canonicalKg(next.load, next.unit);
+    }
+    const parsed = liftSetSchema.parse(next);
+    await db.liftSets.put(parsed);
+    return parsed;
+  });
+}
+
 /** Puts an exercise's sets in order (warm-ups, working sets, failure set) and numbers them 0 and up. */
 async function resequence(rows: LiftSet[]) {
   const sorted = [...rows].sort(

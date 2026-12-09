@@ -32,3 +32,21 @@
   font-size: var(--text-lg);
   font-weight: 700;
 }
+
+/* The value as a button, when tapping it opens a typing sheet. */
+.entry {
+  min-height: var(--tap);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.entry:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}

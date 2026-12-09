@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { NumberSheet } from './NumberSheet';
 import styles from './Stepper.module.css';
 
 interface Props {
@@ -9,11 +11,28 @@ interface Props {
   /** Text shown for the value, for example "15 min". */
   format?: (value: number) => string;
   onChange: (value: number) => void;
+  /**
+   * Makes the value tappable. A sheet opens to type a number, which is faster than the buttons
+   * for a big jump. The unit is only for the sheet's label.
+   */
+  entry?: { unit?: string };
 }
 
-/** Number control with plus and minus buttons. No keyboard entry. */
-export function Stepper({ label, value, min, max, step = 1, format, onChange }: Props) {
+/** Number control with plus and minus buttons. Tapping the value can open a typing sheet. */
+export function Stepper({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  format,
+  onChange,
+  entry,
+}: Props) {
+  const [typing, setTyping] = useState(false);
   const clamp = (n: number) => Math.min(max, Math.max(min, Number(n.toFixed(6))));
+  const text = format ? format(value) : String(value);
+
   return (
     <div className={styles.stepper} role="group" aria-label={label}>
       <button
@@ -25,9 +44,20 @@ export function Stepper({ label, value, min, max, step = 1, format, onChange }: 
       >
         -
       </button>
-      <output className={`${styles.value} num`} aria-live="polite">
-        {format ? format(value) : value}
-      </output>
+      {entry ? (
+        <button
+          type="button"
+          className={`${styles.value} ${styles.entry} num`}
+          aria-label={`${label}: ${text}. Tap to type a value`}
+          onClick={() => setTyping(true)}
+        >
+          {text}
+        </button>
+      ) : (
+        <output className={`${styles.value} num`} aria-live="polite">
+          {text}
+        </output>
+      )}
       <button
         type="button"
         className={styles.button}
@@ -37,6 +67,21 @@ export function Stepper({ label, value, min, max, step = 1, format, onChange }: 
       >
         +
       </button>
+      {entry ? (
+        <NumberSheet
+          open={typing}
+          title={`Set ${label}`}
+          value={value}
+          min={min}
+          max={max}
+          unit={entry.unit}
+          onSave={(n) => {
+            setTyping(false);
+            onChange(clamp(n));
+          }}
+          onClose={() => setTyping(false)}
+        />
+      ) : null}
     </div>
   );
 }

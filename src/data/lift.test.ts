@@ -3,6 +3,7 @@ import { db } from './db';
 import {
   FinishError,
   addSet,
+  adjustSet,
   discardSession,
   finishSession,
   getActiveSession,
@@ -775,5 +776,43 @@ describe('backup', () => {
     delete backup.data.meta[0].liftStartDate;
     expect(() => parseBackup(backup)).not.toThrow();
     expect(s.id).toBeTruthy();
+  });
+});
+
+describe('adjustSet', () => {
+  it('moves reps and load by an amount and keeps the kg value in step', async () => {
+    const s = await beginSession({ ids: ['chest_press'] });
+    await setExerciseLoad(s.id, 'chest_press', 100);
+    const [first] = await getSessionSets(s.id);
+    const up = await adjustSet(first.id, { load: 5, reps: -1 });
+    expect(up).toMatchObject({ load: 105, reps: 9, loadKg: 47.63 });
+  });
+
+  it('counts two changes made one after the other, whatever was on screen', async () => {
+    const s = await beginSession({ ids: ['chest_press'] });
+    await setExerciseLoad(s.id, 'chest_press', 100);
+    const [first] = await getSessionSets(s.id);
+    // Two quick taps on "+5" both start from the stored value.
+    await Promise.all([
+      adjustSet(first.id, { load: 5 }),
+      adjustSet(first.id, { load: 5 }),
+    ]);
+    expect((await db.liftSets.get(first.id))?.load).toBe(110);
+  });
+
+  it('never goes below 0, and keeps float noise out of a load', async () => {
+    const s = await beginSession({ ids: ['chest_press'] });
+    const [first] = await getSessionSets(s.id);
+    expect(await adjustSet(first.id, { load: -5, reps: -50 })).toMatchObject({
+      load: 0,
+      reps: 0,
+    });
+    await adjustSet(first.id, { load: 0.1 });
+    const after = await adjustSet(first.id, { load: 0.2 });
+    expect(after.load).toBe(0.3);
+  });
+
+  it('refuses a set that is not there', async () => {
+    await expect(adjustSet('nope', { reps: 1 })).rejects.toThrow('not in this session');
   });
 });

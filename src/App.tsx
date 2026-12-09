@@ -4,14 +4,17 @@ import { UpdatePrompt } from './ui/UpdatePrompt';
 import { useMeta, useSettings, useTheme } from './ui/hooks';
 import { TodayScreen } from './features/today/TodayScreen';
 import { StretchRoutes } from './features/stretch/StretchRoutes';
-import { LiftScreen } from './features/lift/LiftScreen';
+import { LiftRoutes } from './features/lift/LiftRoutes';
 import { ProgressScreen } from './features/progress/ProgressScreen';
 import { SettingsRoutes } from './features/settings/SettingsRoutes';
 import { OnboardingFlow } from './features/onboarding/OnboardingFlow';
 import styles from './App.module.css';
 
 /** Session screens have their own bottom dock, so the tab bar hides there. */
-const isSessionPath = (path: string) => path.startsWith('/stretch/session');
+const isSessionPath = (path: string) =>
+  path.startsWith('/stretch/session') ||
+  path.startsWith('/lift/session') ||
+  path.startsWith('/lift/summary');
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -22,7 +25,7 @@ export function AppShell() {
         <Routes>
           <Route path="/today" element={<TodayScreen />} />
           <Route path="/stretch/*" element={<StretchRoutes />} />
-          <Route path="/lift" element={<LiftScreen />} />
+          <Route path="/lift/*" element={<LiftRoutes />} />
           <Route path="/progress" element={<ProgressScreen />} />
           <Route path="/settings/*" element={<SettingsRoutes />} />
           <Route path="*" element={<Navigate to="/today" replace />} />

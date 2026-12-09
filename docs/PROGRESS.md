@@ -1,11 +1,6 @@
 # Progress
 
-Next phase: **5** (in progress: 5a done, 5b to 5d next)
-
-### Phase 5 in progress
-
-- 5a done: `meta.liftStartDate` and a plan snapshot on each session exercise (`liftSessions.exercises[].plan`), `src/data/lift.ts` (start, edit and add or remove sets, effort, starting load, band and ladder level, notes, finish, discard, summary), `src/data/liftContext.ts` (catalog, state mapping, focus rotation, program week, set history), `src/domain/strength/summary.ts`. Tests cover every write and the rule that the next prescription follows the rating.
-- 5b next: start flow. 5c: logging screen, rest timer, effort. 5d: summary, resume, number sheet.
+Next phase: **6**
 
 ## Completed phases
 
@@ -60,6 +55,15 @@ Next phase: **5** (in progress: 5a done, 5b to 5d next)
 - The Stretch tab's "today's region" now comes from the stretch queue. Phase 3's `suggestRegion` is gone.
 - Results: `npm run check` passes with 923 tests in 34 files and 0 lint warnings, stable over three runs. `npm run build` passes (14 precache entries, 607 KiB). No UI changed, so there is no browser check. The reviewer's Phase 4 findings are fixed (see Decisions).
 - Tests: every line of TRAINING_RULES 2 and 6.2 is table-driven. A 10-week program for `chest_press` runs through the real rules at 3 sessions a week (Mon, Wed, Fri) and at 2 (Mon, Thu), compared with hand-worked tables. Extra runs: all Hard, all Easy, a miss and stall run, a skipped phase, a missed week, kg, and a Sunday week start. Queue tests cover missed days and a pick by hand. Week plan tests cover a missed planned day, a session on an unplanned day, and a target change from 3 to 2 and back.
+
+### Phase 5: lift session UI
+
+- Start screen on the Lift tab: place chips (last place preselected), focus chips (rotation suggestion first), proposed exercises with their prescription, swap, add, remove and reorder, Start in the bottom third.
+- Logging screen (`/lift/session/:id`): load and reps steppers (tap a value to type it, `NumberSheet`), done check, warm-up and failure rows, starting load, band and ladder level chips, notes kept between sessions, rest timer (+30 s, skip, chime and vibrate by setting), effort chips, add and remove a set, Finish blocked until rated.
+- Summary (`/lift/summary/:id`): time, work sets, volume, records, next-time prescriptions. Resume and discard (with confirm) on the Lift tab.
+- Data layer in `src/data/lift.ts` and `src/data/liftContext.ts`. Finishing a session saves exercise state through `progressExercise`, so the next prescription follows the rating.
+- Checks: `npm run check` 40 files, 1039 tests pass. `npm run build` passes, 14 precache entries.
+- Checked in Chrome on the built app: start, set the load, mark a set done, rest timer runs, tab bar hidden in session, reload then Resume restores the done set, no off-origin requests. Not checked: real offline reload (Phase 9).
 
 ## Decisions
 
@@ -135,6 +139,14 @@ Next phase: **5** (in progress: 5a done, 5b to 5d next)
 - Bodyweight exercises with no ladder (the 7 `reps` ones) have no PR type. They progress through the rep ceiling. A reps PR can be added in Phase 7 if wanted.
 - `planWeek` treats a target that is not a finite number as 0. It does not count a lift on the last day of the previous week when avoiding back-to-back lifts.
 - PRs: nothing is flagged the first time an exercise is done. A tie is not a record. Records are per exercise id, in kg, so gym and home variants never mix.
+
+- Phase 5: `meta.liftStartDate` is set when the first lift session starts and drives the program week. `programStartDate` stays as the stretch fallback.
+- Phase 5: each session exercise stores a `plan` snapshot, and finishing judges the session by it.
+- Phase 5: bands and bodyweight sets store load 0 and loadKg 0. Levels live in the plan.
+- Phase 5: the working load for progression is the load of the first done working set.
+- Phase 5: an exercise with done sets needs an effort rating before Finish. An exercise with no done working set is left unchanged.
+- Phase 5: the picker gets empty favorite and hidden sets until Phase 8.
+- Phase 5: one active session at a time. Number entry opens by tapping the value, not by long press.
 
 ## Open questions for the owner
 

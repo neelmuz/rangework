@@ -1,0 +1,97 @@
+import { LADDERS } from '../../data/seed';
+import {
+  catalogOf,
+  detailsOf,
+  engineContext,
+  lastDoneByExercise,
+  liftWeek,
+  progressById,
+  type LiftData,
+} from '../../data/liftContext';
+import type { PickExercise, Focus } from '../../domain/strength/picker';
+import { pickExercises } from '../../domain/strength/picker';
+import {
+  prescribe,
+  withWarmups,
+  type Prescription,
+} from '../../domain/strength/prescription';
+
+export interface PlannedExercise {
+  exercise: PickExercise;
+  name: string;
+  prescription: Prescription;
+  /** Ladder level name, for bodyweight ladder work. */
+  ladderName?: string;
+}
+
+const MAX_PICKS = 999;
+
+function pickInput(
+  data: LiftData,
+  focus: Focus,
+  location: 'gym' | 'home',
+  count: number,
+) {
+  return {
+    focus,
+    location,
+    count,
+    catalog: catalogOf(data.custom),
+    equipmentKeys: data.profile.equipment.keys,
+    lastDone: lastDoneByExercise(data.sessions, data.sets),
+  };
+}
+
+/** The exercises proposed for a focus and place. */
+export function proposeExercises(
+  data: LiftData,
+  focus: Focus,
+  location: 'gym' | 'home',
+): PickExercise[] {
+  return pickExercises(
+    pickInput(data, focus, location, data.settings.program.exercisesPerSession),
+  );
+}
+
+/** Everything that could be added or swapped in, best choice first. */
+export function candidateExercises(
+  data: LiftData,
+  focus: Focus,
+  location: 'gym' | 'home',
+  exclude: ReadonlySet<string>,
+): PickExercise[] {
+  return pickExercises(pickInput(data, focus, location, MAX_PICKS)).filter(
+    (e) => !exclude.has(e.id),
+  );
+}
+
+/**
+ * Prescriptions for a list of exercises on a date, with the phase 3 warm-up ramp on the first
+ * compound. Reads the saved state, so it shows what the next session will really ask for.
+ */
+export function planExercises(
+  data: LiftData,
+  exercises: PickExercise[],
+  today: string,
+): PlannedExercise[] {
+  const week = liftWeek(data.meta, today, data.settings.weekStart);
+  const ctx = { ...engineContext(data), week };
+  const states = progressById(data.states);
+  const names = detailsOf(data.custom);
+  const items = exercises.map((exercise) => ({
+    exercise,
+    prescription: prescribe(exercise, states[exercise.id], ctx),
+  }));
+  const withW = withWarmups(items, ctx);
+  return items.map((item, i) => {
+    const level = withW[i].ladderLevel;
+    const key = item.exercise.ladder;
+    return {
+      exercise: item.exercise,
+      name: names[item.exercise.id]?.name ?? item.exercise.id,
+      prescription: withW[i],
+      ladderName:
+        key && level ? LADDERS[key]?.find((l) => l.level === level)?.name : undefined,
+    };
+  });
+}
