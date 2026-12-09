@@ -16,10 +16,11 @@ import {
   setExerciseLevel,
   setExerciseLoad,
   startSession,
+  toggleDone,
   updateSet,
 } from './lift';
 import { applyImport, exportBackup, parseBackup } from './backup';
-import { rowToProgress } from './liftContext';
+import { hasProgress, progressById, rowToProgress } from './liftContext';
 import { getMeta, setMeta } from './repos';
 import { exerciseStateSchema } from './schemas';
 
@@ -814,5 +815,56 @@ describe('adjustSet', () => {
 
   it('refuses a set that is not there', async () => {
     await expect(adjustSet('nope', { reps: 1 })).rejects.toThrow('not in this session');
+  });
+});
+
+describe('review fixes', () => {
+  it('forgets the start date when the first session is discarded', async () => {
+    const s = await beginSession({ ids: ['chest_press'] });
+    expect((await db.meta.get('app'))?.liftStartDate).toBe('2026-01-05');
+    await discardSession(s.id);
+    expect((await db.meta.get('app'))?.liftStartDate).toBeUndefined();
+    // A later first session starts the program again.
+    await beginSession({ ids: ['chest_press'], today: '2026-02-02' });
+    expect((await db.meta.get('app'))?.liftStartDate).toBe('2026-02-02');
+  });
+
+  it('keeps the start date when an earlier session was finished', async () => {
+    const a = await beginSession({ ids: ['chest_press'] });
+    await finishSession(a.id);
+    const b = await beginSession({ ids: ['chest_press'], today: '2026-01-12' });
+    await discardSession(b.id);
+    expect((await db.meta.get('app'))?.liftStartDate).toBe('2026-01-05');
+  });
+
+  it('flips done inside one transaction, so two quick taps end where they should', async () => {
+    const s = await beginSession({ ids: ['chest_press'] });
+    const [first] = await getSessionSets(s.id);
+    await setExerciseLoad(s.id, 'chest_press', 100);
+    const [a, b] = await Promise.all([toggleDone(first.id), toggleDone(first.id)]);
+    expect([a.done, b.done]).toEqual([true, false]);
+    expect((await db.liftSets.get(first.id))?.done).toBe(false);
+    await expect(toggleDone('nope')).rejects.toThrow('not in this session');
+  });
+
+  it('does not treat a note-only row as progress', async () => {
+    await saveNote('rr_pushup', 'Hands wide', 'lb');
+    const data = await loadLiftData();
+    expect(hasProgress(data.states.find((r) => r.exerciseId === 'rr_pushup')!)).toBe(
+      false,
+    );
+    expect(progressById(data.states).rr_pushup).toBeUndefined();
+  });
+
+  it('still asks for a ladder level after a note was saved before the first session', async () => {
+    await saveNote('rr_pushup', 'Hands wide', 'lb');
+    const s = await beginSession({ ids: ['rr_pushup'], location: 'home' });
+    const plan = (await getActiveSession())!.exercises[0].plan!;
+    expect(plan.needsStart).toBe(true);
+    await setExerciseLevel(s.id, 'rr_pushup', { ladderLevel: 2 });
+    await completeSession(s.id, { rr_pushup: 'solid' });
+    const row = (await db.exerciseState.get('rr_pushup'))!;
+    expect(row.notes).toBe('Hands wide');
+    expect(hasProgress(row)).toBe(true);
   });
 });

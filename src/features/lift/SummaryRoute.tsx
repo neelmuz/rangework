@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { loadSummary } from '../../data/lift';
-import { detailsOf } from '../../data/liftContext';
+import { catalogOf, detailsOf } from '../../data/liftContext';
 import { LADDERS } from '../../data/seed';
 import type { PR } from '../../domain/strength/e1rm';
 import { fromKg, formatWeight } from '../../domain/units';
@@ -71,7 +71,7 @@ export function SummaryRoute() {
         ) : (
           <ul className={layout.list} aria-label="Next time">
             {summary.next.map(({ exerciseId, prescription: p }) => {
-              const key = data.custom.find((c) => c.id === exerciseId)?.ladder;
+              const key = catalogOf(data.custom).find((c) => c.id === exerciseId)?.ladder;
               const ladderName =
                 p.ladderLevel && key
                   ? LADDERS[key]?.find((l) => l.level === p.ladderLevel)?.name

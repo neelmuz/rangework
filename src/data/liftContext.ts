@@ -50,6 +50,18 @@ export function detailsOf(custom: StrengthExercise[]): Record<string, StrengthEx
   return Object.fromEntries([...STRENGTH_EXERCISES, ...custom].map((e) => [e.id, e]));
 }
 
+/**
+ * True when a row holds real progress. A row made only to keep a note (before the first
+ * finished session) has none, and the engine must see it as "no state yet".
+ */
+export const hasProgress = (row: ExerciseState) =>
+  row.load !== undefined ||
+  row.ladderLevel !== undefined ||
+  row.bandLevel !== undefined ||
+  row.phase !== undefined ||
+  row.progress > 0 ||
+  row.stallCount > 0;
+
 /** A stored exerciseState row as the engine sees it. */
 export function rowToProgress(row: ExerciseState): ExerciseProgress {
   return {
@@ -90,7 +102,9 @@ export function progressToRow(
 }
 
 export function progressById(states: ExerciseState[]): Record<string, ExerciseProgress> {
-  return Object.fromEntries(states.map((s) => [s.exerciseId, rowToProgress(s)]));
+  return Object.fromEntries(
+    states.filter(hasProgress).map((s) => [s.exerciseId, rowToProgress(s)]),
+  );
 }
 
 const byStart = (a: LiftSession, b: LiftSession) =>

@@ -74,7 +74,7 @@ export function LiftScreen() {
   const candidates = candidateExercises(data, focus, location, new Set(ids)).map((e) => ({
     id: e.id,
     name: names[e.id]?.name ?? e.id,
-    detail: `${e.kind === 'compound' ? 'Compound' : 'Isolation'} · ${(names[e.id]?.primaryMuscles ?? []).join(', ').replace(/_/g, ' ')}`,
+    detail: `${e.kind === 'compound' ? 'Compound' : 'Isolation'}: ${(names[e.id]?.primaryMuscles ?? []).join(', ').replace(/_/g, ' ')}`,
   }));
 
   function pick(id: string) {

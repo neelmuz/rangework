@@ -12,7 +12,7 @@ import {
   setEffort,
   setExerciseLevel,
   setExerciseLoad,
-  updateSet,
+  toggleDone,
   WARMUP_REST_SECS,
 } from '../../data/lift';
 import { catalogOf, detailsOf, engineContext } from '../../data/liftContext';
@@ -224,13 +224,15 @@ function Logger({
                   onAdjust={(d) => void adjustSet(s.id, d)}
                   onRemove={() => void removeSet(s.id)}
                   onToggleDone={() => {
-                    void updateSet(s.id, { done: !s.done });
-                    if (!s.done) {
+                    // This tap is the user gesture the browser needs to allow the chime.
+                    prepareAudio();
+                    void toggleDone(s.id).then((saved) => {
+                      if (!saved.done) return;
                       startRest(
                         s.kind === 'warmup' ? WARMUP_REST_SECS : plan.restSec,
-                        name,
+                        `${details[entry.exerciseId]?.name ?? 'exercise'}, ${name.toLowerCase()}`,
                       );
-                    }
+                    });
                   }}
                 />
               ))}

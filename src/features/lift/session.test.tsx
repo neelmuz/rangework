@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import * as signals from '../stretch/signals';
 import { App } from '../../App';
 import { db } from '../../data/db';
 import { getActiveSession } from '../../data/lift';
@@ -230,5 +231,58 @@ describe('logging controls', () => {
     await waitFor(async () =>
       expect((await db.exerciseState.get('chest_press'))?.notes).toBe('Seat 4'),
     );
+  });
+});
+
+describe('review fixes in the UI', () => {
+  it('unlocks the audio on the done tap, names the exercise in the rest, and keeps done sets', async () => {
+    const spy = vi.spyOn(signals, 'prepareAudio');
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    fireEvent.click(button('Start session'));
+    const chest = await screen.findByRole('region', { name: 'Chest press' });
+    await typeValue(chest, /starting load: .*Tap to type/, '100');
+    await waitFor(() =>
+      expect(within(chest).getAllByText('100 lb').length).toBeGreaterThan(0),
+    );
+    fireEvent.click(within(chest).getByRole('button', { name: 'Mark Set 1 done' }));
+    expect(await screen.findByText('Rest after Chest press, set 1')).toBeInTheDocument();
+    expect(spy).toHaveBeenCalled();
+    // A done set has no Remove button. A set not done still has one.
+    expect(within(chest).queryByRole('button', { name: 'Remove Set 1' })).toBeNull();
+    expect(
+      within(chest).getByRole('button', { name: 'Remove Set 2' }),
+    ).toBeInTheDocument();
+    spy.mockRestore();
+  });
+
+  it('names the ladder level in the next-time list for a seed exercise', async () => {
+    renderAt();
+    fireEvent.click(await screen.findByRole('radio', { name: 'Home' }));
+    await waitFor(() => expect(names()).toContain('Push-up progression'));
+    for (const n of [...names()])
+      if (n !== 'Push-up progression') fireEvent.click(button(`Remove ${n}`));
+    fireEvent.click(button('Start session'));
+    const region = await screen.findByRole('region', { name: 'Push-up progression' });
+    const level = within(region).getByRole('radiogroup', { name: /level/ });
+    fireEvent.click(within(level).getAllByRole('radio')[1]);
+    await waitFor(() =>
+      expect(within(level).getAllByRole('radio')[1]).toHaveAttribute(
+        'aria-checked',
+        'true',
+      ),
+    );
+    for (const b of within(region).getAllByRole('button', { name: /^Mark .* done$/ }))
+      fireEvent.click(b);
+    await waitFor(async () =>
+      expect(await db.liftSets.filter((r) => r.done).count()).toBe(3),
+    );
+    fireEvent.click(within(region).getByRole('radio', { name: 'Solid' }));
+    await waitFor(async () =>
+      expect((await getActiveSession())?.exercises[0].effort).toBe('solid'),
+    );
+    fireEvent.click(button('Finish session'));
+    const next = await screen.findByRole('list', { name: 'Next time' });
+    expect(next).toHaveTextContent('Push-up progression: 3 x 6: Incline push-up');
   });
 });

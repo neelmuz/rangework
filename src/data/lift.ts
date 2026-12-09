@@ -13,6 +13,7 @@ import {
   engineContext,
   liftWeek,
   progressToRow,
+  hasProgress,
   rowToProgress,
   setHistory,
   type LiftData,
@@ -396,9 +397,30 @@ export async function saveNote(
 }
 
 export async function discardSession(sessionId: string): Promise<void> {
-  await db.transaction('rw', db.liftSessions, db.liftSets, async () => {
+  await db.transaction('rw', db.liftSessions, db.liftSets, db.meta, async () => {
     await db.liftSets.where('sessionId').equals(sessionId).delete();
     await db.liftSessions.delete(sessionId);
+    // With no finished session left, the program has not started. Forget the start date so
+    // a later first session starts at week 1.
+    const finished = await db.liftSessions.where('status').equals('done').count();
+    const meta = await db.meta.get('app');
+    if (finished === 0 && meta?.liftStartDate) {
+      await db.meta.put(metaSchema.parse({ ...meta, liftStartDate: undefined }));
+    }
+  });
+}
+
+/**
+ * Flips a set between done and not done, inside one transaction, so two quick taps cannot
+ * both write "done". Returns the stored set.
+ */
+export async function toggleDone(id: string): Promise<LiftSet> {
+  return db.transaction('rw', db.liftSets, async () => {
+    const row = await db.liftSets.get(id);
+    if (!row) throw new Error('That set is not in this session.');
+    const next = liftSetSchema.parse({ ...row, done: !row.done });
+    await db.liftSets.put(next);
+    return next;
   });
 }
 
@@ -461,7 +483,7 @@ export async function finishSession(
         const previous = states.get(entry.exerciseId);
         const next = progressExercise(
           exercise,
-          previous ? rowToProgress(previous) : undefined,
+          previous && hasProgress(previous) ? rowToProgress(previous) : undefined,
           {
             date: session.date,
             load: used,
@@ -538,6 +560,7 @@ export async function loadSummary(
     if (
       !exercise ||
       !state ||
+      !hasProgress(state) ||
       !mine.some((s) => s.exerciseId === e.exerciseId && countsAsWork(s))
     ) {
       return [];

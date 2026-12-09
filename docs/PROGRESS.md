@@ -65,6 +65,17 @@ Next phase: **6**
 - Checks: `npm run check` 40 files, 1039 tests pass. `npm run build` passes, 14 precache entries.
 - Checked in Chrome on the built app: start, set the load, mark a set done, rest timer runs, tab bar hidden in session, reload then Resume restores the done set, no off-origin requests. Not checked: real offline reload (Phase 9).
 
+### Phase 5 review fixes
+
+- The rest chime now unlocks audio on the done tap. The rest label names the exercise.
+- Discarding the only session clears `meta.liftStartDate`.
+- Done sets have no Remove button. `toggleDone` flips a set inside one transaction.
+- The summary finds ladder names for seed exercises.
+- A note-only `exerciseState` row counts as no state (`hasProgress`), so a note does not change the first prescription.
+- The exercise detail line on the start sheet uses a colon, not a middle dot.
+- Left for later: zod parse and done-set handling in `setExerciseLevel`, note save on a debounce, whole-table reload on each tap.
+- Checks: 1046 tests pass, build passes.
+
 ## Decisions
 
 - Generated routines are computed, not stored. A `stretchRoutines` row means "the user edited this region". A row with `manual: false` (from a Kick Range import) is ignored. "Suggested routine" deletes the row. A change to session length or warm-up applies at once, so there is no weekly sync step.

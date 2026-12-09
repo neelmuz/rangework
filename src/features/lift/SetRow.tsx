@@ -43,14 +43,17 @@ export function SetRow({
     <li className={`${styles.set} ${set.done ? styles.isDone : ''}`}>
       <div className={styles.setHead}>
         <span className={styles.setLabel}>{label}</span>
-        <button
-          type="button"
-          className={styles.remove}
-          aria-label={`Remove ${label}`}
-          onClick={onRemove}
-        >
-          Remove
-        </button>
+        {/* A done set is kept. Mark it not done first to remove it. */}
+        {set.done ? null : (
+          <button
+            type="button"
+            className={styles.remove}
+            aria-label={`Remove ${label}`}
+            onClick={onRemove}
+          >
+            Remove
+          </button>
+        )}
       </div>
       <div className={styles.setControls}>
         {showLoad ? (
