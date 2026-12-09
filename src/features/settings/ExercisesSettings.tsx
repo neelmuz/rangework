@@ -31,6 +31,7 @@ function List() {
   const custom = useLiveQuery(() => db.strengthExercises.toArray(), []);
   const [query, setQuery] = useState('');
   const [removing, setRemoving] = useState<StrengthExercise | null>(null);
+  const [status, setStatus] = useState('');
   if (!settings || !custom) return <Loading />;
 
   const favorites = new Set(settings.favoriteExercises);
@@ -42,7 +43,8 @@ function List() {
       <Section>
         <p className={layout.hint}>
           Favorites are picked first. Hidden exercises are never proposed, but you can
-          still add one by hand.
+          still add one by hand. At home these apply to the exercise you would actually
+          do, so favorite or hide the home version.
         </p>
         <input
           className={styles.search}
@@ -110,6 +112,7 @@ function List() {
           </Section>
         );
       })}
+      {status ? <p role="alert">{status}</p> : null}
       {all.length === 0 ? <p>No exercise matches.</p> : null}
 
       <Sheet
@@ -127,7 +130,14 @@ function List() {
             onClick={() => {
               const id = removing?.id;
               setRemoving(null);
-              if (id) void deleteCustomStrength(id);
+              if (id)
+                deleteCustomStrength(id).then(
+                  () => setStatus(''),
+                  (e: unknown) =>
+                    setStatus(
+                      e instanceof Error ? e.message : 'Could not delete this exercise.',
+                    ),
+                );
             }}
           >
             Delete exercise

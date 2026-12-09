@@ -71,23 +71,55 @@ export async function saveCustomStrength(
 ): Promise<CustomStrengthResult> {
   const taken = new Set((await db.strengthExercises.toArray()).map((e) => e.id));
   const result = checkCustomStrength(input, taken);
-  if (result.ok) await db.strengthExercises.put(result.value);
-  return result;
+  if (!result.ok) return result;
+  const before = input.id ? await db.strengthExercises.get(input.id) : undefined;
+  // The form does not edit these, so an edit keeps them.
+  const value = before
+    ? {
+        ...result.value,
+        homeAlternatives: before.homeAlternatives,
+        ladder: before.ladder,
+      }
+    : result.value;
+  await db.transaction('rw', db.strengthExercises, db.exerciseState, async () => {
+    await db.strengthExercises.put(value);
+    // Stored load or reps progress does not fit a different way of tracking, so it starts over.
+    if (
+      before &&
+      (before.scheme !== value.scheme || before.incrementClass !== value.incrementClass)
+    ) {
+      await db.exerciseState.delete(value.id);
+    }
+  });
+  return { ok: true, value };
 }
 
 /**
- * Deletes a custom exercise and takes it off the favorite and hidden lists. Sessions that used
- * it keep their sets. They show the id where the name was.
+ * Deletes a custom exercise, its stored progress, and its place on the favorite and hidden
+ * lists. Finished sessions keep their sets and show the id where the name was. Not allowed
+ * while a session in progress uses it.
  */
 export async function deleteCustomStrength(id: string): Promise<void> {
-  await db.transaction('rw', db.strengthExercises, db.settings, async () => {
-    await db.strengthExercises.delete(id);
-    const s = await getSettings();
-    await saveSettings({
-      favoriteExercises: s.favoriteExercises.filter((x) => x !== id),
-      hiddenExercises: s.hiddenExercises.filter((x) => x !== id),
-    });
-  });
+  await db.transaction(
+    'rw',
+    db.strengthExercises,
+    db.exerciseState,
+    db.liftSessions,
+    db.settings,
+    async () => {
+      const active = await db.liftSessions.where('status').equals('active').toArray();
+      if (active.some((s) => s.exercises.some((e) => e.exerciseId === id))) {
+        throw new Error('Finish or discard the session in progress first.');
+      }
+      await db.strengthExercises.delete(id);
+      await db.exerciseState.delete(id);
+      const s = await getSettings();
+      await saveSettings({
+        favoriteExercises: s.favoriteExercises.filter((x) => x !== id),
+        hiddenExercises: s.hiddenExercises.filter((x) => x !== id),
+      });
+    },
+  );
 }
 
 /** Adds or removes an id from the favorite list, from the latest stored list. */

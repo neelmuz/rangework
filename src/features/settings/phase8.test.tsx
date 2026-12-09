@@ -6,7 +6,11 @@ import { loadLiftData } from '../../data/lift';
 import { completeOnboarding } from '../../data/onboarding';
 import { getMeta, getSettings, saveSettings, setMeta } from '../../data/repos';
 import { settingsSchema } from '../../data/schemas';
-import { checkCustomStrength } from '../../data/strengthCustom';
+import {
+  checkCustomStrength,
+  deleteCustomStrength,
+  saveCustomStrength,
+} from '../../data/strengthCustom';
 import { defaultDraft } from '../../domain/onboarding';
 import { proposeExercises } from '../lift/plan';
 
@@ -206,5 +210,84 @@ describe('checkCustomStrength', () => {
         'name',
         'primaryMuscles',
       ]);
+  });
+});
+
+describe('custom exercise edit and delete', () => {
+  const input = {
+    name: 'Landmine press',
+    focus: 'push' as const,
+    primaryMuscles: ['chest'],
+    equipment: ['barbell'],
+    kind: 'compound' as const,
+    incrementClass: 'upper_compound' as const,
+    location: 'both' as const,
+    scheme: 'load' as const,
+    cues: [],
+  };
+
+  async function addWithState() {
+    const r = await saveCustomStrength(input);
+    if (!r.ok) throw new Error('save failed');
+    const id = r.value.id;
+    await db.strengthExercises.update(id, { homeAlternatives: ['rr_pushup'] });
+    await db.exerciseState.put({
+      exerciseId: id,
+      unit: 'lb',
+      load: 95,
+      loadKg: 43.1,
+      progress: 0,
+      stallCount: 1,
+      notes: '',
+      phase: 2,
+    });
+    return id;
+  }
+
+  it('keeps progress and home swaps when only the name changes', async () => {
+    const id = await addWithState();
+    await saveCustomStrength({ ...input, id, name: 'Landmine press 2' });
+    const row = await db.strengthExercises.get(id);
+    expect(row?.name).toBe('Landmine press 2');
+    expect(row?.homeAlternatives).toEqual(['rr_pushup']);
+    expect((await db.exerciseState.get(id))?.load).toBe(95);
+  });
+
+  it('starts progress over when the tracking changes', async () => {
+    const id = await addWithState();
+    await saveCustomStrength({ ...input, id, scheme: 'reps', equipment: ['bodyweight'] });
+    expect((await db.strengthExercises.get(id))?.scheme).toBe('reps');
+    expect(await db.exerciseState.get(id)).toBeUndefined();
+  });
+
+  it('deletes the exercise, its progress and its list entries', async () => {
+    const id = await addWithState();
+    await saveSettings({ favoriteExercises: [id], hiddenExercises: [id] });
+    await deleteCustomStrength(id);
+    expect(await db.strengthExercises.get(id)).toBeUndefined();
+    expect(await db.exerciseState.get(id)).toBeUndefined();
+    const s = await getSettings();
+    expect(s.favoriteExercises).toEqual([]);
+    expect(s.hiddenExercises).toEqual([]);
+  });
+
+  it('refuses to delete while a session in progress uses it', async () => {
+    const id = await addWithState();
+    await db.liftSessions.put({
+      id: 'active-1',
+      date: '2026-12-09',
+      location: 'gym',
+      focus: 'push',
+      startedAt: '2026-12-09T10:00:00.000Z',
+      status: 'active',
+      exercises: [
+        {
+          exerciseId: id,
+          plan: { sets: 3, reps: 10, restSec: 90, warmups: [] } as never,
+        },
+      ],
+    });
+    await expect(deleteCustomStrength(id)).rejects.toThrow(/in progress/);
+    expect(await db.strengthExercises.get(id)).toBeDefined();
   });
 });

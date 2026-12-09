@@ -98,6 +98,15 @@ Next phase: **9** (Phase 8 is done: 8a settings, 8b design pass)
 - Motion: the existing reduced-motion block already shortens every transition and animation. No new motion was added.
 - Results: `npm run check` passes with 1163 tests in 57 files and 0 lint warnings. `npm run build` passes with 14 precache entries.
 
+### Phase 8 review fixes
+
+- Editing a custom exercise keeps its home swaps and ladder, and starts its stored progress over when the tracking scheme or load jump class changes.
+- Deleting a custom exercise also deletes its stored progress. It is refused while a session in progress uses it, and the Exercises page shows the reason.
+- The Exercises copy says favorites and hidden apply to the exercise actually done, so at home the home version is the one to mark.
+- Reset program numbers shows a status line. The Program page says a new length applies to the current week too.
+- Left as is: a restart keeps loads without a deload, as SPEC 9 says ("current loads as the new baseline"). A planned but unstarted session for today keeps its old prescription. The error boundary remounts the route on each path change, which also clears an error.
+- Checks: 1167 tests in 57 files pass, 0 lint warnings.
+
 ### Phase 8a: remaining settings
 
 - Appearance: `accent` (green, teal, blue, plum, rust, slate) and `textSize` (small, default, large) in settings. `useTheme` sets `data-accent` and `data-text` on the root. `tokens.css` has the accent steps for light and dark and scales the root font size to 93.75 percent or 112.5 percent. Every accent passes 4.5:1 for `--on-green` on `--green`, for `--green` on `--paper` and `--card`, and for `--ink` on `--lime`, in both themes. Chart series colors do not change with the accent.

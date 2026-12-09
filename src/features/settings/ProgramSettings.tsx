@@ -174,10 +174,16 @@ export function ProgramSettings() {
       <Section>
         <Button
           variant="secondary"
-          onClick={() => saveSettings({ program: structuredClone(DEFAULT_PROGRAM) })}
+          onClick={async () => {
+            await saveSettings({ program: structuredClone(DEFAULT_PROGRAM) });
+            setStatus('Program numbers are back to the defaults.');
+          }}
         >
           Reset program numbers to defaults
         </Button>
+        <p className={layout.hint}>
+          A new length applies to the current week too, so the phase can change at once.
+        </p>
       </Section>
 
       <Section title="New cycle">
