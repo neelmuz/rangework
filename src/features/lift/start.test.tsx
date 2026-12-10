@@ -185,9 +185,9 @@ describe('changing the list', () => {
     fireEvent.click(button('Add an exercise'));
     const dialog = await screen.findByRole('dialog', { name: 'Add an exercise' });
     expect(
-      within(dialog).queryByRole('button', { name: 'Use Chest press' }),
+      within(dialog).queryByRole('button', { name: /^Chest press/ }),
     ).not.toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Use Dips' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Dips/ }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(names()).toEqual([
       'Chest press',
@@ -211,7 +211,7 @@ describe('changing the list', () => {
     expect(within(dialog).getAllByText('Also shoulders').length).toBe(similar.length);
     // The list does not show every exercise, only a few.
 
-    const name = similar[0].getAttribute('aria-label')!.replace('Use ', '');
+    const name = similar[0].querySelector('span')!.textContent!;
     fireEvent.click(similar[0]);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(names()[1]).toBe(name);
@@ -247,7 +247,7 @@ describe('changing the list', () => {
       within(dialog).getByRole('list', { name: 'Exercises' }),
     ).getAllByRole('button');
     expect(shown.length).toBeLessThanOrEqual(4);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Use Lateral raises' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Lateral raises/ }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(names()).toEqual([
       'Chest press',
@@ -389,7 +389,7 @@ describe('the next session shows the rating', () => {
       expect(names()).not.toContain('Chest press');
       fireEvent.click(button('Add an exercise'));
       const dialog = await screen.findByRole('dialog', { name: 'Add an exercise' });
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Use Chest press' }));
+      fireEvent.click(within(dialog).getByRole('button', { name: /^Chest press/ }));
       await waitFor(() => expect(names()).toContain('Chest press'));
       const row = within(list())
         .getAllByRole('listitem')

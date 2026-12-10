@@ -33,6 +33,21 @@ import styles from './TodayScreen.module.css';
 
 const DOT = { done: 'Done', planned: 'Planned' } as const;
 
+/** The name of a day button: the day, then what is planned or done for each track on. */
+function dayLabel(
+  d: {
+    label: string;
+    lift: keyof typeof DOT | null | undefined;
+    stretch: keyof typeof DOT | null | undefined;
+  },
+  tracks: { lift: boolean; stretch: boolean },
+): string {
+  const parts = [`Open ${d.label}`];
+  if (tracks.lift && d.lift) parts.push(`lift ${DOT[d.lift].toLowerCase()}`);
+  if (tracks.stretch && d.stretch) parts.push(`stretch ${DOT[d.stretch].toLowerCase()}`);
+  return parts.join(', ');
+}
+
 export function TodayScreen() {
   const today = useToday();
   const data = useTodayData(today);
@@ -151,7 +166,7 @@ export function TodayScreen() {
         </div>
       ) : null}
 
-      {!week?.setUpAt && banner === null ? (
+      {week && !week.setUpAt && banner === null ? (
         <div className={styles.banner} role="status">
           <span>Plan this week.</span>
           <button type="button" onClick={() => setPlanning(true)}>
@@ -167,7 +182,7 @@ export function TodayScreen() {
               <button
                 type="button"
                 className={styles.dayButton}
-                aria-label={`Open ${d.label}`}
+                aria-label={dayLabel(d, tracks)}
                 onClick={() => setOpenDay(d.date)}
               >
                 <span>{d.label}</span>

@@ -52,8 +52,14 @@ export function dayDetail(input: {
             (input.week?.days ?? []).some((d) => d.date === date && d.track === t) &&
             !(t === 'lift' ? lift.length : stretch.length),
         );
+  // A rest day blocks every track that is on. A skip or move blocks one track only.
+  const on = (['lift', 'stretch'] as const).filter((t) => tracks[t]);
   const rest =
-    kind !== 'past' && (input.week?.blocked ?? []).some((b) => b.date === date);
+    kind !== 'past' &&
+    on.length > 0 &&
+    on.every((t) =>
+      (input.week?.blocked ?? []).some((b) => b.date === date && b.track === t),
+    );
   return {
     date,
     kind,

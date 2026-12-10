@@ -46,7 +46,7 @@ describe('Today tab', () => {
     await screen.findByRole('heading', { name: 'Today' });
     await waitFor(async () => expect(await db.weekPlans.count()).toBe(1));
     await waitFor(() =>
-      expect(screen.getAllByLabelText(/lift planned/i)).toHaveLength(3),
+      expect(screen.getAllByRole('img', { name: /lift planned/i })).toHaveLength(3),
     );
     fireEvent.click(
       await screen.findByRole('button', { name: 'Decrease Lift sessions this week' }),
@@ -58,7 +58,7 @@ describe('Today tab', () => {
       await screen.findByRole('group', { name: 'Lift sessions this week' }),
     ).toHaveTextContent('2');
     await waitFor(() =>
-      expect(screen.getAllByLabelText(/lift planned/i)).toHaveLength(2),
+      expect(screen.getAllByRole('img', { name: /lift planned/i })).toHaveLength(2),
     );
   });
 
@@ -92,9 +92,11 @@ describe('Today day sheet and week plan', () => {
   it('opens a day, rests it, and the session moves off that day', async () => {
     renderToday();
     await waitFor(() =>
-      expect(screen.getAllByLabelText(/lift planned/i).length).toBeGreaterThan(0),
+      expect(
+        screen.getAllByRole('img', { name: /lift planned/i }).length,
+      ).toBeGreaterThan(0),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Open Wed' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open Wed/ }));
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText('Lift planned.')).toBeInTheDocument();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Make it a rest day' }));
@@ -119,7 +121,7 @@ describe('Today day sheet and week plan', () => {
     });
     renderToday();
     await screen.findByRole('heading', { name: 'Today' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Open Mon' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Open Mon/ }));
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText(/Lift done: Push/)).toBeInTheDocument();
     expect(within(sheet).getByRole('link', { name: 'See summary' })).toBeInTheDocument();
@@ -129,7 +131,7 @@ describe('Today day sheet and week plan', () => {
   it('says nothing was logged on an empty past day', async () => {
     renderToday();
     await screen.findByRole('heading', { name: 'Today' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Open Tue' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Open Tue/ }));
     expect(await screen.findByText('Nothing logged.')).toBeInTheDocument();
   });
 

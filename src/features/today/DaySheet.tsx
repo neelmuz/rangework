@@ -144,6 +144,9 @@ export function DaySheet(props: Props) {
                   key={t}
                   type="button"
                   className={styles.chip}
+                  disabled={(props.week?.days ?? []).some(
+                    (x) => x.date === t && x.track === moving,
+                  )}
                   onClick={() => void run(() => placeSession(moving, t, today, date))}
                 >
                   {shortDay(t)}
@@ -170,7 +173,7 @@ export function DaySheet(props: Props) {
                 full
                 onClick={() => void run(() => skipSession(t, date, today))}
               >
-                Skip {NAME[t].toLowerCase()} today
+                Skip {NAME[t].toLowerCase()} on this day
               </Button>
             ))}
             {free.map((t) => (

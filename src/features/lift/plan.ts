@@ -80,7 +80,10 @@ export function swapPool(
   const all = (['push', 'pull', 'legs'] as const).flatMap((f) =>
     candidateExercises(data, f, location, exclude),
   );
-  return [...all].sort(
+  // An exercise belongs to one focus, but a custom one might repeat. Keep the first.
+  const seen = new Set<string>();
+  const unique = all.filter((e) => !seen.has(e.id) && !!seen.add(e.id));
+  return unique.sort(
     (a, b) => Number(!favorites.has(a.id)) - Number(!favorites.has(b.id)),
   );
 }

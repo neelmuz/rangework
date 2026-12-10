@@ -51,12 +51,7 @@ export function SwapSheet({ open, current, pool, onPick, onClose }: Props) {
 
   const row = (o: SwapOption, why: string) => (
     <li key={o.id}>
-      <button
-        type="button"
-        className={styles.pick}
-        aria-label={`Use ${o.name}`}
-        onClick={() => pick(o.id)}
-      >
+      <button type="button" className={styles.pick} onClick={() => pick(o.id)}>
         <span className={styles.name}>{o.name}</span>
         <span className={styles.meta}>{why}</span>
       </button>

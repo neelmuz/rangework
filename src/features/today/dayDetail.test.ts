@@ -23,7 +23,11 @@ const base = {
       { date: '2026-02-04', track: 'lift' as const },
       { date: '2026-02-06', track: 'stretch' as const },
     ],
-    blocked: [{ date: '2026-02-05', track: 'lift' as const }],
+    blocked: [
+      { date: '2026-02-05', track: 'lift' as const },
+      { date: '2026-02-05', track: 'stretch' as const },
+      { date: '2026-02-06', track: 'lift' as const },
+    ],
   },
   liftSessions: [lift],
   stretchSessions: [stretch],
@@ -56,6 +60,18 @@ describe('dayDetail', () => {
     const d = dayDetail({ ...base, date: '2026-02-05' });
     expect(d.rest).toBe(true);
     expect(d.empty).toBe(true);
+  });
+
+  it('a skip of one track is not a rest day', () => {
+    const d = dayDetail({ ...base, date: '2026-02-06' });
+    expect(d.rest).toBe(false);
+    expect(d.planned).toEqual(['stretch']);
+    const lone = dayDetail({
+      ...base,
+      date: '2026-02-06',
+      tracks: { lift: true, stretch: false },
+    });
+    expect(lone.rest).toBe(true);
   });
 
   it('hides a track that is off', () => {

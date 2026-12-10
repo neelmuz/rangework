@@ -1,6 +1,6 @@
 import { db } from './db';
 import { getProfile, getSettings } from './repos';
-import { weekPlanSchema, type WeekPlan } from './schemas';
+import { weekPlanSchema, type Profile, type WeekPlan } from './schemas';
 import { addDays, weekStartOf } from '../domain/dates';
 import { buildWeekRow, effectiveTarget, type DayMark } from '../domain/schedule/today';
 import type { Track } from '../domain/schedule/week';
@@ -29,6 +29,14 @@ export interface WeekEdit {
 
 type Edit = WeekEdit | ((current: WeekPlan | undefined) => WeekEdit);
 
+type Override = Partial<{ lift: number | null; stretch: number | null }>;
+
+/** What a target override can look at while the transaction holds the week. */
+export interface PlanContext {
+  profile: Profile;
+  done: { lift: string[]; stretch: string[] };
+}
+
 /**
  * Plans the rest of the week that holds `today` and stores it. Safe to run any number of
  * times: the same inputs give the same row. Only future days move. Past history is untouched.
@@ -38,7 +46,7 @@ type Edit = WeekEdit | ((current: WeekPlan | undefined) => WeekEdit);
  */
 export async function replanWeek(
   today: string,
-  override?: Partial<{ lift: number | null; stretch: number | null }>,
+  override?: Override | ((current: WeekPlan | undefined, ctx: PlanContext) => Override),
   edit?: Edit,
 ): Promise<WeekPlan> {
   return db.transaction(
@@ -52,8 +60,10 @@ export async function replanWeek(
       ]);
       const key = weekStartOf(today, settings.weekStart);
       const stored = await db.weekPlans.get(key);
+      const changes =
+        typeof override === 'function' ? override(stored, { profile, done }) : override;
       const pick = (track: Track, current: number | undefined) => {
-        const o = override?.[track];
+        const o = changes?.[track];
         return o === undefined ? current : o === null ? undefined : o;
       };
       const liftOverride = pick('lift', stored?.liftTarget);
@@ -75,7 +85,9 @@ export async function replanWeek(
         },
         // No preferred stretch days exist, so stretch shares the lift days, then spreads.
         stretch: {
-          target: on.stretch ? effectiveTarget(stretchOverride, profile.stretchTarget) : 0,
+          target: on.stretch
+            ? effectiveTarget(stretchOverride, profile.stretchTarget)
+            : 0,
           preferredDays: [],
           doneDates: done.stretch,
         },
@@ -86,6 +98,12 @@ export async function replanWeek(
         blocked,
         setUpAt: setUpAt ?? undefined,
       });
+      // Pins of a track that is off are not planned, but they stay, so turning it back on
+      // brings them back.
+      row.pinned = [
+        ...row.pinned,
+        ...pinned.filter((m) => !on[m.track] && m.date >= today),
+      ];
       const parsed = weekPlanSchema.parse(row);
       if (JSON.stringify(parsed) !== JSON.stringify(stored))
         await db.weekPlans.put(parsed);
@@ -153,34 +171,37 @@ export async function placeSession(
   await checkDay(date, today);
   if (from !== undefined) await checkDay(from, today);
   const mark = { date, track };
-  const { weekStart } = await getSettings();
-  const [current, profile] = await Promise.all([
-    db.weekPlans.get(weekStartOf(today, weekStart)),
-    getProfile(),
-  ]);
-  const planned = current?.days.some((d) => same(d, mark)) ?? false;
-  // The target rises only when this adds a session. A move keeps the count the same.
-  const adds = from === undefined && !planned;
-  const base = effectiveTarget(
-    track === 'lift' ? current?.liftTarget : current?.stretchTarget,
-    track === 'lift' ? profile.liftTarget : profile.stretchTarget,
+  return replanWeek(
+    today,
+    (cur, ctx) => {
+      const planned = cur?.days.some((d) => same(d, mark)) ?? false;
+      const doneToday = ctx.done[track].includes(date);
+      // The count rises only when this adds a session that can really happen. A move keeps
+      // the count. A track that is off, or a day it was already done, adds nothing.
+      const adds =
+        from === undefined && !planned && ctx.profile.tracks[track] && !doneToday;
+      if (!adds) return {};
+      const base = effectiveTarget(
+        track === 'lift' ? cur?.liftTarget : cur?.stretchTarget,
+        track === 'lift' ? ctx.profile.liftTarget : ctx.profile.stretchTarget,
+      );
+      return { [track]: Math.min(MAX_TARGET[track], base + 1) };
+    },
+    (cur) => ({
+      pinned: unique([
+        ...without(
+          cur?.pinned ?? [],
+          (m) => same(m, mark) || (from !== undefined && same(m, { date: from, track })),
+        ),
+        mark,
+      ]),
+      blocked: unique([
+        ...without(cur?.blocked ?? [], (m) => same(m, mark)),
+        ...(from !== undefined && from !== date ? [{ date: from, track }] : []),
+      ]),
+    }),
   );
-  const raised = Math.min(MAX_TARGET[track], base + 1);
-  return replanWeek(today, adds ? { [track]: raised } : undefined, (cur) => ({
-    pinned: unique([
-      ...without(
-        cur?.pinned ?? [],
-        (m) => same(m, mark) || (from !== undefined && same(m, { date: from, track })),
-      ),
-      mark,
-    ]),
-    blocked: unique([
-      ...without(cur?.blocked ?? [], (m) => same(m, mark)),
-      ...(from !== undefined && from !== date ? [{ date: from, track }] : []),
-    ]),
-  }));
 }
-
 /** Removes a session of one track from a day. The week keeps its count, so it moves later. */
 export async function skipSession(
   track: Track,
@@ -217,24 +238,40 @@ export async function setupWeek(
   for (const track of TRACKS) {
     for (const d of input[track]?.days ?? []) await checkDay(d, today);
   }
-  const override: Partial<Record<Track, number>> = {};
-  for (const track of TRACKS) {
-    const t = input[track];
-    if (!t) continue;
-    const days = new Set(t.days);
-    override[track] = Math.min(MAX_TARGET[track], Math.max(t.count, days.size));
-  }
-  return replanWeek(today, override, (cur) => ({
-    pinned: unique([
-      ...without(cur?.pinned ?? [], (m) => input[m.track] !== undefined),
-      ...TRACKS.flatMap((track) =>
-        [...new Set(input[track]?.days ?? [])].map((date) => ({ date, track })),
+  return replanWeek(
+    today,
+    (_cur, ctx) => {
+      const override: Override = {};
+      for (const track of TRACKS) {
+        const t = input[track];
+        if (!t) continue;
+        // A day that is today and already done cannot hold another session.
+        const days = new Set(
+          t.days.filter((d) => !ctx.done[track].includes(d) || d !== today),
+        );
+        const count = Math.min(MAX_TARGET[track], Math.max(t.count, days.size));
+        const normal =
+          track === 'lift' ? ctx.profile.liftTarget : ctx.profile.stretchTarget;
+        // Only a count that differs from the profile is stored, so a later change to the
+        // profile target still applies to this week.
+        override[track] = count === normal ? null : count;
+      }
+      return override;
+    },
+    (cur) => ({
+      pinned: unique([
+        ...without(cur?.pinned ?? [], (m) => input[m.track] !== undefined),
+        ...TRACKS.flatMap((track) =>
+          [...new Set(input[track]?.days ?? [])]
+            .slice(0, MAX_TARGET[track])
+            .map((date) => ({ date, track })),
+        ),
+      ]),
+      // A day picked for a track is no longer blocked for it. Other blocks stay.
+      blocked: without(cur?.blocked ?? [], (m) =>
+        (input[m.track]?.days ?? []).includes(m.date),
       ),
-    ]),
-    // A day picked for a track is no longer blocked for it. Other blocks stay.
-    blocked: without(cur?.blocked ?? [], (m) =>
-      (input[m.track]?.days ?? []).includes(m.date),
-    ),
-    setUpAt: nowIso,
-  }));
+      setUpAt: nowIso,
+    }),
+  );
 }

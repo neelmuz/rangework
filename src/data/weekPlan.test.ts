@@ -224,3 +224,44 @@ describe('editing the week', () => {
     expect(stretchDays(await replanWeek(WED))).toEqual([]);
   });
 });
+
+describe('review fixes for week edits', () => {
+  it('two quick adds each raise the count', async () => {
+    await liftDone(MON, 'push');
+    await replanWeek(WED);
+    await Promise.all([
+      placeSession('lift', '2026-02-07', WED),
+      placeSession('lift', '2026-02-08', WED),
+    ]);
+    const row = await replanWeek(WED);
+    expect(row.liftTarget).toBe(5);
+  });
+
+  it('adding to a track that is off changes nothing', async () => {
+    await updateProfile({ tracks: { lift: true, stretch: false } });
+    const row = await placeSession('stretch', '2026-02-06', WED);
+    expect(row.stretchTarget).toBeUndefined();
+    expect(stretchDays(row)).toEqual([]);
+  });
+
+  it('keeps pins of a track that is off, and brings them back when it is on', async () => {
+    await placeSession('stretch', '2026-02-06', WED);
+    await updateProfile({ tracks: { lift: true, stretch: false } });
+    const off = await replanWeek(WED);
+    expect(off.pinned).toContainEqual({ date: '2026-02-06', track: 'stretch' });
+    await updateProfile({ tracks: { lift: true, stretch: true } });
+    expect(stretchDays(await replanWeek(WED))).toContain('2026-02-06');
+  });
+
+  it('stores no override when the count equals the profile target', async () => {
+    const row = await setupWeek(
+      { lift: { count: 3, days: [] } },
+      WED,
+      '2026-02-04T08:00:00.000Z',
+    );
+    expect(row.liftTarget).toBeUndefined();
+    await updateProfile({ liftTarget: 2 });
+    expect((await replanWeek(WED)).liftTarget).toBeUndefined();
+    expect(liftDays(await replanWeek(WED)).length).toBeLessThanOrEqual(2);
+  });
+});

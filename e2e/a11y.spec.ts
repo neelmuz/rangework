@@ -29,6 +29,34 @@ for (const theme of ['light', 'dark'] as const) {
       await scan(page, name);
     }
 
+    // The new Today sheets, the swap sheet and the Tracks page.
+    await tab(page, 'Today').click();
+    await page
+      .getByRole('button', { name: /^Open /, exact: false })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await scan(page, 'Day sheet');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Edit week' }).click();
+    await expect(page.getByRole('dialog', { name: 'Plan this week' })).toBeVisible();
+    await scan(page, 'Plan this week sheet');
+    await page.keyboard.press('Escape');
+    await tab(page, 'Lift').click();
+    await page
+      .getByRole('button', { name: /^Swap / })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog', { name: 'Swap exercise' })).toBeVisible();
+    await scan(page, 'Swap sheet');
+    await page.getByRole('button', { name: 'Work a different muscle' }).click();
+    await scan(page, 'Swap sheet, muscle groups');
+    await page.keyboard.press('Escape');
+    await tab(page, 'Settings').click();
+    await page.getByRole('link', { name: /Tracks/ }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await scan(page, 'Tracks settings');
+
     await tab(page, 'Lift').click();
     await page.getByRole('button', { name: 'Start session', exact: true }).click();
     await expect(

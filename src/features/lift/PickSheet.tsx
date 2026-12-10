@@ -35,12 +35,7 @@ export function PickSheet({
         <ul className={layout.list} aria-label="Exercises">
           {candidates.map((c) => (
             <li key={c.id}>
-              <button
-                type="button"
-                className={styles.pick}
-                aria-label={`Use ${c.name}`}
-                onClick={() => onPick(c.id)}
-              >
+              <button type="button" className={styles.pick} onClick={() => onPick(c.id)}>
                 <span className={styles.name}>{c.name}</span>
                 <span className={styles.meta}>{c.detail}</span>
               </button>

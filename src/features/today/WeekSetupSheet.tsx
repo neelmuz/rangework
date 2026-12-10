@@ -52,6 +52,12 @@ export function WeekSetupSheet(props: Props) {
   const value = (t: Track) => form[t] ?? initial(t);
   const set = (t: Track, v: WeekSetupInput) => setForm((f) => ({ ...f, [t]: v }));
   const [error, setError] = useState('');
+  // Closing without saving drops the edits, so the next open starts from the stored week.
+  const close = () => {
+    setForm({});
+    setError('');
+    props.onClose();
+  };
 
   async function save(suggest: boolean) {
     setError('');
@@ -62,15 +68,14 @@ export function WeekSetupSheet(props: Props) {
     }
     try {
       await setupWeek(input, today, new Date().toISOString());
-      setForm({});
-      props.onClose();
+      close();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That did not work.');
     }
   }
 
   return (
-    <Sheet open={open} title="Plan this week" onClose={props.onClose}>
+    <Sheet open={open} title="Plan this week" onClose={close}>
       <div className={styles.body}>
         <p className={layout.hint}>
           The app suggests days. Pick your own if you want exact days.
@@ -96,6 +101,7 @@ export function WeekSetupSheet(props: Props) {
                       className={styles.chip}
                       aria-pressed={on}
                       aria-label={`${LABEL[t]} on ${shortDay(day)}`}
+                      disabled={!on && v.days.length >= MAX[t]}
                       onClick={() =>
                         set(t, {
                           ...v,
