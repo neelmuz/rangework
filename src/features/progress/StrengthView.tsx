@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { detailsOf, lastDoneByExercise, setHistory } from '../../data/liftContext';
 import type { PR } from '../../domain/strength/e1rm';
 import {
@@ -34,13 +34,32 @@ const prText = (pr: PR, show: (kg: number) => string): string => {
 export function StrengthView({ data, today }: { data: ProgressData; today: string }) {
   const { lift } = data;
   const unit = lift.settings.units;
-  const history = setHistory(lift.sessions, lift.sets);
-  const ids = exercisesWithHistory(history);
-  const names = detailsOf(lift.custom);
+  // These read every logged set. They depend only on the data, so a tap on the exercise
+  // picker or the week arrows does not run them again.
+  const history = useMemo(
+    () => setHistory(lift.sessions, lift.sets),
+    [lift.sessions, lift.sets],
+  );
+  const ids = useMemo(() => exercisesWithHistory(history), [history]);
+  const names = useMemo(() => detailsOf(lift.custom), [lift.custom]);
   const nameOf = (id: string) => names[id]?.name ?? id;
-  const recent = lastDoneByExercise(lift.sessions, lift.sets);
+  const recent = useMemo(
+    () => lastDoneByExercise(lift.sessions, lift.sets),
+    [lift.sessions, lift.sets],
+  );
   const [picked, setPicked] = useState<string | null>(null);
   const [anchor, setAnchor] = useState(today);
+  const sorted = useMemo(
+    () => [...ids].sort((a, b) => (recent[b] ?? '').localeCompare(recent[a] ?? '')),
+    [ids, recent],
+  );
+  const id = picked && ids.includes(picked) ? picked : sorted[0];
+  const series = useMemo(() => (id ? sessionSeries(history, id) : []), [history, id]);
+  const prs = useMemo(() => (id ? prTimeline(history, id).reverse() : []), [history, id]);
+  const sets = useMemo(
+    () => muscleWeek(history, names, lift.settings.weekStart, anchor),
+    [history, names, lift.settings.weekStart, anchor],
+  );
 
   const show = (kg: number) => `${trimNumber(fromKg(kg, unit))} ${unit}`;
   // Charts get values in the display unit, so the gridlines land on round numbers.
@@ -54,11 +73,6 @@ export function StrengthView({ data, today }: { data: ProgressData; today: strin
     );
   }
 
-  const sorted = [...ids].sort((a, b) =>
-    (recent[b] ?? '').localeCompare(recent[a] ?? ''),
-  );
-  const id = picked && ids.includes(picked) ? picked : sorted[0];
-  const series = sessionSeries(history, id);
   const line = (pick: 'e1rm' | 'bestLoad' | 'volume') =>
     series.flatMap((p) => {
       const v = p[pick];
@@ -67,9 +81,7 @@ export function StrengthView({ data, today }: { data: ProgressData; today: strin
   const e1 = line('e1rm');
   const best = line('bestLoad');
   const vol = line('volume');
-  const prs = prTimeline(history, id).reverse();
 
-  const sets = muscleWeek(history, names, lift.settings.weekStart, anchor);
   const bars = Object.entries(sets)
     .filter(([, n]) => n > 0)
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))

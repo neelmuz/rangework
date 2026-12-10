@@ -44,10 +44,13 @@ export function checkInOn<T extends { date: string }>(
   checkIns: readonly T[],
   date: string,
 ): T | undefined {
-  return checkIns
-    .filter((c) => c.date <= date)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .at(-1);
+  // The latest check-in on or before the date. On a tie the one listed last wins. One pass,
+  // no sorting, because bandSeries calls this once per week.
+  let best: T | undefined;
+  for (const c of checkIns) {
+    if (c.date <= date && (best === undefined || c.date >= best.date)) best = c;
+  }
+  return best;
 }
 
 export interface BandPoint {

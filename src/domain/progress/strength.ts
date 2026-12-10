@@ -47,16 +47,21 @@ export function sessionSeries(
 
 /** Every record set for an exercise, in date order, found by replaying one day at a time. */
 export function prTimeline(history: readonly SetLog[], exerciseId: string): PR[] {
-  const own = history.filter((s) => s.exerciseId === exerciseId);
-  const dates = [...new Set(own.map((s) => s.date))].sort();
+  // Group by day once, then replay the days in order. Each day is compared with the sets
+  // before it, which grow as the replay goes. No day re-reads the whole history.
+  const byDate = new Map<string, SetLog[]>();
+  for (const s of history) {
+    if (s.exerciseId !== exerciseId) continue;
+    const day = byDate.get(s.date);
+    if (day) day.push(s);
+    else byDate.set(s.date, [s]);
+  }
   const out: PR[] = [];
-  for (const date of dates) {
-    out.push(
-      ...detectPRs(
-        own.filter((s) => s.date < date),
-        own.filter((s) => s.date === date),
-      ),
-    );
+  const before: SetLog[] = [];
+  for (const date of [...byDate.keys()].sort()) {
+    const day = byDate.get(date)!;
+    out.push(...detectPRs(before, day));
+    before.push(...day);
   }
   return out;
 }

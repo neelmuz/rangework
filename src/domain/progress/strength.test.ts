@@ -102,3 +102,36 @@ describe('muscleWeek', () => {
     expect(muscleWeek(h, ex, 'sunday', '2026-02-05').chest).toBe(2);
   });
 });
+
+describe('prTimeline matches a day-by-day replay', () => {
+  it('gives the same records as comparing each day with every earlier set', async () => {
+    const { detectPRs } = await import('../strength/e1rm');
+    // A fixed pseudo-random history over 60 days, with unsorted input.
+    let seed = 7;
+    const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const history: SetLog[] = [];
+    for (let d = 0; d < 60; d++) {
+      const date = `2026-${String(1 + Math.floor(d / 28)).padStart(2, '0')}-${String((d % 28) + 1).padStart(2, '0')}`;
+      for (let i = 0; i < 3; i++) {
+        history.push(
+          set({
+            date,
+            exerciseId: next() < 0.8 ? 'bench' : 'other',
+            reps: 5 + Math.floor(next() * 6),
+            loadKg: 40 + Math.floor(next() * 12) * 2.5,
+          }),
+        );
+      }
+    }
+    history.reverse();
+    const own = history.filter((s) => s.exerciseId === 'bench');
+    const expected = [...new Set(own.map((s) => s.date))].sort().flatMap((date) =>
+      detectPRs(
+        own.filter((s) => s.date < date),
+        own.filter((s) => s.date === date),
+      ),
+    );
+    expect(prTimeline(history, 'bench')).toEqual(expected);
+    expect(expected.length).toBeGreaterThan(0);
+  });
+});

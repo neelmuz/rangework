@@ -112,3 +112,19 @@ describe('nextCheckInDate', () => {
     expect(nextCheckInDate(undefined, undefined, 4)).toBeUndefined();
   });
 });
+
+describe('checkInOn without sorting', () => {
+  it('picks the latest on or before the date, and the last listed on a tie', async () => {
+    const { checkInOn } = await import('./flexibility');
+    const list = [
+      { date: '2026-02-10', id: 'c' },
+      { date: '2026-01-05', id: 'a' },
+      { date: '2026-02-10', id: 'd' },
+      { date: '2026-03-01', id: 'e' },
+    ];
+    expect(checkInOn(list, '2026-02-20')?.id).toBe('d');
+    expect(checkInOn(list, '2026-01-06')?.id).toBe('a');
+    expect(checkInOn(list, '2026-01-01')).toBeUndefined();
+    expect(checkInOn([], '2026-01-01')).toBeUndefined();
+  });
+});
