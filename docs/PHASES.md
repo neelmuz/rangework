@@ -128,3 +128,16 @@ Build:
 - Deploy.
 
 Done when: the smoke test passes offline, the deployed URL installs on a phone, and PROGRESS.md lists any known issues.
+
+## Phase 10: tracks, flexible weeks, swaps, colors
+
+Spec: `docs/SPEC_V2.md`. Each sub-phase ends with `npm run check`, the reviewer agent, fixes, and one commit.
+
+- 10a Tracks: profile `tracks` and `setup`, onboarding track step, Settings > Tracks, hidden tabs and cards, route redirects. Done when: turning a track off hides its tab, card, dots and target, and turning it on restores them.
+- 10b Colors: lift orange square and stretch blue circle markers on Today, cards, steppers and headers. Done when: the week strip tells lift from stretch with color removed (shape only), in both themes.
+- 10c Goals: preset groups, custom goals, corrected hint. Done when: a custom goal saves, shows and can be removed.
+- 10d Schedule engine: combined planner, `pinned`, `restDates`, `setUpAt` on weekPlans, replan rules. Done when: rest day moves the session or drops it when the week is full, and stretch lands on lift days first.
+- 10e Today UI: day sheet (future, today, past), rest, move, add, restore, plan-this-week sheet and banner. Done when: tapping a past day shows what was done and tapping a future day can move or rest it.
+- 10f Swaps: similar list and "Work a different muscle" flow. Done when: a triceps slot can be swapped for a shoulder exercise in three taps and no screen lists every exercise.
+- 10g Progress speed: memoize and fix the quadratic loops. Done when: results are unchanged by tests and the loops are linear.
+- 10h Close out: e2e and axe for the new screens, README, PROGRESS, CHECKPOINT.
