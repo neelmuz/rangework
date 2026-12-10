@@ -1,9 +1,29 @@
 # Progress
 
-Next: **no phase is pending.** Phase 9 is done and deployed at https://neelmuz.github.io/rangework/. Open items are under Known issues after Phase 9.
+Next: **no phase is pending.** Phase 10 is built and committed on main. It is not pushed, so the live site still runs Phase 9. The owner pushes (git push) and checks the live site on the phone. Open items are under Known issues after Phase 10 and Phase 9.
 
 ## Completed phases
 
+### Phase 10: flexible schedule, tracks, goals, swaps (spec: docs/SPEC_V2.md)
+
+- 10a tracks on or off: `profile.tracks` and `profile.setup` (zod defaults, no Dexie bump). Onboarding step 1 and Settings > Tracks have the switches, and the last track cannot be turned off. An off track has no tab, no route, no Today card, no stepper, no plan, nothing in Progress and no check-in banner. Settings > Tracks has "Finish flexibility setup" and "Finish lifting setup" for a track set up later.
+- 10b colors: lift is orange and a square, stretch is blue and a circle (`--series-lift`, `--series-stretch`). Filled is done, outlined is planned. Color is never the only cue. Applied to the week strip, cards, steppers, screen titles and the day sheet.
+- 10c goals: 8 flexibility presets and 4 strength presets, plus up to 5 goals of your own (30 characters, no duplicates in any case). A goal over 30 characters is rejected with a message, not cut. Goal edits run against the stored profile, so quick taps do not overwrite each other.
+- 10d schedule engine: the week row stores `pinned`, `blocked` and `setUpAt`. `planWeek` keeps pins, never uses blocked days, and with both tracks on puts stretch on lift days first. Actions in `src/data/weekPlan.ts`: `restDay`, `restoreDay`, `placeSession` (move or add), `skipSession`, `setupWeek`, `confirmWeek`. A rest day moves the session to the next free day this week, or drops it if there is no room. The weekly count stays. Pins and blocks before today are forgotten.
+- 10e Today: tap a day for a sheet. Future and today show what is planned with Move, Skip, Add and Make it a rest day. Past days show lift and stretch done, a summary link, check-ins, or "Nothing logged." A "Plan this week" banner shows until the week is saved. "Edit week" opens the same sheet with count steppers and day chips, and "Use the suggestion".
+- 10f swaps: Swap shows up to 3 exercises of the same muscle ("Also triceps"). "Work a different muscle" shows the groups that have a fit (Chest, Shoulders, Triceps, Biceps, Back, Legs, Core), then up to 4 exercises with Show more. A swap changes that session's list only.
+- 10g Progress speed: `prTimeline` replays each day once. `checkInOn` no longer sorts inside the weekly loop. `StrengthView` memoizes its work. Tests compare against the old logic. This was not measured on the owner's phone.
+- 10h: e2e adds `week.spec.ts` (plan the week, rest a day, reload; turn a track off) and axe scans of the day sheet, plan sheet, swap sheet, muscle groups and Tracks page. Axe found one real problem: pick buttons were named "Use X" while their text said X. They now use the visible text as the name (add and swap sheets).
+- Reviews: two reviewer passes (10a to 10c, then 10d to 10g). All findings were fixed except the ones under Known issues.
+- Results: `npm run check` passes with 1250 tests in 63 files. `npm run e2e` passes 10 of 10.
+
+#### Known issues after Phase 10
+
+- Slowness on the installed phone app (a minute or two per page, taps ignored, per the owner) was not reproduced. A Chrome tab on the same phone is fast, and a throttled profile of the live site showed no idle long tasks. Cause unknown. The Phase 10 speedups are cheap wins, not a fix. If it continues, record a remote trace: USB debugging on, `chrome://inspect` on a computer, Performance panel while tapping a tab.
+- The week strip has no marker for a rest day. The day sheet says "Rest day."
+- Merging an old backup (no `tracks` or `setup`) turns both tracks on for the merged profile. Replace does the same. This is expected for replace.
+- Dark-theme contrast of the new markers was not computed. The tokens were validated in Phase 8.
+- CI does not run e2e. Not checked: install on an iPhone. `npm audit` shows 4 moderate dev issues.
 ### Phase 9: offline QA and release
 
 - 9a: `npm run e2e` runs Playwright (Chromium, 360 and 430 px) against the production build. `e2e/offline.spec.ts`: onboarding, wait for the service worker, reload, go offline, reload, quick stretch session to the end, one lift set that survives a reload. `e2e/a11y.spec.ts`: axe (WCAG 2 A and AA tags) on Today, Stretch, Lift, Progress, Settings and the active lift session, light and dark. Serious and critical findings fail the test.

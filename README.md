@@ -20,6 +20,16 @@ iPhone (Safari):
 
 When an update is ready, the app shows "Update ready" with a Reload button. It never reloads during a session.
 
+## Using the app
+
+- Settings > Tracks turns flexibility or lifting on or off. An off track has no tab and no plan. Turn it on later and finish its setup there.
+- Today shows the week. Lift is an orange square and stretch is a blue circle. Filled is done, outlined is planned.
+- Tap any day to see what is planned or what you did. On today and later days you can move a session, skip it, add one, or make it a rest day. The rest of the week adapts.
+- "Plan this week" sets how many sessions and which days. "Edit week" opens it again any time. Pick days or use the suggestion.
+- With both tracks on, stretch goes on lift days first.
+- Lift start screen: Swap shows similar exercises. "Work a different muscle" lets you trade, for example, a triceps slot for a shoulder one. A swap affects that session only.
+- Settings > Goals has presets and room for goals of your own.
+
 ## Back up your data
 
 Your data lives only in this browser's storage on this device. Clearing site data or uninstalling the app deletes it.
