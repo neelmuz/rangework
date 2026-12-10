@@ -47,13 +47,17 @@ export async function replanWeek(
         weekStart: settings.weekStart,
         today,
         lift: {
-          target: effectiveTarget(liftOverride, profile.liftTarget),
+          target: profile.tracks.lift
+            ? effectiveTarget(liftOverride, profile.liftTarget)
+            : 0,
           preferredDays: profile.preferredLiftDays,
           doneDates: done.lift,
         },
         // No preferred stretch days exist yet, so stretch days are spread.
         stretch: {
-          target: effectiveTarget(stretchOverride, profile.stretchTarget),
+          target: profile.tracks.stretch
+            ? effectiveTarget(stretchOverride, profile.stretchTarget)
+            : 0,
           preferredDays: [],
           doneDates: done.stretch,
         },

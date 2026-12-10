@@ -8,6 +8,8 @@ import { getMeta, getProfile, getSettings } from '../data/repos';
 export const useSettings = () => useLiveQuery(() => getSettings(), []);
 export const useProfile = () => useLiveQuery(() => getProfile(), []);
 export const useMeta = () => useLiveQuery(() => getMeta(), []);
+/** Which tracks are on. Undefined until the profile has loaded. */
+export const useTracks = () => useLiveQuery(async () => (await getProfile()).tracks, []);
 
 /** Applies theme, accent and text size to the root element. "system" lets the media query decide. */
 export function useTheme(

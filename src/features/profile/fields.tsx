@@ -15,6 +15,8 @@ import { BANDS, STRETCH_REGIONS } from '../../data/seed';
 import { ChoiceChips, MultiChips } from '../../ui/Chips';
 import { Field } from '../../ui/Section';
 import { Stepper } from '../../ui/Stepper';
+import { Switch } from '../../ui/Switch';
+import { canTurnOff, type Tracks } from '../../domain/tracks';
 import styles from './fields.module.css';
 
 // Form pieces used by both onboarding and Settings. Each takes plain values and callbacks.
@@ -50,6 +52,31 @@ export function UnitFields(props: {
         />
       </Field>
     </>
+  );
+}
+
+/** Two switches. At least one stays on, so the last one cannot be turned off. */
+export function TrackFields(props: { tracks: Tracks; onChange: (t: Tracks) => void }) {
+  const set = (which: 'lift' | 'stretch', on: boolean) => {
+    if (!on && !canTurnOff(props.tracks, which)) return;
+    props.onChange({ ...props.tracks, [which]: on });
+  };
+  return (
+    <Field
+      label="What do you want to use?"
+      hint="Turn one off if you do not want it right now. At least one stays on. You can set it up later in Settings."
+    >
+      <Switch
+        label="Flexibility"
+        checked={props.tracks.stretch}
+        onChange={(on) => set('stretch', on)}
+      />
+      <Switch
+        label="Lifting"
+        checked={props.tracks.lift}
+        onChange={(on) => set('lift', on)}
+      />
+    </Field>
   );
 }
 

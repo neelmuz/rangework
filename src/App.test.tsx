@@ -111,6 +111,7 @@ describe('settings', () => {
       .getAllByRole('link')
       .map((a) => a.textContent);
     expect(names).toEqual([
+      'Tracks',
       'Appearance',
       'Units and increments',
       'Goals and schedule',

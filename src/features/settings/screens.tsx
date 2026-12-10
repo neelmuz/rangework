@@ -219,46 +219,54 @@ export function GoalsSettings() {
   if (!settings || !profile) return <Loading />;
   return (
     <SettingsPage title="Goals and schedule">
-      <Section title="Stretch goals">
-        <GoalFields
-          regions={profile.goalRegions}
-          tags={profile.goalTags}
-          onRegions={(goalRegions) => updateProfile({ goalRegions })}
-          onTags={(goalTags) => updateProfile({ goalTags })}
-        />
-      </Section>
-      <Section title="Stretch schedule">
-        <StretchScheduleFields
-          target={profile.stretchTarget}
-          minutes={profile.stretchMinutes}
-          onTarget={(stretchTarget) => updateProfile({ stretchTarget })}
-          onMinutes={(stretchMinutes) => updateProfile({ stretchMinutes })}
-        />
-      </Section>
-      <Section title="Lift schedule">
-        <LiftScheduleFields
-          target={profile.liftTarget}
-          days={profile.preferredLiftDays}
-          weekStart={settings.weekStart}
-          onTarget={(liftTarget) =>
-            updateProfile({
-              liftTarget,
-              ...(liftTarget === 0 ? { preferredLiftDays: [] } : {}),
-            })
-          }
-          onDays={(preferredLiftDays) => updateProfile({ preferredLiftDays })}
-        />
-        <ExperienceFields
-          value={profile.experience}
-          onChange={(experience) => updateProfile({ experience })}
-        />
-      </Section>
-      <Section title="Flexibility baseline">
-        <BandFields
-          bands={profile.bands}
-          onChange={(bands) => updateProfile({ bands })}
-        />
-      </Section>
+      {profile.tracks.stretch ? (
+        <>
+          <Section title="Stretch goals">
+            <GoalFields
+              regions={profile.goalRegions}
+              tags={profile.goalTags}
+              onRegions={(goalRegions) => updateProfile({ goalRegions })}
+              onTags={(goalTags) => updateProfile({ goalTags })}
+            />
+          </Section>
+          <Section title="Stretch schedule">
+            <StretchScheduleFields
+              target={profile.stretchTarget}
+              minutes={profile.stretchMinutes}
+              onTarget={(stretchTarget) => updateProfile({ stretchTarget })}
+              onMinutes={(stretchMinutes) => updateProfile({ stretchMinutes })}
+            />
+          </Section>
+        </>
+      ) : null}
+      {profile.tracks.lift ? (
+        <Section title="Lift schedule">
+          <LiftScheduleFields
+            target={profile.liftTarget}
+            days={profile.preferredLiftDays}
+            weekStart={settings.weekStart}
+            onTarget={(liftTarget) =>
+              updateProfile({
+                liftTarget,
+                ...(liftTarget === 0 ? { preferredLiftDays: [] } : {}),
+              })
+            }
+            onDays={(preferredLiftDays) => updateProfile({ preferredLiftDays })}
+          />
+          <ExperienceFields
+            value={profile.experience}
+            onChange={(experience) => updateProfile({ experience })}
+          />
+        </Section>
+      ) : null}
+      {profile.tracks.stretch ? (
+        <Section title="Flexibility baseline">
+          <BandFields
+            bands={profile.bands}
+            onChange={(bands) => updateProfile({ bands })}
+          />
+        </Section>
+      ) : null}
     </SettingsPage>
   );
 }

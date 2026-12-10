@@ -49,6 +49,8 @@ export function TodayScreen() {
         data.lift.profile.stretchTarget,
         data.lift.profile.preferredLiftDays.join(','),
         data.lift.settings.weekStart,
+        data.lift.profile.tracks.lift,
+        data.lift.profile.tracks.stretch,
       ].join('|')
     : '';
   useEffect(() => {
@@ -58,6 +60,7 @@ export function TodayScreen() {
   // The floating prompt stands in for the inline banner until the data has loaded.
   if (!data) return <UpdatePrompt />;
   const { lift, stretch, week } = data;
+  const tracks = lift.profile.tracks;
   const planned = week?.days ?? [];
 
   const liftStatus = dayStatus({ today, track: 'lift', planned, doneDates: liftDone });
@@ -140,51 +143,61 @@ export function TodayScreen() {
             <li key={d.date} className={d.isToday ? styles.today : undefined}>
               <span>{d.label}</span>
               <span className={styles.dots}>
-                <span
-                  className={`${styles.dot} ${d.lift ? styles[d.lift] : ''}`}
-                  role={d.lift ? 'img' : undefined}
-                  aria-label={d.lift ? `${d.label} lift ${DOT[d.lift]}` : undefined}
-                />
-                <span
-                  className={`${styles.dot} ${d.stretch ? styles[d.stretch] : ''}`}
-                  role={d.stretch ? 'img' : undefined}
-                  aria-label={
-                    d.stretch ? `${d.label} stretch ${DOT[d.stretch]}` : undefined
-                  }
-                />
+                {tracks.lift ? (
+                  <span
+                    className={`${styles.dot} ${d.lift ? styles[d.lift] : ''}`}
+                    role={d.lift ? 'img' : undefined}
+                    aria-label={d.lift ? `${d.label} lift ${DOT[d.lift]}` : undefined}
+                  />
+                ) : null}
+                {tracks.stretch ? (
+                  <span
+                    className={`${styles.dot} ${d.stretch ? styles[d.stretch] : ''}`}
+                    role={d.stretch ? 'img' : undefined}
+                    aria-label={
+                      d.stretch ? `${d.label} stretch ${DOT[d.stretch]}` : undefined
+                    }
+                  />
+                ) : null}
               </span>
             </li>
           ))}
         </ol>
-        <p className={layout.hint}>Top dot is lift. Bottom dot is stretch.</p>
-        <WeekTarget track="lift" />
-        <WeekTarget track="stretch" />
+        {tracks.lift && tracks.stretch ? (
+          <p className={layout.hint}>Top dot is lift. Bottom dot is stretch.</p>
+        ) : null}
+        {tracks.lift ? <WeekTarget track="lift" /> : null}
+        {tracks.stretch ? <WeekTarget track="stretch" /> : null}
       </Section>
 
-      {liftToday && stretchToday ? (
+      {tracks.lift && tracks.stretch && liftToday && stretchToday ? (
         <p className={layout.hint}>Lift, then stretch.</p>
       ) : null}
 
-      <Card
-        title="Lift"
-        status={liftStatus}
-        text={`Next: ${FOCUS_LABELS[focus]}`}
-        doneText="Lift done today."
-        restText="Rest day."
-        startLabel={resuming ? 'Resume lift' : 'Start lift'}
-        anywayLabel={resuming ? 'Resume lift' : 'Lift anyway'}
-        onGo={() => navigate('/lift')}
-      />
-      <Card
-        title="Stretch"
-        status={stretchStatus}
-        text={`${STRETCH_REGIONS[region].title}, about ${minutes} min`}
-        doneText="Stretch done today."
-        restText="Rest day."
-        startLabel="Start stretch"
-        anywayLabel="Stretch anyway"
-        onGo={() => navigate('/stretch')}
-      />
+      {tracks.lift ? (
+        <Card
+          title="Lift"
+          status={liftStatus}
+          text={`Next: ${FOCUS_LABELS[focus]}`}
+          doneText="Lift done today."
+          restText="Rest day."
+          startLabel={resuming ? 'Resume lift' : 'Start lift'}
+          anywayLabel={resuming ? 'Resume lift' : 'Lift anyway'}
+          onGo={() => navigate('/lift')}
+        />
+      ) : null}
+      {tracks.stretch ? (
+        <Card
+          title="Stretch"
+          status={stretchStatus}
+          text={`${STRETCH_REGIONS[region].title}, about ${minutes} min`}
+          doneText="Stretch done today."
+          restText="Rest day."
+          startLabel="Start stretch"
+          anywayLabel="Stretch anyway"
+          onGo={() => navigate('/stretch')}
+        />
+      ) : null}
     </div>
   );
 }

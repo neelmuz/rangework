@@ -4,6 +4,7 @@ import { AboutSettings } from './AboutSettings';
 import { DataSettings } from './DataSettings';
 import { ExercisesSettings } from './ExercisesSettings';
 import { ProgramSettings } from './ProgramSettings';
+import { TracksSettings } from './TracksSettings';
 import {
   AppearanceSettings,
   EquipmentSettings,
@@ -13,6 +14,7 @@ import {
 } from './screens';
 
 const SECTIONS = [
+  { to: 'tracks', label: 'Tracks' },
   { to: 'appearance', label: 'Appearance' },
   { to: 'units', label: 'Units and increments' },
   { to: 'goals', label: 'Goals and schedule' },
@@ -50,6 +52,7 @@ export function SettingsRoutes() {
   return (
     <Routes>
       <Route index element={<SettingsHome />} />
+      <Route path="tracks" element={<TracksSettings />} />
       <Route path="appearance" element={<AppearanceSettings />} />
       <Route path="units" element={<UnitsSettings />} />
       <Route path="goals" element={<GoalsSettings />} />

@@ -5,6 +5,7 @@ import {
   type WeightUnit,
 } from '../config/app';
 import type { Meta, Profile, SettingsRow } from '../data/schemas';
+import { ALL_ON, normalizeTracks, type Tracks } from './tracks';
 
 // Pure logic for the onboarding flow (SPEC 3). No React and no storage here.
 
@@ -28,6 +29,7 @@ export const DUMBBELL_DEFAULTS: Record<WeightUnit, { max: number; step: number }
   kg: { max: 25, step: 2.5 },
 };
 
+/** Steps when both tracks are on. A track that is off drops its own steps. */
 export const ONBOARDING_STEPS = 8;
 
 export type Equipment = Profile['equipment'];
@@ -75,6 +77,8 @@ export function withDumbbellUnit(eq: Equipment, unit: WeightUnit): Equipment {
 }
 
 export interface OnboardingDraft {
+  /** Which tracks to use. A track that is off skips its own steps. */
+  tracks: Tracks;
   units: WeightUnit;
   weekStart: WeekStart;
   /** Empty means "even across all regions". */
@@ -95,6 +99,7 @@ export interface OnboardingDraft {
 /** SPEC 3 defaults. Every step is skippable, so an untouched draft is a valid answer. */
 export function defaultDraft(): OnboardingDraft {
   return {
+    tracks: { ...ALL_ON },
     units: DEFAULT_SETTINGS.units,
     weekStart: DEFAULT_SETTINGS.weekStart,
     goalRegions: [],
@@ -127,6 +132,7 @@ export function draftToRows(
   nowIso: string,
 ): OnboardingRows {
   const liftTarget = clampInt(draft.liftTarget, 0, 6);
+  const tracks = normalizeTracks(draft.tracks ?? ALL_ON);
 
   const profile: Profile = {
     id: 'me',
@@ -142,6 +148,9 @@ export function draftToRows(
         : uniqueSorted(draft.preferredLiftDays.filter((d) => d >= 0 && d <= 6)),
     experience: draft.experience,
     equipment: normalizeEquipment(draft.equipment, draft.units),
+    tracks,
+    // A track that was on went through its steps. One that was off still needs setup.
+    setup: { ...tracks },
   };
 
   const settings: SettingsRow = {

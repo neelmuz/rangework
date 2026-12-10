@@ -53,6 +53,8 @@ export const routineRowSchema = z.object({
 
 const text = (max: number) => z.string().max(max);
 
+const trackFlags = z.object({ lift: z.boolean(), stretch: z.boolean() });
+
 export const profileSchema = z.object({
   id: z.literal('me'),
   goalRegions: z.array(region),
@@ -70,6 +72,10 @@ export const profileSchema = z.object({
     dumbbellMax: z.number().positive().optional(),
     dumbbellStep: z.number().positive().optional(),
   }),
+  // Which tracks the user wants now. Old rows and backups have neither field, so both default on.
+  tracks: trackFlags.default({ lift: true, stretch: true }),
+  // False while a track was skipped in onboarding and has not been set up since.
+  setup: trackFlags.default({ lift: true, stretch: true }),
 });
 
 const incrementValues = z.object(

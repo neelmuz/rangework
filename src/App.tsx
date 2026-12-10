@@ -2,7 +2,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './ui/TabBar';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 import { UpdateProvider } from './ui/update';
-import { useMeta, useSettings, useTheme } from './ui/hooks';
+import { useMeta, useSettings, useTheme, useTracks } from './ui/hooks';
+import { ALL_ON } from './domain/tracks';
 import { TodayScreen } from './features/today/TodayScreen';
 import { StretchRoutes } from './features/stretch/StretchRoutes';
 import { LiftRoutes } from './features/lift/LiftRoutes';
@@ -22,14 +23,24 @@ const isSessionPath = (path: string) =>
 export function AppShell() {
   const { pathname } = useLocation();
   const inSession = isSessionPath(pathname);
+  // Until the profile loads, assume both are on so nothing flashes away.
+  const tracks = useTracks() ?? ALL_ON;
   return (
     <div className={styles.shell}>
       <main className={inSession ? `${styles.main} ${styles.session}` : styles.main}>
         <ErrorBoundary key={pathname}>
           <Routes>
             <Route path="/today" element={<TodayScreen />} />
-            <Route path="/stretch/*" element={<StretchRoutes />} />
-            <Route path="/lift/*" element={<LiftRoutes />} />
+            <Route
+              path="/stretch/*"
+              element={
+                tracks.stretch ? <StretchRoutes /> : <Navigate to="/today" replace />
+              }
+            />
+            <Route
+              path="/lift/*"
+              element={tracks.lift ? <LiftRoutes /> : <Navigate to="/today" replace />}
+            />
             <Route path="/progress/*" element={<ProgressScreen />} />
             <Route path="/settings/*" element={<SettingsRoutes />} />
             <Route path="*" element={<Navigate to="/today" replace />} />
@@ -37,7 +48,7 @@ export function AppShell() {
         </ErrorBoundary>
       </main>
       {inSession || pathname === '/today' ? null : <UpdatePrompt />}
-      {inSession ? null : <TabBar />}
+      {inSession ? null : <TabBar tracks={tracks} />}
     </div>
   );
 }

@@ -1,18 +1,21 @@
 import { NavLink } from 'react-router-dom';
+import { ALL_ON, type Tracks } from '../domain/tracks';
 import styles from './TabBar.module.css';
 
 const TABS = [
   { to: '/today', label: 'Today' },
-  { to: '/stretch', label: 'Stretch' },
-  { to: '/lift', label: 'Lift' },
+  { to: '/stretch', label: 'Stretch', track: 'stretch' },
+  { to: '/lift', label: 'Lift', track: 'lift' },
   { to: '/progress', label: 'Progress' },
   { to: '/settings', label: 'Settings' },
 ] as const;
 
-export function TabBar() {
+/** A tab for a track that is off is hidden. */
+export function TabBar({ tracks = ALL_ON }: { tracks?: Tracks }) {
+  const shown = TABS.filter((t) => !('track' in t) || tracks[t.track]);
   return (
     <nav className={styles.bar} aria-label="Main">
-      {TABS.map((tab) => (
+      {shown.map((tab) => (
         <NavLink
           key={tab.to}
           to={tab.to}

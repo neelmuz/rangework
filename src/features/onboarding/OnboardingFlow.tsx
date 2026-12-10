@@ -20,8 +20,10 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const step = STEPS[index];
-  const last = index === STEPS.length - 1;
+  // A track that is off drops its own steps.
+  const steps = STEPS.filter((s) => !s.track || draft.tracks[s.track]);
+  const step = steps[index];
+  const last = index === steps.length - 1;
   const update = (patch: Partial<OnboardingDraft>) =>
     setDraft((d) => ({ ...d, ...patch }));
   const updateEquipment = (change: (eq: Equipment) => Equipment) =>
@@ -42,7 +44,7 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
     <div className={styles.flow}>
       <main className={styles.body}>
         <p className={styles.count} aria-live="polite">
-          Step {index + 1} of {STEPS.length}
+          Step {index + 1} of {steps.length}
         </p>
         <h1>{step.title}</h1>
         {step.intro ? <p>{step.intro}</p> : null}

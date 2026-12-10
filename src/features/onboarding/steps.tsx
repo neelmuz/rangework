@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Equipment, OnboardingDraft } from '../../domain/onboarding';
+import type { TrackName } from '../../domain/tracks';
 import {
   BandFields,
   EquipmentFields,
@@ -8,6 +9,7 @@ import {
   LiftScheduleFields,
   ReminderFields,
   StretchScheduleFields,
+  TrackFields,
   UnitFields,
 } from '../profile/fields';
 import { Section } from '../../ui/Section';
@@ -21,6 +23,8 @@ export interface StepProps {
 }
 
 export interface StepDef {
+  /** Shown only while this track is on. */
+  track?: TrackName;
   title: string;
   intro?: string;
   render: (props: StepProps) => ReactNode;
@@ -29,17 +33,21 @@ export interface StepDef {
 export const STEPS: StepDef[] = [
   {
     title: 'Units and week',
-    intro: 'These set how loads show and where your week begins.',
+    intro: 'These set how loads show, where your week begins, and what you use.',
     render: ({ draft, update }) => (
-      <UnitFields
-        units={draft.units}
-        weekStart={draft.weekStart}
-        onUnits={(units) => update({ units })}
-        onWeekStart={(weekStart) => update({ weekStart })}
-      />
+      <>
+        <UnitFields
+          units={draft.units}
+          weekStart={draft.weekStart}
+          onUnits={(units) => update({ units })}
+          onWeekStart={(weekStart) => update({ weekStart })}
+        />
+        <TrackFields tracks={draft.tracks} onChange={(tracks) => update({ tracks })} />
+      </>
     ),
   },
   {
+    track: 'stretch',
     title: 'Stretch goals',
     intro: 'Pick the regions you want more time on, and any goals. Both are optional.',
     render: ({ draft, update }) => (
@@ -52,6 +60,7 @@ export const STEPS: StepDef[] = [
     ),
   },
   {
+    track: 'stretch',
     title: 'Flexibility baseline',
     intro:
       'For each region, pick the line that fits you today. You can change this later.',
@@ -60,6 +69,7 @@ export const STEPS: StepDef[] = [
     ),
   },
   {
+    track: 'stretch',
     title: 'Stretch schedule',
     render: ({ draft, update }) => (
       <StretchScheduleFields
@@ -71,6 +81,7 @@ export const STEPS: StepDef[] = [
     ),
   },
   {
+    track: 'lift',
     title: 'Lift schedule',
     render: ({ draft, update }) => (
       <LiftScheduleFields
@@ -83,6 +94,7 @@ export const STEPS: StepDef[] = [
     ),
   },
   {
+    track: 'lift',
     title: 'Lifting experience',
     render: ({ draft, update }) => (
       <ExperienceFields
@@ -92,6 +104,7 @@ export const STEPS: StepDef[] = [
     ),
   },
   {
+    track: 'lift',
     title: 'Home equipment',
     intro: 'Used to build home sessions. You can change it in Settings.',
     render: ({ draft, updateEquipment }) => (

@@ -39,6 +39,7 @@ export function ConsistencyView({ data, today }: { data: ProgressData; today: st
   const { lift, stretchSessions, weekPlans } = data;
   const [month, setMonth] = useState(today.slice(0, 7));
   const weekStart = lift.settings.weekStart;
+  const tracks = lift.profile.tracks;
 
   const liftDone = finishedSessions(lift.sessions);
   const stretchDone = stretchSessions.filter((s) => s.completed);
@@ -53,8 +54,16 @@ export function ConsistencyView({ data, today }: { data: ProgressData; today: st
     weekStart,
     liftDates,
     stretchDates,
-    overrides: weekPlans,
-    defaults: { lift: lift.profile.liftTarget, stretch: lift.profile.stretchTarget },
+    // A track that is off has a target of 0, so it never blocks the streak.
+    overrides: weekPlans.map((w) => ({
+      ...w,
+      ...(tracks.lift ? {} : { liftTarget: 0 }),
+      ...(tracks.stretch ? {} : { stretchTarget: 0 }),
+    })),
+    defaults: {
+      lift: tracks.lift ? lift.profile.liftTarget : 0,
+      stretch: tracks.stretch ? lift.profile.stretchTarget : 0,
+    },
   });
   const thisWeek = weeks[weeks.length - 1];
   const streak = streakWeeks(weeks);
@@ -71,22 +80,27 @@ export function ConsistencyView({ data, today }: { data: ProgressData; today: st
     <>
       <Section title="This week">
         <div className={styles.rings}>
-          <Ring
-            label="Lift"
-            done={thisWeek.lift.done}
-            target={thisWeek.lift.target}
-            color="lift"
-          />
-          <Ring
-            label="Stretch"
-            done={thisWeek.stretch.done}
-            target={thisWeek.stretch.target}
-            color="stretch"
-          />
+          {tracks.lift ? (
+            <Ring
+              label="Lift"
+              done={thisWeek.lift.done}
+              target={thisWeek.lift.target}
+              color="lift"
+            />
+          ) : null}
+          {tracks.stretch ? (
+            <Ring
+              label="Stretch"
+              done={thisWeek.stretch.done}
+              target={thisWeek.stretch.target}
+              color="stretch"
+            />
+          ) : null}
         </div>
         <p className={layout.hint}>
-          Streak: {streak} {streak === 1 ? 'week' : 'weeks'} with both targets met. Rest
-          days never break it.
+          Streak: {streak} {streak === 1 ? 'week' : 'weeks'} with{' '}
+          {tracks.lift && tracks.stretch ? 'both targets' : 'the target'} met. Rest days
+          never break it.
         </p>
       </Section>
 

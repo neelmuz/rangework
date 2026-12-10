@@ -1,0 +1,175 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { App } from '../../App';
+import { db } from '../../data/db';
+import { completeOnboarding } from '../../data/onboarding';
+import { updateProfile } from '../../data/repos';
+import { replanWeek } from '../../data/weekPlan';
+import { defaultDraft, draftToRows } from '../../domain/onboarding';
+
+function renderApp(path = '/today') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(async () => {
+  await Promise.all(db.tables.map((t) => t.clear()));
+  Object.defineProperty(navigator, 'storage', {
+    configurable: true,
+    value: { persist: async () => true, persisted: async () => true },
+  });
+});
+
+afterEach(() => {
+  Reflect.deleteProperty(navigator, 'storage');
+});
+
+const tabNames = () =>
+  within(screen.getByRole('navigation', { name: 'Main' }))
+    .getAllByRole('link')
+    .map((a) => a.textContent);
+
+describe('draftToRows', () => {
+  it('records which tracks were set up', () => {
+    const draft = { ...defaultDraft(), tracks: { lift: false, stretch: true } };
+    const { profile } = draftToRows(draft, '2026-02-02', '2026-02-02T10:00:00Z');
+    expect(profile.tracks).toEqual({ lift: false, stretch: true });
+    expect(profile.setup).toEqual({ lift: false, stretch: true });
+  });
+
+  it('keeps one track on when both are off', () => {
+    const draft = { ...defaultDraft(), tracks: { lift: false, stretch: false } };
+    const { profile } = draftToRows(draft, '2026-02-02', '2026-02-02T10:00:00Z');
+    expect(profile.tracks).toEqual({ lift: true, stretch: true });
+  });
+});
+
+describe('onboarding with a track off', () => {
+  it('drops that track steps and hides its tab', async () => {
+    renderApp();
+    await screen.findByText('Step 1 of 8');
+    fireEvent.click(screen.getByRole('switch', { name: 'Lifting' }));
+    await screen.findByText('Step 1 of 5');
+    for (let step = 1; step <= 4; step++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+      await screen.findByText(`Step ${step + 1} of 5`);
+    }
+    // The last of the five is the backup step. No lift step was shown on the way.
+    expect(
+      screen.getByRole('heading', { name: 'Backup and install' }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    await screen.findByRole('navigation', { name: 'Main' });
+    await waitFor(() =>
+      expect(tabNames()).toEqual(['Today', 'Stretch', 'Progress', 'Settings']),
+    );
+    const profile = await db.profile.get('me');
+    expect(profile?.tracks).toEqual({ lift: false, stretch: true });
+    expect(profile?.setup).toEqual({ lift: false, stretch: true });
+  });
+
+  it('does not let both tracks be turned off', async () => {
+    renderApp();
+    await screen.findByText('Step 1 of 8');
+    fireEvent.click(screen.getByRole('switch', { name: 'Lifting' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Flexibility' }));
+    expect(screen.getByRole('switch', { name: 'Flexibility' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+  });
+});
+
+describe('a track that is off', () => {
+  beforeEach(async () => {
+    await completeOnboarding(defaultDraft());
+    await updateProfile({ tracks: { lift: false, stretch: true } });
+  });
+
+  it('has no tab, no Today card and no dots, and its route goes to Today', async () => {
+    renderApp('/lift');
+    await screen.findByRole('heading', { name: 'Today' });
+    await waitFor(() =>
+      expect(tabNames()).toEqual(['Today', 'Stretch', 'Progress', 'Settings']),
+    );
+    expect(screen.queryByRole('heading', { name: 'Lift' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Stretch' })).toBeInTheDocument();
+    expect(screen.queryByText(/This week: lift sessions/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /lift/i })).not.toBeInTheDocument();
+  });
+
+  it('has no Strength section in Progress', async () => {
+    renderApp('/progress');
+    await screen.findByRole('heading', { name: 'Progress' });
+    const group = screen.getByRole('radiogroup', { name: 'Progress section' });
+    await waitFor(() =>
+      expect(
+        within(group)
+          .getAllByRole('radio')
+          .map((r) => r.textContent),
+      ).toEqual(['Consistency', 'Flexibility']),
+    );
+  });
+
+  it('is not planned', async () => {
+    const row = await replanWeek('2026-02-04');
+    expect(row.days.filter((d) => d.track === 'lift')).toEqual([]);
+    expect(row.days.filter((d) => d.track === 'stretch').length).toBeGreaterThan(0);
+  });
+});
+
+describe('Settings > Tracks', () => {
+  beforeEach(async () => {
+    await completeOnboarding(defaultDraft());
+  });
+
+  it('turns a track off and back on, and blocks the last one', async () => {
+    renderApp('/settings/tracks');
+    const lifting = await screen.findByRole('switch', { name: 'Lifting' });
+    fireEvent.click(lifting);
+    await waitFor(async () =>
+      expect((await db.profile.get('me'))?.tracks).toEqual({
+        lift: false,
+        stretch: true,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole('switch', { name: 'Lifting' })).toHaveAttribute(
+        'aria-checked',
+        'false',
+      ),
+    );
+    fireEvent.click(screen.getByRole('switch', { name: 'Flexibility' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Keep at least one on.');
+    expect((await db.profile.get('me'))?.tracks.stretch).toBe(true);
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Lifting' }));
+    await waitFor(async () =>
+      expect((await db.profile.get('me'))?.tracks).toEqual({ lift: true, stretch: true }),
+    );
+  });
+
+  it('asks for setup when a skipped track is turned on, then marks it done', async () => {
+    await updateProfile({
+      tracks: { lift: false, stretch: true },
+      setup: { lift: false, stretch: true },
+    });
+    renderApp('/settings/tracks');
+    fireEvent.click(await screen.findByRole('switch', { name: 'Lifting' }));
+    const finish = await screen.findByRole('button', { name: 'Finish lifting setup' });
+    expect(screen.getByRole('heading', { name: 'Set up lifting' })).toBeInTheDocument();
+    fireEvent.click(finish);
+    await waitFor(async () =>
+      expect((await db.profile.get('me'))?.setup.lift).toBe(true),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Finish lifting setup' }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+});

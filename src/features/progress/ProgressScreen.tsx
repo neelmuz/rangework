@@ -1,6 +1,7 @@
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 import { ChoiceChips } from '../../ui/Chips';
 import { todayISO } from '../../domain/dates';
+import { ALL_ON } from '../../domain/tracks';
 import layout from '../../ui/layout.module.css';
 import { ConsistencyView } from './ConsistencyView';
 import { StrengthView } from './StrengthView';
@@ -21,7 +22,14 @@ function ProgressHome() {
   const data = useProgressData();
   const [params, setParams] = useSearchParams();
   const raw = params.get('s');
-  const section: Section = SECTIONS.some((s) => s.value === raw)
+  // A track that is off has no section. Its data is kept for when it comes back.
+  const tracks = data?.lift.profile.tracks ?? ALL_ON;
+  const shown = SECTIONS.filter(
+    (s) =>
+      s.value === 'consistency' ||
+      (s.value === 'strength' ? tracks.lift : tracks.stretch),
+  );
+  const section: Section = shown.some((s) => s.value === raw)
     ? (raw as Section)
     : 'consistency';
   const today = todayISO();
@@ -31,7 +39,7 @@ function ProgressHome() {
       <h1>Progress</h1>
       <ChoiceChips
         label="Progress section"
-        options={[...SECTIONS]}
+        options={[...shown]}
         value={section}
         onChange={(s) => setParams({ s }, { replace: true })}
       />

@@ -79,6 +79,8 @@ describe('Kick Range 1.2 import', () => {
         preferredLiftDays: [],
         experience: 'experienced',
         equipment: { keys: ['barbell'] },
+        tracks: { lift: true, stretch: true },
+        setup: { lift: true, stretch: true },
       });
       await db.meta.put({
         id: 'app',

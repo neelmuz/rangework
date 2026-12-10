@@ -26,6 +26,8 @@ async function seedOneRowEverywhere() {
     preferredLiftDays: [0, 2, 4],
     experience: 'new',
     equipment: { keys: ['dumbbell', 'bench'], dumbbellMax: 50, dumbbellStep: 5 },
+    tracks: { lift: true, stretch: true },
+    setup: { lift: true, stretch: true },
   });
   await saveSettings({ units: 'kg', theme: 'dark' });
   await setMeta({
