@@ -1,26 +1,29 @@
 # Progress
 
-Next: **finish Phase 9** (9a to 9c are built. The deploy and the phone install are the owner's steps, see Phase 9 below.)
+Next: **no phase is pending.** Phase 9 is done and deployed at https://neelmuz.github.io/rangework/. Open items are under Known issues after Phase 9.
 
 ## Completed phases
 
-### Phase 9: offline QA and release (deploy pending)
+### Phase 9: offline QA and release
 
 - 9a: `npm run e2e` runs Playwright (Chromium, 360 and 430 px) against the production build. `e2e/offline.spec.ts`: onboarding, wait for the service worker, reload, go offline, reload, quick stretch session to the end, one lift set that survives a reload. `e2e/a11y.spec.ts`: axe (WCAG 2 A and AA tags) on Today, Stretch, Lift, Progress, Settings and the active lift session, light and dark. Serious and critical findings fail the test.
 - Axe found two problems, both fixed. The Today week dots had `aria-label` on plain spans (now `role="img"`). The lift set button was named "Mark Set 1 done" while its text said "Mark done" (now "Mark done, Set 1"). This closes the unchecked active lift session screen from Phase 8.
 - 9b: Lighthouse mobile run on `vite preview`. Before: performance 90, accessibility 98, best practices 100, SEO 82. Fixes: meta description, `public/robots.txt`, onboarding body is a `main` landmark. After: 100 in all four. Left as is: `valid-source-maps`, `unused-javascript`, render-blocking and dependency-tree insights (not scored).
+- Deploy: public repo `neelmuz/rangework`, GitHub Pages from Actions, `main` at 4308ef7 (run succeeded). URL: https://neelmuz.github.io/rangework/. Worker scope is `/rangework/` and the precache holds 9 entries.
+- Bug found on the live site: the service worker was registered only after onboarding, so a first visit that stopped early had nothing cached. Fixed in 4308ef7 by mounting `UpdateProvider` around every state. `e2e/offline.spec.ts` now waits for the worker before onboarding and fails without the fix.
+- Checked by hand after the fix: offline reload in desktop Chrome after Clear site data. On a Samsung Galaxy S26+ (Android, Chrome): installed, and the app works with airplane mode on. The install was slow once and needed a retry. Not checked: iPhone.
 - 9c: README now covers install on Android and iPhone, backup and restore, development commands and deploy.
 - Results: `npm run check` passes with 1167 tests in 57 files. `npm run e2e` passes 6 of 6.
 - Lighthouse command, run by hand and not saved in the repo: `npx lighthouse http://localhost:4180/ --form-factor=mobile --only-categories=performance,accessibility,best-practices,seo` against `npm run preview -- --port 4180`. The first run used `--preset=perf`, which is not the standard mobile run.
 
 #### Known issues after Phase 9
 
-- Unverified: the deployed URL, a service worker under the `/<repo>/` base path, and install on a real phone. Lighthouse 12 has no PWA category, so installability is not scored.
+- Not checked: install on an iPhone. Lighthouse 12 has no PWA category, so installability is not scored.
+- A browser that kept state from before 4308ef7 may need Clear site data once. A stale worker can show as redundant and fail offline.
 - Lighthouse leftovers, not scored: `valid-source-maps`, `unused-javascript` (one bundle over 500 kB, no code splitting), render-blocking and dependency-tree insights.
 - `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
 - CI does not run e2e.
 - The older Deferred list below still applies.
-- Owner steps to deploy: create a public GitHub repo, add it as `origin`, push `main`, set Settings > Pages > Source to GitHub Actions. Then open the URL once online, reload offline, and install it on a phone.
 
 ### Phase 0: scaffold
 
