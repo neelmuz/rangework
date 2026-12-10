@@ -40,7 +40,7 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
 
   return (
     <div className={styles.flow}>
-      <div className={styles.body}>
+      <main className={styles.body}>
         <p className={styles.count} aria-live="polite">
           Step {index + 1} of {STEPS.length}
         </p>
@@ -52,7 +52,7 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
             {error}
           </p>
         ) : null}
-      </div>
+      </main>
 
       <div className={styles.footer}>
         <Button
