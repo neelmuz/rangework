@@ -21,6 +21,8 @@ export interface StepProps {
   update: (patch: Partial<OnboardingDraft>) => void;
   /** Applies a change to the newest equipment answer. */
   updateEquipment: (change: (eq: Equipment) => Equipment) => void;
+  /** Applies a change to the newest goal list. */
+  updateTags: (change: (current: string[]) => string[]) => void;
 }
 
 export interface StepDef {
@@ -51,12 +53,12 @@ export const STEPS: StepDef[] = [
     track: 'stretch',
     title: 'Stretch goals',
     intro: 'Pick the regions you want more time on, and any goals. Both are optional.',
-    render: ({ draft, update }) => (
+    render: ({ draft, update, updateTags }) => (
       <GoalFields
         regions={draft.goalRegions}
         tags={draft.goalTags}
         onRegions={(goalRegions) => update({ goalRegions })}
-        onTags={(goalTags) => update({ goalTags })}
+        onTags={updateTags}
       />
     ),
   },
@@ -97,7 +99,7 @@ export const STEPS: StepDef[] = [
   {
     track: 'lift',
     title: 'Lifting experience',
-    render: ({ draft, update }) => (
+    render: ({ draft, update, updateTags }) => (
       <>
         <ExperienceFields
           value={draft.experience}
@@ -106,7 +108,7 @@ export const STEPS: StepDef[] = [
         <GoalTagFields
           group="strength"
           tags={draft.goalTags}
-          onTags={(goalTags) => update({ goalTags })}
+          onTags={updateTags}
           allowCustom={!draft.tracks.stretch}
         />
       </>

@@ -118,6 +118,8 @@ async function seedOneRowEverywhere() {
     weekStart: '2026-12-07',
     liftTarget: 3,
     days: [{ date: '2026-12-08', track: 'lift' }],
+    pinned: [],
+    blocked: [],
   });
   await repos.checkIns.put({
     id: 'c1',

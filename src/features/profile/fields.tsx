@@ -14,10 +14,11 @@ import {
   FLEXIBILITY_GOALS,
   GOAL_PROBLEM,
   MAX_CUSTOM_GOALS,
-  MAX_GOAL_LENGTH,
   STRENGTH_GOALS,
   addCustomGoal,
   customGoals,
+  removeGoal,
+  toggleGoal,
 } from '../../domain/goals';
 import { DUMBBELL_STEP_CHOICES } from '../../domain/units';
 import { BANDS, STRETCH_REGIONS } from '../../data/seed';
@@ -94,7 +95,11 @@ export function TrackFields(props: { tracks: Tracks; onChange: (t: Tracks) => vo
 export function GoalTagFields(props: {
   group: 'flexibility' | 'strength';
   tags: string[];
-  onTags: (t: string[]) => void;
+  /**
+   * Gets a function that turns the newest stored list into the next one. Settings applies it to
+   * the stored profile, so quick taps and an Add right after a tap cannot overwrite each other.
+   */
+  onTags: (change: (current: string[]) => string[]) => void;
   /** Show the box for goals in your own words. Show it once per screen. */
   allowCustom?: boolean;
 }) {
@@ -114,7 +119,11 @@ export function GoalTagFields(props: {
     }
     setProblem('');
     setDraft('');
-    props.onTags(result.tags);
+    const text = draft;
+    props.onTags((current) => {
+      const next = addCustomGoal(current, text);
+      return next.ok ? next.tags : current;
+    });
   }
 
   return (
@@ -123,7 +132,8 @@ export function GoalTagFields(props: {
         <MultiChips
           label={title}
           values={props.tags}
-          onChange={props.onTags}
+          onChange={() => {}}
+          onToggle={(t) => props.onTags((current) => toggleGoal(current, t))}
           options={presets.map((t) => ({ value: t, label: t }))}
         />
       </Field>
@@ -136,11 +146,8 @@ export function GoalTagFields(props: {
             <MultiChips
               label="Your own goals"
               values={own}
-              onChange={(kept) =>
-                props.onTags(
-                  props.tags.filter((t) => !own.includes(t) || kept.includes(t)),
-                )
-              }
+              onChange={() => {}}
+              onToggle={(t) => props.onTags((current) => removeGoal(current, t))}
               options={own.map((t) => ({ value: t, label: t }))}
             />
           ) : null}
@@ -152,7 +159,6 @@ export function GoalTagFields(props: {
               aria-label="Add your own goal"
               placeholder="For example: Touch my toes"
               value={draft}
-              maxLength={MAX_GOAL_LENGTH}
               autoComplete="off"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -182,7 +188,7 @@ export function GoalFields(props: {
   regions: number[];
   tags: string[];
   onRegions: (r: number[]) => void;
-  onTags: (t: string[]) => void;
+  onTags: (change: (current: string[]) => string[]) => void;
   /** Show the box for your own goals here. Turn off when another group on screen has it. */
   allowCustom?: boolean;
 }) {

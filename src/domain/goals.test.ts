@@ -7,7 +7,9 @@ import {
   addCustomGoal,
   cleanGoal,
   customGoals,
+  goalsForTracks,
   removeGoal,
+  toggleGoal,
 } from './goals';
 
 describe('goals', () => {
@@ -18,9 +20,36 @@ describe('goals', () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it('cleans a goal: one line, trimmed, capped', () => {
+  it('cleans a goal: one line, single spaces, trimmed', () => {
     expect(cleanGoal('  Do   the\n splits  ')).toBe('Do the splits');
-    expect(cleanGoal('x'.repeat(80))).toHaveLength(MAX_GOAL_LENGTH);
+  });
+
+  it('rejects a goal that is too long instead of cutting it', () => {
+    expect(addCustomGoal([], 'x'.repeat(MAX_GOAL_LENGTH + 1))).toEqual({
+      ok: false,
+      reason: 'long',
+    });
+    expect(addCustomGoal([], 'x'.repeat(MAX_GOAL_LENGTH)).ok).toBe(true);
+    // Extra spaces do not count toward the length.
+    expect(addCustomGoal([], `  ${'x'.repeat(MAX_GOAL_LENGTH)}   `).ok).toBe(true);
+  });
+
+  it('toggles a goal on and off', () => {
+    expect(toggleGoal(['Splits'], 'Hips')).toEqual(['Splits', 'Hips']);
+    expect(toggleGoal(['Splits', 'Hips'], 'Hips')).toEqual(['Splits']);
+  });
+
+  it('hides the presets of a track that is off and keeps your own goals', () => {
+    const tags = ['Splits', 'Build muscle', 'Touch my toes'];
+    expect(goalsForTracks(tags, { lift: true, stretch: true })).toEqual(tags);
+    expect(goalsForTracks(tags, { lift: true, stretch: false })).toEqual([
+      'Build muscle',
+      'Touch my toes',
+    ]);
+    expect(goalsForTracks(tags, { lift: false, stretch: true })).toEqual([
+      'Splits',
+      'Touch my toes',
+    ]);
   });
 
   it('adds a goal you wrote and lists it as custom', () => {

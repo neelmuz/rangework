@@ -49,13 +49,13 @@ describe('Today tab', () => {
       expect(screen.getAllByLabelText(/lift planned/i)).toHaveLength(3),
     );
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Decrease This week: lift sessions' }),
+      await screen.findByRole('button', { name: 'Decrease Lift sessions this week' }),
     );
     await waitFor(async () =>
       expect((await db.weekPlans.toArray())[0].liftTarget).toBe(2),
     );
     expect(
-      await screen.findByRole('group', { name: 'This week: lift sessions' }),
+      await screen.findByRole('group', { name: 'Lift sessions this week' }),
     ).toHaveTextContent('2');
     await waitFor(() =>
       expect(screen.getAllByLabelText(/lift planned/i)).toHaveLength(2),

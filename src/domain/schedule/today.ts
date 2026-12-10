@@ -15,6 +15,12 @@ export interface TrackInput {
   doneDates: readonly string[];
 }
 
+/** A session on a date. Used for days the user placed and days a track must skip. */
+export interface DayMark {
+  date: string;
+  track: Track;
+}
+
 export interface WeekRowInput {
   weekStart: WeekStart;
   today: string;
@@ -24,6 +30,11 @@ export interface WeekRowInput {
   previous: readonly { date: string; track: Track }[];
   liftOverride?: number;
   stretchOverride?: number;
+  /** Sessions the user placed by hand. They always stay. */
+  pinned?: readonly DayMark[];
+  /** Days a track must not use. A rest day blocks both tracks. */
+  blocked?: readonly DayMark[];
+  setUpAt?: string;
 }
 
 export interface WeekRow {
@@ -31,6 +42,9 @@ export interface WeekRow {
   liftTarget?: number;
   stretchTarget?: number;
   days: { date: string; track: Track }[];
+  pinned: DayMark[];
+  blocked: DayMark[];
+  setUpAt?: string;
 }
 
 /**
@@ -39,7 +53,19 @@ export interface WeekRow {
  */
 export function buildWeekRow(input: WeekRowInput): WeekRow {
   const start = weekStartOf(input.today, input.weekStart);
+  const end = addDays(start, 6);
   const days: WeekRow['days'] = [];
+  // Marks that are not from today on, or are outside this week, mean nothing and are dropped.
+  const keep = (marks: readonly DayMark[] | undefined) =>
+    (marks ?? []).filter((m) => m.date >= input.today && m.date <= end);
+  const pinned = keep(input.pinned);
+  const blocked = keep(input.blocked);
+  const datesOf = (marks: readonly DayMark[], track: Track) =>
+    marks.filter((m) => m.track === track).map((m) => m.date);
+
+  // Lift goes first. Stretch then shares the lift days: after lifting the muscles are warm, and
+  // the week keeps more full rest days. With no lift in the plan, stretch is spread on its own.
+  let liftDays: string[] | undefined;
   for (const track of ['lift', 'stretch'] as const) {
     const t = input[track];
     const plan = planWeek({
@@ -50,13 +76,21 @@ export function buildWeekRow(input: WeekRowInput): WeekRow {
       preferredDays: t.preferredDays,
       doneDates: t.doneDates,
       previous: input.previous.filter((d) => d.track === track).map((d) => d.date),
+      pinned: datesOf(pinned, track),
+      blocked: datesOf(blocked, track),
+      together:
+        track === 'stretch' && input.lift.target > 0
+          ? [...(liftDays ?? []), ...input.lift.doneDates.filter((d) => d >= start && d <= end)]
+          : undefined,
     });
+    if (track === 'lift') liftDays = plan.days;
     for (const date of plan.days) days.push({ date, track });
   }
   days.sort((a, b) => a.date.localeCompare(b.date) || a.track.localeCompare(b.track));
-  const row: WeekRow = { weekStart: start, days };
+  const row: WeekRow = { weekStart: start, days, pinned, blocked };
   if (input.liftOverride !== undefined) row.liftTarget = input.liftOverride;
   if (input.stretchOverride !== undefined) row.stretchTarget = input.stretchOverride;
+  if (input.setUpAt !== undefined) row.setUpAt = input.setUpAt;
   return row;
 }
 

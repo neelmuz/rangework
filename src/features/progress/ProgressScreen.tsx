@@ -1,4 +1,5 @@
-import { Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { useTracks } from '../../ui/hooks';
 import { ChoiceChips } from '../../ui/Chips';
 import { todayISO } from '../../domain/dates';
 import { ALL_ON } from '../../domain/tracks';
@@ -56,11 +57,17 @@ function ProgressHome() {
   );
 }
 
+/** The check-in is a flexibility feature, so it goes back to Progress while stretch is off. */
+function CheckInGate() {
+  const tracks = useTracks() ?? ALL_ON;
+  return tracks.stretch ? <CheckInScreen /> : <Navigate to="/progress" replace />;
+}
+
 export function ProgressScreen() {
   return (
     <Routes>
       <Route index element={<ProgressHome />} />
-      <Route path="check-in" element={<CheckInScreen />} />
+      <Route path="check-in" element={<CheckInGate />} />
       <Route path="*" element={<ProgressHome />} />
     </Routes>
   );

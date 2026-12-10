@@ -28,6 +28,8 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
     setDraft((d) => ({ ...d, ...patch }));
   const updateEquipment = (change: (eq: Equipment) => Equipment) =>
     setDraft((d) => ({ ...d, equipment: change(d.equipment) }));
+  const updateTags = (change: (current: string[]) => string[]) =>
+    setDraft((d) => ({ ...d, goalTags: change(d.goalTags) }));
 
   async function finish() {
     setBusy(true);
@@ -48,7 +50,7 @@ export function OnboardingFlow({ importedBands }: { importedBands?: number[] }) 
         </p>
         <h1>{step.title}</h1>
         {step.intro ? <p>{step.intro}</p> : null}
-        <Section>{step.render({ draft, update, updateEquipment })}</Section>
+        <Section>{step.render({ draft, update, updateEquipment, updateTags })}</Section>
         {error ? (
           <p className={styles.error} role="alert">
             {error}

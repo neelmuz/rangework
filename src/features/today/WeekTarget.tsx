@@ -11,9 +11,9 @@ import type { Track } from '../../domain/schedule/week';
 import styles from './WeekTarget.module.css';
 
 const COPY: Record<Track, { label: string; short: string; max: number }> = {
-  lift: { label: 'This week: lift sessions', short: 'Lift sessions this week', max: 6 },
+  lift: { label: 'Lift sessions this week', short: 'Lift sessions this week', max: 6 },
   stretch: {
-    label: 'This week: stretch sessions',
+    label: 'Stretch sessions this week',
     short: 'Stretch sessions this week',
     max: 7,
   },

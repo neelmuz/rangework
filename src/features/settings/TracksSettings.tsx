@@ -32,7 +32,12 @@ export function TracksSettings() {
       return;
     }
     setMessage('');
-    void updateProfile((cur) => ({ tracks: { ...cur.tracks, [which]: on } }));
+    // The check runs again on the stored row, so two quick taps cannot turn both off.
+    void updateProfile((cur) =>
+      !on && !canTurnOff(cur.tracks, which)
+        ? {}
+        : { tracks: { ...cur.tracks, [which]: on } },
+    );
   }
   const finishSetup = (which: TrackName) =>
     void updateProfile((cur) => ({ setup: { ...cur.setup, [which]: true } }));
@@ -71,7 +76,9 @@ export function TracksSettings() {
             regions={profile.goalRegions}
             tags={profile.goalTags}
             onRegions={(goalRegions) => updateProfile({ goalRegions })}
-            onTags={(goalTags) => updateProfile({ goalTags })}
+            onTags={(change) =>
+              updateProfile((cur) => ({ goalTags: change(cur.goalTags) }))
+            }
           />
           <BandFields
             bands={profile.bands}
@@ -111,7 +118,9 @@ export function TracksSettings() {
           <GoalTagFields
             group="strength"
             tags={profile.goalTags}
-            onTags={(goalTags) => updateProfile({ goalTags })}
+            onTags={(change) =>
+              updateProfile((cur) => ({ goalTags: change(cur.goalTags) }))
+            }
             allowCustom={!profile.tracks.stretch}
           />
           <EquipmentFields

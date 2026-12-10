@@ -27,17 +27,19 @@ export const MAX_GOAL_LENGTH = 30;
 export const customGoals = (tags: readonly string[]): string[] =>
   tags.filter((t) => !PRESET_GOALS.includes(t));
 
-/** One line, single spaces, at most MAX_GOAL_LENGTH characters. */
-export const cleanGoal = (text: string): string =>
-  text.replace(/\s+/g, ' ').trim().slice(0, MAX_GOAL_LENGTH).trim();
+/** One line with single spaces. Length is checked by addCustomGoal, not cut here. */
+export const cleanGoal = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+export type GoalProblem = 'empty' | 'long' | 'duplicate' | 'limit';
 
 export type AddGoalResult =
-  { ok: true; tags: string[] } | { ok: false; reason: 'empty' | 'duplicate' | 'limit' };
+  { ok: true; tags: string[] } | { ok: false; reason: GoalProblem };
 
 /** Adds a goal you wrote. Duplicates are matched without regard to case. */
 export function addCustomGoal(tags: readonly string[], text: string): AddGoalResult {
   const goal = cleanGoal(text);
   if (!goal) return { ok: false, reason: 'empty' };
+  if (goal.length > MAX_GOAL_LENGTH) return { ok: false, reason: 'long' };
   if (tags.some((t) => t.toLowerCase() === goal.toLowerCase())) {
     return { ok: false, reason: 'duplicate' };
   }
@@ -48,8 +50,29 @@ export function addCustomGoal(tags: readonly string[], text: string): AddGoalRes
 export const removeGoal = (tags: readonly string[], goal: string): string[] =>
   tags.filter((t) => t !== goal);
 
-export const GOAL_PROBLEM: Record<'empty' | 'duplicate' | 'limit', string> = {
+export const toggleGoal = (tags: readonly string[], goal: string): string[] =>
+  tags.includes(goal) ? removeGoal(tags, goal) : [...tags, goal];
+
+/**
+ * The goals to show for the tracks that are on. A preset of a track that is off is kept in
+ * storage but hidden. Goals the user wrote always show.
+ */
+export function goalsForTracks(
+  tags: readonly string[],
+  tracks: { lift: boolean; stretch: boolean },
+): string[] {
+  return tags.filter((t) =>
+    (FLEXIBILITY_GOALS as readonly string[]).includes(t)
+      ? tracks.stretch
+      : (STRENGTH_GOALS as readonly string[]).includes(t)
+        ? tracks.lift
+        : true,
+  );
+}
+
+export const GOAL_PROBLEM: Record<GoalProblem, string> = {
   empty: 'Type a goal first.',
+  long: `Use ${MAX_GOAL_LENGTH} characters or fewer.`,
   duplicate: 'That goal is already in your list.',
   limit: `You can add up to ${MAX_CUSTOM_GOALS} goals of your own. Remove one first.`,
 };

@@ -16,6 +16,15 @@ export interface PlanInput {
   doneDates: readonly string[];
   /** The days planned last time, to keep them where they are when nothing has changed. */
   previous: readonly string[];
+  /** Days the user placed by hand. They always stay, and count toward the week. */
+  pinned?: readonly string[];
+  /** Days this track must not use (a rest day, or a session moved off the day). */
+  blocked?: readonly string[];
+  /**
+   * Dates to share with another track (the lift days, for stretch). Stretch goes on those days
+   * first, after lifting. When this is given, `previous` is ignored, so stretch follows lifting.
+   */
+  together?: readonly string[];
 }
 
 export interface PlannedWeek {
@@ -28,6 +37,16 @@ export interface PlannedWeek {
 }
 
 const ADJACENT_PENALTY = 1000;
+
+/** Picks `n` of the sorted `items`, evenly spread from the first to the last. */
+function spread(items: readonly string[], n: number): string[] {
+  if (n <= 0) return [];
+  if (items.length <= n) return [...items];
+  if (n === 1) return [items[0]];
+  const picked = new Set<string>();
+  for (let i = 0; i < n; i++) picked.add(items[Math.round((i * (items.length - 1)) / (n - 1))]);
+  return [...picked];
+}
 
 function combinations<T>(items: readonly T[], size: number): T[][] {
   if (size === 0) return [[]];
@@ -103,28 +122,40 @@ export function planWeek(input: PlanInput): PlannedWeek {
   const remaining = Math.max(0, wanted - done.length);
 
   const first = done.includes(input.today) ? addDays(input.today, 1) : input.today;
+  const blocked = new Set(input.blocked ?? []);
   const open: string[] = [];
-  for (let d = first; d <= end; d = addDays(d, 1)) open.push(d);
+  for (let d = first; d <= end; d = addDays(d, 1)) if (!blocked.has(d)) open.push(d);
 
-  const count = Math.min(remaining, open.length);
-  const shortfall = remaining - count;
-  if (count === 0) return { days: [], remaining, shortfall };
+  // Pinned days always stay, so they can raise the count above the target.
+  const pinned = [...new Set(input.pinned ?? [])].filter((d) => open.includes(d)).sort();
+  const need = Math.max(remaining, pinned.length);
+  const count = Math.min(need, open.length);
+  const shortfall = need - count;
+  if (count === 0) return { days: [], remaining: need, shortfall };
 
-  const preferred = open.filter((d) =>
-    input.preferredDays.includes(weekdayIndex(d, 'monday')),
+  const preferred = open.filter(
+    (d) => !pinned.includes(d) && input.preferredDays.includes(weekdayIndex(d, 'monday')),
   );
-  let fixed: string[];
+  let base: string[];
   if (input.preferredDays.length > 0 && preferred.length > 0) {
-    fixed = preferred.slice(0, count);
+    base = preferred;
+  } else if (input.together !== undefined) {
+    // Share days with the other track first, spread evenly if there are more than needed.
+    const shared = open.filter((d) => !pinned.includes(d) && input.together?.includes(d));
+    base = spread(shared, count - pinned.length);
   } else {
     // Days planned last time stay put. For lifting, a day next to a lift that was done on an
     // unplanned day is let go, so the rest between lifts is kept.
     const nextToDone = (d: string) =>
       input.track === 'lift' && done.some((x) => Math.abs(daysBetween(x, d)) === 1);
-    fixed = [...new Set(input.previous)]
-      .filter((d) => open.includes(d) && !nextToDone(d))
-      .sort()
-      .slice(0, count);
+    base = [...new Set(input.previous)]
+      .filter((d) => open.includes(d) && !pinned.includes(d) && !nextToDone(d))
+      .sort();
   }
-  return { days: fillDays(open, fixed, count, input.track, done), remaining, shortfall };
+  const fixed = [...pinned, ...base].slice(0, count);
+  return {
+    days: fillDays(open, fixed, count, input.track, done),
+    remaining: need,
+    shortfall,
+  };
 }

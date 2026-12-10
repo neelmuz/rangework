@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { App } from '../../App';
 import { db } from '../../data/db';
 import { completeOnboarding } from '../../data/onboarding';
-import { updateProfile } from '../../data/repos';
+import { getProfile, setMeta, updateProfile } from '../../data/repos';
 import { replanWeek } from '../../data/weekPlan';
 import { defaultDraft, draftToRows } from '../../domain/onboarding';
 
@@ -97,7 +97,6 @@ describe('a track that is off', () => {
     );
     expect(screen.queryByRole('heading', { name: 'Lift' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Stretch' })).toBeInTheDocument();
-    expect(screen.queryByText(/This week: lift sessions/)).not.toBeInTheDocument();
     // Wait for the stretch label first, so the lift label has had time to show if it were going to.
     expect(await screen.findByText('Stretch sessions this week')).toBeInTheDocument();
     expect(screen.queryByText('Lift sessions this week')).not.toBeInTheDocument();
@@ -186,5 +185,55 @@ describe('Settings > Tracks', () => {
         screen.queryByRole('button', { name: 'Finish lifting setup' }),
       ).not.toBeInTheDocument(),
     );
+  });
+});
+
+describe('review fixes', () => {
+  beforeEach(async () => {
+    await completeOnboarding(defaultDraft());
+  });
+
+  it('reads an old profile with no tracks or setup as both on', async () => {
+    const row = { ...(await db.profile.get('me')) } as Record<string, unknown>;
+    delete row.tracks;
+    delete row.setup;
+    await db.profile.put(row as never);
+    expect((await getProfile()).tracks).toEqual({ lift: true, stretch: true });
+    expect((await getProfile()).setup).toEqual({ lift: true, stretch: true });
+  });
+
+  it('shows the check-in banner with stretch on, and not with stretch off', async () => {
+    await setMeta({ stretchStartDate: '2020-01-01' });
+    const on = renderApp('/today');
+    expect(await screen.findByText('A flexibility check-in is due.')).toBeInTheDocument();
+    on.unmount();
+
+    await updateProfile({ tracks: { lift: true, stretch: false } });
+    renderApp('/today');
+    await screen.findByRole('heading', { name: 'Today' });
+    await waitFor(() => expect(tabNames()).not.toContain('Stretch'));
+    expect(screen.queryByText('A flexibility check-in is due.')).not.toBeInTheDocument();
+  });
+
+  it('sends the check-in route back to Progress while stretch is off', async () => {
+    await updateProfile({ tracks: { lift: true, stretch: false } });
+    renderApp('/progress/check-in');
+    expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument();
+  });
+
+  it('hides the lift program line and flexibility goals when lift or stretch is off', async () => {
+    await updateProfile({ goalTags: ['Splits', 'Build muscle', 'Touch my toes'] });
+    await updateProfile({ tracks: { lift: false, stretch: true } });
+    renderApp('/today');
+    expect(await screen.findByText('Goals: Splits, Touch my toes')).toBeInTheDocument();
+    expect(screen.queryByText(/^Week \d/)).not.toBeInTheDocument();
+  });
+
+  it('waits on a deep link to a track screen until it knows the tracks', async () => {
+    await updateProfile({ tracks: { lift: false, stretch: true } });
+    renderApp('/lift');
+    // It ends on Today and never draws the Lift start screen.
+    expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument();
+    expect(screen.queryByText('Where are you training today?')).not.toBeInTheDocument();
   });
 });

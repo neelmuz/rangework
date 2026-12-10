@@ -282,11 +282,20 @@ export const liftSetSchema = z
   })
   .refine(loadMatchesKg, { message: LOAD_MESSAGE, path: ['loadKg'] });
 
+const dayMark = z.object({ date: isoDate, track: z.enum(['lift', 'stretch']) });
+
 export const weekPlanSchema = z.object({
   weekStart: isoDate,
   liftTarget: z.number().int().min(0).max(6).optional(),
   stretchTarget: z.number().int().min(0).max(7).optional(),
-  days: z.array(z.object({ date: isoDate, track: z.enum(['lift', 'stretch']) })),
+  days: z.array(dayMark),
+  // What the user changed. Older rows have none of these, so they default to empty.
+  /** Sessions placed on a day by hand. */
+  pinned: z.array(dayMark).default([]),
+  /** Days a track must skip. A rest day blocks both tracks. */
+  blocked: z.array(dayMark).default([]),
+  /** When the user confirmed this week's plan. */
+  setUpAt: z.string().optional(),
 });
 
 export const checkInSchema = z.object({

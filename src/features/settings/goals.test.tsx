@@ -91,3 +91,38 @@ describe('goals on Today', () => {
     expect(screen.queryByText(/^Goals:/)).not.toBeInTheDocument();
   });
 });
+
+describe('goals under quick taps', () => {
+  it('keeps both goals when two presets are tapped back to back', async () => {
+    renderApp('/settings/goals');
+    const flex = await screen.findByRole('group', { name: 'Flexibility goals' });
+    fireEvent.click(within(flex).getByRole('button', { name: 'Hips' }));
+    fireEvent.click(within(flex).getByRole('button', { name: 'Recovery' }));
+    await waitFor(async () =>
+      expect((await goalsOf()).sort()).toEqual(['Hips', 'Recovery']),
+    );
+  });
+
+  it('keeps a tapped preset when a goal of your own is added right after', async () => {
+    renderApp('/settings/goals');
+    const flex = await screen.findByRole('group', { name: 'Flexibility goals' });
+    fireEvent.click(within(flex).getByRole('button', { name: 'Hips' }));
+    fireEvent.change(screen.getByLabelText('Add your own goal'), {
+      target: { value: 'Touch my toes' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add goal' }));
+    await waitFor(async () =>
+      expect((await goalsOf()).sort()).toEqual(['Hips', 'Touch my toes']),
+    );
+  });
+
+  it('rejects a goal that is too long and says so', async () => {
+    renderApp('/settings/goals');
+    fireEvent.change(await screen.findByLabelText('Add your own goal'), {
+      target: { value: 'x'.repeat(31) },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add goal' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('30 characters or fewer');
+    expect(await goalsOf()).toEqual([]);
+  });
+});

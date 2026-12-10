@@ -362,3 +362,41 @@ describe('planWeek: a target that is not a number', () => {
     expect(result.shortfall).toBe(1e9 - 7);
   });
 });
+
+describe('planWeek: pinned, blocked and shared days', () => {
+  it('keeps a pinned day and plans the rest around it', () => {
+    const r = plan({ target: 3, pinned: [SAT] });
+    expect(r.days).toContain(SAT);
+    expect(r.days).toHaveLength(3);
+  });
+
+  it('a pin above the target raises the count', () => {
+    const r = plan({ target: 1, pinned: [TUE, THU] });
+    expect(r.days).toEqual([TUE, THU]);
+    expect(r.remaining).toBe(2);
+  });
+
+  it('never uses a blocked day', () => {
+    const r = plan({ target: 3, blocked: [MON, WED, FRI] });
+    expect(r.days).toHaveLength(3);
+    for (const d of [MON, WED, FRI]) expect(r.days).not.toContain(d);
+  });
+
+  it('plans fewer days when too few are open', () => {
+    const r = plan({ today: SAT, target: 3, blocked: [SAT] });
+    expect(r.days).toEqual([SUN]);
+    expect(r.shortfall).toBeGreaterThan(0);
+  });
+
+  it('puts stretch on the shared lift days first', () => {
+    const r = plan({ track: 'stretch', target: 2, together: [MON, WED, FRI] });
+    expect(r.days.every((d) => [MON, WED, FRI].includes(d))).toBe(true);
+    expect(r.days).toHaveLength(2);
+  });
+
+  it('adds days beyond the shared ones when stretch is higher', () => {
+    const r = plan({ track: 'stretch', target: 5, together: [MON, WED] });
+    expect(r.days).toEqual(expect.arrayContaining([MON, WED]));
+    expect(r.days).toHaveLength(5);
+  });
+});

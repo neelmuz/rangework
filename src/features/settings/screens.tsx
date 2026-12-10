@@ -227,7 +227,9 @@ export function GoalsSettings() {
               regions={profile.goalRegions}
               tags={profile.goalTags}
               onRegions={(goalRegions) => updateProfile({ goalRegions })}
-              onTags={(goalTags) => updateProfile({ goalTags })}
+              onTags={(change) =>
+                updateProfile((cur) => ({ goalTags: change(cur.goalTags) }))
+              }
             />
           </Section>
           <Section title="Stretch schedule">
@@ -261,7 +263,9 @@ export function GoalsSettings() {
           <GoalTagFields
             group="strength"
             tags={profile.goalTags}
-            onTags={(goalTags) => updateProfile({ goalTags })}
+            onTags={(change) =>
+              updateProfile((cur) => ({ goalTags: change(cur.goalTags) }))
+            }
             allowCustom={!profile.tracks.stretch}
           />
         </Section>

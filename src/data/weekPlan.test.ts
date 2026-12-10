@@ -2,7 +2,16 @@ import { db } from './db';
 import { completeOnboarding } from './onboarding';
 import { updateProfile } from './repos';
 import { suggestedFocus } from './liftContext';
-import { clearWeekTarget, replanWeek, setWeekTarget } from './weekPlan';
+import {
+  clearWeekTarget,
+  placeSession,
+  replanWeek,
+  restDay,
+  restoreDay,
+  setWeekTarget,
+  setupWeek,
+  skipSession,
+} from './weekPlan';
 import { defaultDraft } from '../domain/onboarding';
 
 // Week of Monday 2026-02-02.
@@ -101,5 +110,117 @@ describe('replanWeek', () => {
     await updateProfile({ stretchTarget: 1 });
     const row = await replanWeek(WED);
     expect(row.days.filter((d) => d.track === 'stretch')).toHaveLength(0);
+  });
+});
+
+const stretchDays = (row: { days: { date: string; track: string }[] }) =>
+  row.days.filter((d) => d.track === 'stretch').map((d) => d.date);
+
+describe('editing the week', () => {
+  it('a rest day moves its session to the next free day and keeps the count', async () => {
+    await liftDone(MON, 'push');
+    const before = liftDays(await replanWeek(WED)).map((d) => d.date);
+    expect(before).toContain(WED);
+    const row = await restDay(WED, WED);
+    const after = liftDays(row).map((d) => d.date);
+    expect(after).not.toContain(WED);
+    expect(after).toHaveLength(2);
+    expect(row.days.some((d) => d.date === WED)).toBe(false);
+    expect(row.blocked.map((b) => b.track).sort()).toEqual(['lift', 'stretch']);
+  });
+
+  it('drops the session when no free day is left, and the count stays', async () => {
+    await updateProfile({ liftTarget: 3, tracks: { lift: true, stretch: false } });
+    await liftDone(MON, 'push');
+    await replanWeek('2026-02-07');
+    // Two days left (Sat, Sun). Rest both: nothing can be planned, the target stays 3.
+    await restDay('2026-02-07', '2026-02-07');
+    const row = await restDay('2026-02-08', '2026-02-07');
+    expect(liftDays(row)).toHaveLength(0);
+    expect(row.liftTarget).toBeUndefined();
+  });
+
+  it('restoring a rest day clears the block and keeps the count', async () => {
+    await liftDone(MON, 'push');
+    await replanWeek(WED);
+    await restDay(WED, WED);
+    const row = await restoreDay(WED, WED);
+    expect(row.blocked).toEqual([]);
+    expect(liftDays(row)).toHaveLength(2);
+  });
+
+  it('moves one track only, and keeps the count', async () => {
+    await liftDone(MON, 'push');
+    await replanWeek(WED);
+    const row = await placeSession('lift', '2026-02-07', WED, WED);
+    const dates = liftDays(row).map((d) => d.date);
+    expect(dates).toContain('2026-02-07');
+    expect(dates).not.toContain(WED);
+    expect(dates).toHaveLength(2);
+    expect(row.pinned).toEqual([{ date: '2026-02-07', track: 'lift' }]);
+  });
+
+  it('adding a session on an extra day raises the week count', async () => {
+    await liftDone(MON, 'push');
+    const planned = liftDays(await replanWeek(WED)).map((d) => d.date);
+    const extra = ['2026-02-06', '2026-02-07', '2026-02-08'].find(
+      (d) => !planned.includes(d),
+    )!;
+    const row = await placeSession('lift', extra, WED);
+    expect(liftDays(row)).toHaveLength(3);
+    expect(row.liftTarget).toBe(4);
+  });
+
+  it('skipping a session moves it later and does not return it to the same day', async () => {
+    await liftDone(MON, 'push');
+    await replanWeek(WED);
+    const row = await skipSession('lift', WED, WED);
+    expect(liftDays(row).map((d) => d.date)).not.toContain(WED);
+    expect(liftDays(row)).toHaveLength(2);
+  });
+
+  it('rejects a past day and a day outside this week', async () => {
+    await expect(restDay(MON, WED)).rejects.toThrow(/from today/);
+    await expect(restDay('2026-02-09', WED)).rejects.toThrow(/from today/);
+  });
+
+  it('forgets pins and blocks from days that have passed', async () => {
+    await replanWeek(WED);
+    await restDay(THU, WED);
+    const next = await replanWeek('2026-02-06');
+    expect(next.blocked).toEqual([]);
+  });
+
+  it('the week setup sets counts, pins days and records when it was done', async () => {
+    const row = await setupWeek(
+      {
+        lift: { count: 3, days: ['2026-02-05', '2026-02-07'] },
+        stretch: { count: 2, days: [] },
+      },
+      WED,
+      '2026-02-04T08:00:00.000Z',
+    );
+    expect(liftDays(row).map((d) => d.date)).toEqual(
+      expect.arrayContaining(['2026-02-05', '2026-02-07']),
+    );
+    expect(liftDays(row)).toHaveLength(3);
+    expect(stretchDays(row)).toHaveLength(2);
+    expect(row.setUpAt).toBe('2026-02-04T08:00:00.000Z');
+    // Running the plan again keeps it.
+    expect(await replanWeek(WED)).toEqual(row);
+  });
+
+  it('puts stretch on lift days first when both are on', async () => {
+    await updateProfile({ liftTarget: 3, stretchTarget: 3, preferredLiftDays: [] });
+    const row = await replanWeek(MON);
+    const lifts = liftDays(row).map((d) => d.date);
+    expect(stretchDays(row).every((d) => lifts.includes(d))).toBe(true);
+    expect(stretchDays(row)).toHaveLength(3);
+  });
+
+  it('ignores pins for a track that is off', async () => {
+    await placeSession('stretch', '2026-02-06', WED);
+    await updateProfile({ tracks: { lift: true, stretch: false } });
+    expect(stretchDays(await replanWeek(WED))).toEqual([]);
   });
 });

@@ -23,8 +23,10 @@ const isSessionPath = (path: string) =>
 export function AppShell() {
   const { pathname } = useLocation();
   const inSession = isSessionPath(pathname);
-  // Until the profile loads, assume both are on so nothing flashes away.
-  const tracks = useTracks() ?? ALL_ON;
+  // Until the profile loads, the tab bar shows both tracks, and a deep link to a track screen
+  // waits instead of drawing a screen that may be switched off.
+  const loadedTracks = useTracks();
+  const tracks = loadedTracks ?? ALL_ON;
   return (
     <div className={styles.shell}>
       <main className={inSession ? `${styles.main} ${styles.session}` : styles.main}>
@@ -34,12 +36,26 @@ export function AppShell() {
             <Route
               path="/stretch/*"
               element={
-                tracks.stretch ? <StretchRoutes /> : <Navigate to="/today" replace />
+                !loadedTracks ? (
+                  <Loading />
+                ) : tracks.stretch ? (
+                  <StretchRoutes />
+                ) : (
+                  <Navigate to="/today" replace />
+                )
               }
             />
             <Route
               path="/lift/*"
-              element={tracks.lift ? <LiftRoutes /> : <Navigate to="/today" replace />}
+              element={
+                !loadedTracks ? (
+                  <Loading />
+                ) : tracks.lift ? (
+                  <LiftRoutes />
+                ) : (
+                  <Navigate to="/today" replace />
+                )
+              }
             />
             <Route path="/progress/*" element={<ProgressScreen />} />
             <Route path="/settings/*" element={<SettingsRoutes />} />

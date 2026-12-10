@@ -8,6 +8,7 @@ import {
   suggestedFocus,
 } from '../../data/liftContext';
 import { toISODate } from '../../domain/dates';
+import { goalsForTracks } from '../../domain/goals';
 import { backupDue, checkInDue, pickBanner } from '../../domain/banners';
 import {
   dayStatus,
@@ -92,16 +93,20 @@ export function TodayScreen() {
       today,
       lift.meta.onboardedAt ? toISODate(new Date(lift.meta.onboardedAt)) : undefined,
     ),
-    checkInDue: checkInDue(
-      [...data.checkInDates]
-        .filter((d) => d <= today)
-        .sort()
-        .at(-1),
-      lift.meta.stretchStartDate ?? lift.meta.programStartDate,
-      today,
-      lift.settings.checkInWeeks,
-    ),
+    // A flexibility check-in only makes sense while stretch is on.
+    checkInDue:
+      tracks.stretch &&
+      checkInDue(
+        [...data.checkInDates]
+          .filter((d) => d <= today)
+          .sort()
+          .at(-1),
+        lift.meta.stretchStartDate ?? lift.meta.programStartDate,
+        today,
+        lift.settings.checkInWeeks,
+      ),
   });
+  const goals = goalsForTracks(lift.profile.goalTags, tracks);
 
   const week1 = liftWeek(lift.meta, today, lift.settings.weekStart);
   const liftToday = liftStatus === 'start';
@@ -111,11 +116,13 @@ export function TodayScreen() {
     <div className={layout.page}>
       <header>
         <h1>Today</h1>
-        <p className={layout.hint}>
-          Week {week1} · {phaseLabel(week1, lift.settings.program)}
-        </p>
-        {lift.profile.goalTags.length > 0 ? (
-          <p className={layout.hint}>Goals: {lift.profile.goalTags.join(', ')}</p>
+        {tracks.lift ? (
+          <p className={layout.hint}>
+            Week {week1} · {phaseLabel(week1, lift.settings.program)}
+          </p>
+        ) : null}
+        {goals.length > 0 ? (
+          <p className={layout.hint}>Goals: {goals.join(', ')}</p>
         ) : null}
       </header>
 
