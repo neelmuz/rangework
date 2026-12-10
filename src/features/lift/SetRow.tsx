@@ -82,7 +82,7 @@ export function SetRow({
           type="button"
           className={styles.done}
           aria-pressed={set.done}
-          aria-label={`${set.done ? 'Undo' : 'Mark'} ${label} done`}
+          aria-label={set.done ? `Undo ${label} done` : `Mark done, ${label}`}
           disabled={blocked}
           title={blocked ? why : undefined}
           onClick={onToggleDone}

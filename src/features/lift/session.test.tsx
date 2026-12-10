@@ -49,7 +49,7 @@ describe('a full gym session', () => {
       expect(within(chest).getAllByText('100 lb').length).toBeGreaterThan(0),
     );
     for (let i = 1; i <= 5; i++) {
-      fireEvent.click(within(chest).getByRole('button', { name: `Mark Set ${i} done` }));
+      fireEvent.click(within(chest).getByRole('button', { name: `Mark done, Set ${i}` }));
     }
     // The rest timer starts after a set.
     expect(
@@ -70,7 +70,7 @@ describe('a full gym session', () => {
     );
     for (let i = 1; i <= 5; i++) {
       fireEvent.click(
-        within(pushdown).getByRole('button', { name: `Mark Set ${i} done` }),
+        within(pushdown).getByRole('button', { name: `Mark done, Set ${i}` }),
       );
     }
     fireEvent.click(within(pushdown).getByRole('radio', { name: 'Hard' }));
@@ -116,7 +116,7 @@ describe('a full home session', () => {
       );
       if (levelGroup) fireEvent.click(within(levelGroup).getAllByRole('radio')[0]);
       void level;
-      for (const b of within(region).getAllByRole('button', { name: /^Mark .* done$/ })) {
+      for (const b of within(region).getAllByRole('button', { name: /^Mark done, / })) {
         fireEvent.click(b);
       }
       const effort = groups.find((g) =>
@@ -147,7 +147,7 @@ describe('resuming', () => {
     await waitFor(() =>
       expect(within(chest).getAllByText('100 lb').length).toBeGreaterThan(0),
     );
-    fireEvent.click(within(chest).getByRole('button', { name: 'Mark Set 1 done' }));
+    fireEvent.click(within(chest).getByRole('button', { name: 'Mark done, Set 1' }));
     const id = (await getActiveSession())!.id;
 
     // A fresh mount stands for a reload: everything comes from the database.
@@ -178,7 +178,7 @@ describe('logging controls', () => {
     await waitFor(() => expect(names()).toHaveLength(4));
     fireEvent.click(button('Start session'));
     const chest = await screen.findByRole('region', { name: 'Chest press' });
-    expect(within(chest).getByRole('button', { name: 'Mark Set 1 done' })).toBeDisabled();
+    expect(within(chest).getByRole('button', { name: 'Mark done, Set 1' })).toBeDisabled();
     fireEvent.click(
       within(chest).getByRole('button', { name: /starting load: .*Tap to type/ }),
     );
@@ -193,7 +193,7 @@ describe('logging controls', () => {
   it('runs the rest timer: starts on done, adds 30 s, skips', async () => {
     const chest = await startChest();
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    fireEvent.click(within(chest).getByRole('button', { name: 'Mark Set 1 done' }));
+    fireEvent.click(within(chest).getByRole('button', { name: 'Mark done, Set 1' }));
     const timer = await screen.findByRole('timer', { name: 'Rest time left' });
     expect(timer).toHaveTextContent(/1:(29|30)/);
     fireEvent.click(button('+30 s'));
@@ -207,12 +207,12 @@ describe('logging controls', () => {
     fireEvent.click(within(chest).getByRole('button', { name: 'Add a set' }));
     await waitFor(() =>
       expect(
-        within(chest).getByRole('button', { name: 'Mark Set 6 done' }),
+        within(chest).getByRole('button', { name: 'Mark done, Set 6' }),
       ).toBeInTheDocument(),
     );
     fireEvent.click(within(chest).getByRole('button', { name: 'Remove Set 6' }));
     await waitFor(() =>
-      expect(within(chest).queryByRole('button', { name: 'Mark Set 6 done' })).toBeNull(),
+      expect(within(chest).queryByRole('button', { name: 'Mark done, Set 6' })).toBeNull(),
     );
     fireEvent.click(within(chest).getByRole('button', { name: 'Decrease Set 1 reps' }));
     await waitFor(async () => {
@@ -245,7 +245,7 @@ describe('review fixes in the UI', () => {
     await waitFor(() =>
       expect(within(chest).getAllByText('100 lb').length).toBeGreaterThan(0),
     );
-    fireEvent.click(within(chest).getByRole('button', { name: 'Mark Set 1 done' }));
+    fireEvent.click(within(chest).getByRole('button', { name: 'Mark done, Set 1' }));
     expect(await screen.findByText('Rest after Chest press, set 1')).toBeInTheDocument();
     expect(spy).toHaveBeenCalled();
     // A done set has no Remove button. A set not done still has one.
@@ -272,7 +272,7 @@ describe('review fixes in the UI', () => {
         'true',
       ),
     );
-    for (const b of within(region).getAllByRole('button', { name: /^Mark .* done$/ }))
+    for (const b of within(region).getAllByRole('button', { name: /^Mark done, / }))
       fireEvent.click(b);
     await waitFor(async () =>
       expect(await db.liftSets.filter((r) => r.done).count()).toBe(3),

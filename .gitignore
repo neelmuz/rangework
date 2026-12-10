@@ -6,3 +6,5 @@ dist
 coverage
 
 *.tsbuildinfo
+playwright-report
+test-results

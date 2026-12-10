@@ -142,10 +142,12 @@ export function TodayScreen() {
               <span className={styles.dots}>
                 <span
                   className={`${styles.dot} ${d.lift ? styles[d.lift] : ''}`}
+                  role={d.lift ? 'img' : undefined}
                   aria-label={d.lift ? `${d.label} lift ${DOT[d.lift]}` : undefined}
                 />
                 <span
                   className={`${styles.dot} ${d.stretch ? styles[d.stretch] : ''}`}
+                  role={d.stretch ? 'img' : undefined}
                   aria-label={
                     d.stretch ? `${d.label} stretch ${DOT[d.stretch]}` : undefined
                   }
