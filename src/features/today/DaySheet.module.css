@@ -1,0 +1,68 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  box-sizing: border-box;
+}
+
+.markLift {
+  border-radius: 3px;
+  background: var(--series-lift);
+  border: 2px solid var(--series-lift);
+}
+
+.markStretch {
+  border-radius: 50%;
+  background: var(--series-stretch);
+  border: 2px solid var(--series-stretch);
+}
+
+/* Planned is outlined, done is filled. */
+.planned {
+  background: transparent;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.chip {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #8886);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.chip[aria-pressed='true'] {
+  border-width: 2px;
+  font-weight: 700;
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}

@@ -87,3 +87,68 @@ describe('Today tab', () => {
     expect(screen.getAllByRole('status')).toHaveLength(1);
   });
 });
+
+describe('Today day sheet and week plan', () => {
+  it('opens a day, rests it, and the session moves off that day', async () => {
+    renderToday();
+    await waitFor(() =>
+      expect(screen.getAllByLabelText(/lift planned/i).length).toBeGreaterThan(0),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open Wed' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByText('Lift planned.')).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Make it a rest day' }));
+    await waitFor(async () => {
+      const row = (await db.weekPlans.toArray())[0];
+      expect(row.days.some((d) => d.date === '2026-02-04')).toBe(false);
+      expect(row.days.filter((d) => d.track === 'lift')).toHaveLength(3);
+    });
+    expect(await within(sheet).findByText('Rest day.')).toBeInTheDocument();
+  });
+
+  it('shows what was done on a past day, with a summary link', async () => {
+    await db.liftSessions.put({
+      id: 'done1',
+      date: '2026-02-02',
+      location: 'gym',
+      focus: 'push',
+      startedAt: '2026-02-02T09:00:00.000Z',
+      endedAt: '2026-02-02T10:00:00.000Z',
+      status: 'done',
+      exercises: [],
+    });
+    renderToday();
+    await screen.findByRole('heading', { name: 'Today' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Mon' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByText(/Lift done: Push/)).toBeInTheDocument();
+    expect(within(sheet).getByRole('link', { name: 'See summary' })).toBeInTheDocument();
+    expect(within(sheet).queryByRole('button', { name: /rest day/i })).toBeNull();
+  });
+
+  it('says nothing was logged on an empty past day', async () => {
+    renderToday();
+    await screen.findByRole('heading', { name: 'Today' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Tue' }));
+    expect(await screen.findByText('Nothing logged.')).toBeInTheDocument();
+  });
+
+  it('offers Plan this week until it is saved, and saving hides it', async () => {
+    renderToday();
+    fireEvent.click(await screen.findByRole('button', { name: 'Plan' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Plan this week' });
+    fireEvent.click(
+      within(sheet).getByRole('button', { name: /^Lift sessions on .*Fri/ }),
+    );
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => {
+      const row = (await db.weekPlans.toArray())[0];
+      expect(row.setUpAt).toBeTruthy();
+      expect(row.days).toContainEqual({ date: '2026-02-06', track: 'lift' });
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Plan' })).toBeNull(),
+    );
+    expect(screen.getByRole('button', { name: 'Edit week' })).toBeInTheDocument();
+  });
+});

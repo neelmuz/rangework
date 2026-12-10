@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { replanWeek } from '../../data/weekPlan';
 import {
@@ -27,6 +27,8 @@ import { UpdatePrompt } from '../../ui/UpdatePrompt';
 import { useTodayData } from './hooks';
 import { useToday } from './useToday';
 import { WeekTarget } from './WeekTarget';
+import { DaySheet } from './DaySheet';
+import { WeekSetupSheet } from './WeekSetupSheet';
 import styles from './TodayScreen.module.css';
 
 const DOT = { done: 'Done', planned: 'Planned' } as const;
@@ -36,6 +38,8 @@ export function TodayScreen() {
   const data = useTodayData(today);
   const navigate = useNavigate();
   const update = useUpdate();
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const [planning, setPlanning] = useState(false);
 
   // Re-plan on open, and whenever a session, a target or the preferred days change.
   const liftDone = data ? finishedSessions(data.lift.sessions).map((s) => s.date) : [];
@@ -147,29 +151,45 @@ export function TodayScreen() {
         </div>
       ) : null}
 
+      {!week?.setUpAt && banner === null ? (
+        <div className={styles.banner} role="status">
+          <span>Plan this week.</span>
+          <button type="button" onClick={() => setPlanning(true)}>
+            Plan
+          </button>
+        </div>
+      ) : null}
+
       <Section title="This week">
         <ol className={styles.strip} aria-label="Week">
           {strip.map((d) => (
             <li key={d.date} className={d.isToday ? styles.today : undefined}>
-              <span>{d.label}</span>
-              <span className={styles.dots}>
-                {tracks.lift ? (
-                  <span
-                    className={`${styles.dot} ${styles.dotLift} ${d.lift ? styles[d.lift] : ''}`}
-                    role={d.lift ? 'img' : undefined}
-                    aria-label={d.lift ? `${d.label} lift ${DOT[d.lift]}` : undefined}
-                  />
-                ) : null}
-                {tracks.stretch ? (
-                  <span
-                    className={`${styles.dot} ${styles.dotStretch} ${d.stretch ? styles[d.stretch] : ''}`}
-                    role={d.stretch ? 'img' : undefined}
-                    aria-label={
-                      d.stretch ? `${d.label} stretch ${DOT[d.stretch]}` : undefined
-                    }
-                  />
-                ) : null}
-              </span>
+              <button
+                type="button"
+                className={styles.dayButton}
+                aria-label={`Open ${d.label}`}
+                onClick={() => setOpenDay(d.date)}
+              >
+                <span>{d.label}</span>
+                <span className={styles.dots}>
+                  {tracks.lift ? (
+                    <span
+                      className={`${styles.dot} ${styles.dotLift} ${d.lift ? styles[d.lift] : ''}`}
+                      role={d.lift ? 'img' : undefined}
+                      aria-label={d.lift ? `${d.label} lift ${DOT[d.lift]}` : undefined}
+                    />
+                  ) : null}
+                  {tracks.stretch ? (
+                    <span
+                      className={`${styles.dot} ${styles.dotStretch} ${d.stretch ? styles[d.stretch] : ''}`}
+                      role={d.stretch ? 'img' : undefined}
+                      aria-label={
+                        d.stretch ? `${d.label} stretch ${DOT[d.stretch]}` : undefined
+                      }
+                    />
+                  ) : null}
+                </span>
+              </button>
             </li>
           ))}
         </ol>
@@ -180,7 +200,33 @@ export function TodayScreen() {
         ) : null}
         {tracks.lift ? <WeekTarget track="lift" /> : null}
         {tracks.stretch ? <WeekTarget track="stretch" /> : null}
+        <Button variant="secondary" full onClick={() => setPlanning(true)}>
+          Edit week
+        </Button>
       </Section>
+      <DaySheet
+        date={openDay}
+        today={today}
+        weekStart={lift.settings.weekStart}
+        week={week}
+        liftSessions={lift.sessions}
+        stretchSessions={stretch.sessions}
+        checkIns={stretch.checkIns}
+        tracks={tracks}
+        onClose={() => setOpenDay(null)}
+      />
+      <WeekSetupSheet
+        open={planning}
+        today={today}
+        weekStart={lift.settings.weekStart}
+        week={week}
+        tracks={tracks}
+        profileTargets={{
+          lift: lift.profile.liftTarget,
+          stretch: lift.profile.stretchTarget,
+        }}
+        onClose={() => setPlanning(false)}
+      />
 
       {tracks.lift && tracks.stretch && liftToday && stretchToday ? (
         <p className={layout.hint}>Lift, then stretch.</p>
