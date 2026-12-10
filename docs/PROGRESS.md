@@ -1,8 +1,18 @@
 # Progress
 
-Next phase: **9** (Phase 8 is done: 8a settings, 8b design pass)
+Next: **finish Phase 9** (9a to 9c are built. The deploy and the phone install are the owner's steps, see Phase 9 below.)
 
 ## Completed phases
+
+### Phase 9: offline QA and release (deploy pending)
+
+- 9a: `npm run e2e` runs Playwright (Chromium, 360 and 430 px) against the production build. `e2e/offline.spec.ts`: onboarding, wait for the service worker, reload, go offline, reload, quick stretch session to the end, one lift set that survives a reload. `e2e/a11y.spec.ts`: axe (WCAG 2 A and AA tags) on Today, Stretch, Lift, Progress, Settings and the active lift session, light and dark. Serious and critical findings fail the test.
+- Axe found two problems, both fixed. The Today week dots had `aria-label` on plain spans (now `role="img"`). The lift set button was named "Mark Set 1 done" while its text said "Mark done" (now "Mark done, Set 1"). This closes the unchecked active lift session screen from Phase 8.
+- 9b: Lighthouse mobile run on `vite preview`. Before: performance 90, accessibility 98, best practices 100, SEO 82. Fixes: meta description, `public/robots.txt`, onboarding body is a `main` landmark. After: 100 in all four. Left as is: `valid-source-maps`, `unused-javascript`, render-blocking and dependency-tree insights (not scored).
+- 9c: README now covers install on Android and iPhone, backup and restore, development commands and deploy.
+- Results: `npm run check` passes with 1167 tests in 57 files. `npm run e2e` passes 6 of 6.
+- Unverified: the deployed URL, a service worker under the `/<repo>/` base path, and install on a real phone. Lighthouse 12 has no PWA category, so installability is not scored.
+- Owner steps to deploy: create a public GitHub repo, add it as `origin`, push `main`, set Settings > Pages > Source to GitHub Actions. Then open the URL once online, reload offline, and install it on a phone.
 
 ### Phase 0: scaffold
 
@@ -190,6 +200,7 @@ Next phase: **9** (Phase 8 is done: 8a settings, 8b design pass)
 - Stubs, each marked in the UI: accent colors and text size (Phase 8), Program settings (Phase 4), Exercises hide, favorite and custom (Phase 8). Program restart is not in Settings yet (Phase 8). Theme choice works now.
 - The JS bundle is 547 kB (166 kB gzip) because the seeds, Dexie and zod are now in it. It all precaches. Code splitting is not needed for an offline app, so it is left.
 - Placeholder icons are drawn by `scripts/make-icons.mjs` with Node `zlib`. No image dependency. Phase 8 replaces them.
+- Phase 9: CI runs `check` and `build` only. `npm run e2e` is local, because it builds the app again and needs a Chromium download.
 - Dexie and zod were added in Phase 1 (storage and validation), with fake-indexeddb for tests. Playwright is added in Phase 9.
 - `vite.config.ts` repeats the app name and theme colors from `src/config/app.ts` and `tokens.css`. The config file cannot import app code.
 - Dark theme values were picked by eye for the same hues. A measured AA contrast check is not done yet. Phase 8 does it.
