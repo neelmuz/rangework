@@ -7,11 +7,13 @@ Flexibility and strength training that works offline. Rebuilt from Kick Range 1.
 Open the app URL once while online. After that it works in airplane mode.
 
 Android (Chrome):
+
 1. Open the URL.
 2. Open the browser menu.
 3. Tap Install app, then Install.
 
 iPhone (Safari):
+
 1. Open the URL in Safari. Other iPhone browsers cannot install it.
 2. Tap Share.
 3. Tap Add to Home Screen, then Add.

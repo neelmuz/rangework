@@ -11,7 +11,15 @@ Next: **finish Phase 9** (9a to 9c are built. The deploy and the phone install a
 - 9b: Lighthouse mobile run on `vite preview`. Before: performance 90, accessibility 98, best practices 100, SEO 82. Fixes: meta description, `public/robots.txt`, onboarding body is a `main` landmark. After: 100 in all four. Left as is: `valid-source-maps`, `unused-javascript`, render-blocking and dependency-tree insights (not scored).
 - 9c: README now covers install on Android and iPhone, backup and restore, development commands and deploy.
 - Results: `npm run check` passes with 1167 tests in 57 files. `npm run e2e` passes 6 of 6.
+- Lighthouse command, run by hand and not saved in the repo: `npx lighthouse http://localhost:4180/ --form-factor=mobile --only-categories=performance,accessibility,best-practices,seo` against `npm run preview -- --port 4180`. The first run used `--preset=perf`, which is not the standard mobile run.
+
+#### Known issues after Phase 9
+
 - Unverified: the deployed URL, a service worker under the `/<repo>/` base path, and install on a real phone. Lighthouse 12 has no PWA category, so installability is not scored.
+- Lighthouse leftovers, not scored: `valid-source-maps`, `unused-javascript` (one bundle over 500 kB, no code splitting), render-blocking and dependency-tree insights.
+- `npm audit` reports 4 moderate issues in dev dependencies. Not reviewed.
+- CI does not run e2e.
+- The older Deferred list below still applies.
 - Owner steps to deploy: create a public GitHub repo, add it as `origin`, push `main`, set Settings > Pages > Source to GitHub Actions. Then open the URL once online, reload offline, and install it on a phone.
 
 ### Phase 0: scaffold

@@ -23,7 +23,9 @@ test('works offline after the first visit', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Start session', exact: true }).click();
   const finish = page.getByRole('button', { name: 'Finish', exact: true });
   const next = page.getByRole('button', { name: 'Next', exact: true });
-  for (let i = 0; i < 200 && !(await finish.isVisible()); i++) {
+  for (let i = 0; i < 200; i++) {
+    await expect(finish.or(next)).toBeVisible();
+    if (await finish.isVisible()) break;
     await next.click();
   }
   await finish.click();
@@ -42,9 +44,13 @@ test('works offline after the first visit', async ({ page, context }) => {
       .click();
   }
   await mark.click();
-  await expect(page.getByRole('button', { name: /^Undo .* done$/ }).first()).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Undo .* done$/ }).first(),
+  ).toBeVisible();
 
   // The reload keeps the logged set because storage is on the device.
   await page.reload();
-  await expect(page.getByRole('button', { name: /^Undo .* done$/ }).first()).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Undo .* done$/ }).first(),
+  ).toBeVisible();
 });
