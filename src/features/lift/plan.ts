@@ -68,6 +68,24 @@ export function candidateExercises(
 }
 
 /**
+ * Every exercise of any focus that fits this place, for a swap. Favorites come first, then the
+ * order of each focus. Hidden exercises are left out by the picker.
+ */
+export function swapPool(
+  data: LiftData,
+  location: 'gym' | 'home',
+  exclude: ReadonlySet<string>,
+): PickExercise[] {
+  const favorites = new Set(data.settings.favoriteExercises);
+  const all = (['push', 'pull', 'legs'] as const).flatMap((f) =>
+    candidateExercises(data, f, location, exclude),
+  );
+  return [...all].sort(
+    (a, b) => Number(!favorites.has(a.id)) - Number(!favorites.has(b.id)),
+  );
+}
+
+/**
  * Prescriptions for a list of exercises on a date, with the phase 3 warm-up ramp on the first
  * compound. Reads the saved state, so it shows what the next session will really ask for.
  */

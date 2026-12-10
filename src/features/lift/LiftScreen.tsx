@@ -19,7 +19,8 @@ import { FOCUS_LABELS, describePrescription } from './format';
 import { useLiftData } from './hooks';
 import { WeekTarget } from '../today/WeekTarget';
 import { PickSheet } from './PickSheet';
-import { candidateExercises, planExercises, proposeExercises } from './plan';
+import { SwapSheet } from './SwapSheet';
+import { candidateExercises, planExercises, proposeExercises, swapPool } from './plan';
 import styles from './LiftScreen.module.css';
 import { Loading } from '../../ui/Loading';
 
@@ -78,6 +79,24 @@ export function LiftScreen() {
     name: names[e.id]?.name ?? e.id,
     detail: `${e.kind === 'compound' ? 'Compound' : 'Isolation'}: ${(names[e.id]?.primaryMuscles ?? []).join(', ').replace(/_/g, ' ')}`,
   }));
+
+  // A swap may reach any focus, so its pool is wider than the add list.
+  const swapId = sheet?.mode === 'swap' ? ids[sheet.index] : undefined;
+  const swapping = swapId
+    ? {
+        id: swapId,
+        name: names[swapId]?.name ?? swapId,
+        muscles: names[swapId]?.primaryMuscles ?? [],
+      }
+    : null;
+  const swapOptions = swapping
+    ? swapPool(data, location, new Set(ids)).map((e) => ({
+        id: e.id,
+        name: names[e.id]?.name ?? e.id,
+        kind: e.kind,
+        muscles: names[e.id]?.primaryMuscles ?? [],
+      }))
+    : [];
 
   function pick(id: string) {
     if (sheet?.mode === 'swap') setList(ids.map((x, i) => (i === sheet.index ? id : x)));
@@ -246,13 +265,22 @@ export function LiftScreen() {
       </div>
 
       <PickSheet
-        open={sheet !== null}
-        title={sheet?.mode === 'swap' ? 'Swap exercise' : 'Add an exercise'}
+        open={sheet?.mode === 'add'}
+        title="Add an exercise"
         candidates={candidates}
         emptyText="No other exercises fit this focus and place."
         onPick={pick}
         onClose={() => setSheet(null)}
       />
+      {swapping ? (
+        <SwapSheet
+          open
+          current={swapping}
+          pool={swapOptions}
+          onPick={pick}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
 
       <Sheet
         open={confirmDiscard}

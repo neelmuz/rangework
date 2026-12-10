@@ -178,7 +178,9 @@ describe('logging controls', () => {
     await waitFor(() => expect(names()).toHaveLength(4));
     fireEvent.click(button('Start session'));
     const chest = await screen.findByRole('region', { name: 'Chest press' });
-    expect(within(chest).getByRole('button', { name: 'Mark done, Set 1' })).toBeDisabled();
+    expect(
+      within(chest).getByRole('button', { name: 'Mark done, Set 1' }),
+    ).toBeDisabled();
     fireEvent.click(
       within(chest).getByRole('button', { name: /starting load: .*Tap to type/ }),
     );
@@ -212,7 +214,9 @@ describe('logging controls', () => {
     );
     fireEvent.click(within(chest).getByRole('button', { name: 'Remove Set 6' }));
     await waitFor(() =>
-      expect(within(chest).queryByRole('button', { name: 'Mark done, Set 6' })).toBeNull(),
+      expect(
+        within(chest).queryByRole('button', { name: 'Mark done, Set 6' }),
+      ).toBeNull(),
     );
     fireEvent.click(within(chest).getByRole('button', { name: 'Decrease Set 1 reps' }));
     await waitFor(async () => {

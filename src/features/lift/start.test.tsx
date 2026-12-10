@@ -198,11 +198,55 @@ describe('changing the list', () => {
     ]);
   });
 
-  it('swaps an exercise in place', async () => {
+  it('swaps for a similar exercise, listing at most three of the same muscle', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    fireEvent.click(button('Swap Overhead shoulder press'));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap exercise' });
+    const similar = within(
+      within(dialog).getByRole('list', { name: 'Similar exercises' }),
+    ).getAllByRole('button');
+    expect(similar.length).toBeGreaterThan(0);
+    expect(similar.length).toBeLessThanOrEqual(3);
+    expect(within(dialog).getAllByText('Also shoulders').length).toBe(similar.length);
+    // The list does not show every exercise, only a few.
+
+    const name = similar[0].getAttribute('aria-label')!.replace('Use ', '');
+    fireEvent.click(similar[0]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(names()[1]).toBe(name);
+  });
+
+  it('says so when no similar exercise fits, and still offers other muscles', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    // Both gym triceps exercises are already in the list.
+    fireEvent.click(button('Swap Triceps pushdown'));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap exercise' });
+    expect(
+      within(dialog).getByText('No similar exercise fits this place.'),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: 'Work a different muscle' }),
+    ).toBeInTheDocument();
+  });
+  it('swaps a triceps slot for a shoulder exercise through Work a different muscle', async () => {
     renderAt();
     await waitFor(() => expect(names()).toHaveLength(4));
     fireEvent.click(button('Swap Triceps pushdown'));
     const dialog = await screen.findByRole('dialog', { name: 'Swap exercise' });
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Work a different muscle' }),
+    );
+    const groups = within(within(dialog).getByRole('list', { name: 'Muscles' }))
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(groups).toEqual(expect.arrayContaining(['Chest', 'Shoulders', 'Legs']));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Shoulders' }));
+    const shown = within(
+      within(dialog).getByRole('list', { name: 'Exercises' }),
+    ).getAllByRole('button');
+    expect(shown.length).toBeLessThanOrEqual(4);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Use Lateral raises' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(names()).toEqual([
@@ -211,6 +255,27 @@ describe('changing the list', () => {
       'Lateral raises',
       'Overhead triceps extension',
     ]);
+  });
+
+  it('shows more exercises of a muscle on request, and goes back', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    fireEvent.click(button('Swap Triceps pushdown'));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap exercise' });
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Work a different muscle' }),
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Legs' }));
+    const count = () =>
+      within(within(dialog).getByRole('list', { name: 'Exercises' })).getAllByRole(
+        'button',
+      ).length;
+    expect(count()).toBe(4);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Show more' }));
+    expect(count()).toBeGreaterThan(4);
+    expect(within(dialog).queryByRole('button', { name: 'Show more' })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Back' }));
+    expect(within(dialog).getByRole('list', { name: 'Muscles' })).toBeInTheDocument();
   });
 
   it('closes the sheet with Cancel and changes nothing', async () => {
