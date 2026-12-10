@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test';
 import { completeOnboarding, tab } from './helpers';
 
 test('works offline after the first visit', async ({ page, context }) => {
+  // The first visit must be cached even before onboarding is finished.
+  await page.goto('/');
+  await expect(page.getByText(/^Step 1 of/)).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+
   await completeOnboarding(page);
 
   // The worker is registered on first load. It controls the page after the next load.

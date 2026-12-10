@@ -48,11 +48,17 @@ export function App() {
   const settings = useSettings();
   useTheme(settings?.theme, settings?.accent, settings?.textSize);
 
-  if (!meta) return <Loading />;
-  if (!meta.onboardedAt) return <OnboardingFlow importedBands={meta.importedBands} />;
+  // The provider registers the service worker. It wraps every state so the first visit is
+  // cached even if onboarding is not finished.
   return (
     <UpdateProvider>
-      <AppShell />
+      {!meta ? (
+        <Loading />
+      ) : !meta.onboardedAt ? (
+        <OnboardingFlow importedBands={meta.importedBands} />
+      ) : (
+        <AppShell />
+      )}
     </UpdateProvider>
   );
 }
