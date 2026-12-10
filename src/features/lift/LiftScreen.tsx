@@ -120,7 +120,7 @@ export function LiftScreen() {
   return (
     <div className={layout.page}>
       <div>
-        <h1>Lift</h1>
+        <h1 className={layout.titleLift}>Lift</h1>
         <p>{`Next in your rotation: ${FOCUS_LABELS[suggested]}.`}</p>
       </div>
 

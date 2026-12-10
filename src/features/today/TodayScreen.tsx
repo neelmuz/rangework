@@ -114,6 +114,9 @@ export function TodayScreen() {
         <p className={layout.hint}>
           Week {week1} · {phaseLabel(week1, lift.settings.program)}
         </p>
+        {lift.profile.goalTags.length > 0 ? (
+          <p className={layout.hint}>Goals: {lift.profile.goalTags.join(', ')}</p>
+        ) : null}
       </header>
 
       {banner === 'update' ? (
@@ -145,14 +148,14 @@ export function TodayScreen() {
               <span className={styles.dots}>
                 {tracks.lift ? (
                   <span
-                    className={`${styles.dot} ${d.lift ? styles[d.lift] : ''}`}
+                    className={`${styles.dot} ${styles.dotLift} ${d.lift ? styles[d.lift] : ''}`}
                     role={d.lift ? 'img' : undefined}
                     aria-label={d.lift ? `${d.label} lift ${DOT[d.lift]}` : undefined}
                   />
                 ) : null}
                 {tracks.stretch ? (
                   <span
-                    className={`${styles.dot} ${d.stretch ? styles[d.stretch] : ''}`}
+                    className={`${styles.dot} ${styles.dotStretch} ${d.stretch ? styles[d.stretch] : ''}`}
                     role={d.stretch ? 'img' : undefined}
                     aria-label={
                       d.stretch ? `${d.label} stretch ${DOT[d.stretch]}` : undefined
@@ -164,7 +167,9 @@ export function TodayScreen() {
           ))}
         </ol>
         {tracks.lift && tracks.stretch ? (
-          <p className={layout.hint}>Top dot is lift. Bottom dot is stretch.</p>
+          <p className={layout.hint}>
+            Orange square is lift. Blue circle is stretch. Filled is done.
+          </p>
         ) : null}
         {tracks.lift ? <WeekTarget track="lift" /> : null}
         {tracks.stretch ? <WeekTarget track="stretch" /> : null}
@@ -176,6 +181,7 @@ export function TodayScreen() {
 
       {tracks.lift ? (
         <Card
+          track="lift"
           title="Lift"
           status={liftStatus}
           text={`Next: ${FOCUS_LABELS[focus]}`}
@@ -188,6 +194,7 @@ export function TodayScreen() {
       ) : null}
       {tracks.stretch ? (
         <Card
+          track="stretch"
           title="Stretch"
           status={stretchStatus}
           text={`${STRETCH_REGIONS[region].title}, about ${minutes} min`}
@@ -203,6 +210,7 @@ export function TodayScreen() {
 }
 
 function Card(props: {
+  track: 'lift' | 'stretch';
   title: string;
   status: CardStatus;
   text: string;
@@ -213,24 +221,26 @@ function Card(props: {
   onGo: () => void;
 }) {
   return (
-    <Section title={props.title}>
-      {props.status === 'done' ? (
-        <p className={styles.doneText}>✓ {props.doneText}</p>
-      ) : (
-        <>
-          <p className={styles.text}>
-            {props.status === 'rest' ? props.restText : props.text}
-          </p>
-          {props.status === 'rest' ? <p className={layout.hint}>{props.text}</p> : null}
-          <Button
-            full
-            variant={props.status === 'start' ? 'primary' : 'secondary'}
-            onClick={props.onGo}
-          >
-            {props.status === 'start' ? props.startLabel : props.anywayLabel}
-          </Button>
-        </>
-      )}
-    </Section>
+    <div className={props.track === 'lift' ? styles.cardLift : styles.cardStretch}>
+      <Section title={props.title}>
+        {props.status === 'done' ? (
+          <p className={styles.doneText}>✓ {props.doneText}</p>
+        ) : (
+          <>
+            <p className={styles.text}>
+              {props.status === 'rest' ? props.restText : props.text}
+            </p>
+            {props.status === 'rest' ? <p className={layout.hint}>{props.text}</p> : null}
+            <Button
+              full
+              variant={props.status === 'start' ? 'primary' : 'secondary'}
+              onClick={props.onGo}
+            >
+              {props.status === 'start' ? props.startLabel : props.anywayLabel}
+            </Button>
+          </>
+        )}
+      </Section>
+    </div>
   );
 }

@@ -64,7 +64,7 @@ export function StretchScreen() {
   return (
     <div className={layout.page}>
       <div>
-        <h1>Stretch</h1>
+        <h1 className={layout.titleStretch}>Stretch</h1>
         <p>
           {picked === null && !quick
             ? 'Suggested next. Pick another region any time.'

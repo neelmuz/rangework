@@ -27,6 +27,26 @@
   font-size: var(--text-md);
 }
 
+/* Screen titles for the two tracks. Orange square for lift, blue circle for stretch. */
+.titleLift::before,
+.titleStretch::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.4em;
+}
+
+.titleLift::before {
+  background: var(--series-lift);
+  border-radius: 3px;
+}
+
+.titleStretch::before {
+  background: var(--series-stretch);
+  border-radius: 50%;
+}
+
 .field {
   display: grid;
   gap: var(--space-1);

@@ -9,7 +9,6 @@ import { ALL_ON, normalizeTracks, type Tracks } from './tracks';
 
 // Pure logic for the onboarding flow (SPEC 3). No React and no storage here.
 
-export const GOAL_TAGS = ['Splits', 'Kicking', 'Desk posture', 'General'] as const;
 
 /** Home equipment checklist. Keys match `equipmentKeys` in the strength seed. */
 export const HOME_EQUIPMENT = [

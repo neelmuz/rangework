@@ -1,8 +1,8 @@
+import { useId, useState } from 'react';
 import type { BackupReminderDays, WeekStart, WeightUnit } from '../../config/app';
 import { WEEKDAY_NAMES, weekdayOrder } from '../../domain/dates';
 import {
   DUMBBELL_DEFAULTS,
-  GOAL_TAGS,
   HOME_EQUIPMENT,
   withDumbbellMax,
   withDumbbellStep,
@@ -10,8 +10,18 @@ import {
   withEquipmentKeys,
   type Equipment,
 } from '../../domain/onboarding';
+import {
+  FLEXIBILITY_GOALS,
+  GOAL_PROBLEM,
+  MAX_CUSTOM_GOALS,
+  MAX_GOAL_LENGTH,
+  STRENGTH_GOALS,
+  addCustomGoal,
+  customGoals,
+} from '../../domain/goals';
 import { DUMBBELL_STEP_CHOICES } from '../../domain/units';
 import { BANDS, STRETCH_REGIONS } from '../../data/seed';
+import { Button } from '../../ui/Button';
 import { ChoiceChips, MultiChips } from '../../ui/Chips';
 import { Field } from '../../ui/Section';
 import { Stepper } from '../../ui/Stepper';
@@ -80,11 +90,101 @@ export function TrackFields(props: { tracks: Tracks; onChange: (t: Tracks) => vo
   );
 }
 
+/** One group of preset goals, plus (optionally) goals the user writes. */
+export function GoalTagFields(props: {
+  group: 'flexibility' | 'strength';
+  tags: string[];
+  onTags: (t: string[]) => void;
+  /** Show the box for goals in your own words. Show it once per screen. */
+  allowCustom?: boolean;
+}) {
+  const [draft, setDraft] = useState('');
+  const [problem, setProblem] = useState('');
+  const inputId = useId();
+  const flexibility = props.group === 'flexibility';
+  const presets = flexibility ? FLEXIBILITY_GOALS : STRENGTH_GOALS;
+  const title = flexibility ? 'Flexibility goals' : 'Strength goals';
+  const own = customGoals(props.tags);
+
+  function add() {
+    const result = addCustomGoal(props.tags, draft);
+    if (!result.ok) {
+      setProblem(GOAL_PROBLEM[result.reason]);
+      return;
+    }
+    setProblem('');
+    setDraft('');
+    props.onTags(result.tags);
+  }
+
+  return (
+    <>
+      <Field label={title} hint="Pick any that fit. They show on Today.">
+        <MultiChips
+          label={title}
+          values={props.tags}
+          onChange={props.onTags}
+          options={presets.map((t) => ({ value: t, label: t }))}
+        />
+      </Field>
+      {props.allowCustom ? (
+        <Field
+          label="Your own goals"
+          hint={`Write a goal in your own words. Up to ${MAX_CUSTOM_GOALS}. Tap one to remove it.`}
+        >
+          {own.length > 0 ? (
+            <MultiChips
+              label="Your own goals"
+              values={own}
+              onChange={(kept) =>
+                props.onTags(
+                  props.tags.filter((t) => !own.includes(t) || kept.includes(t)),
+                )
+              }
+              options={own.map((t) => ({ value: t, label: t }))}
+            />
+          ) : null}
+          <div className={styles.goalRow}>
+            <input
+              id={inputId}
+              className={styles.textInput}
+              type="text"
+              aria-label="Add your own goal"
+              placeholder="For example: Touch my toes"
+              value={draft}
+              maxLength={MAX_GOAL_LENGTH}
+              autoComplete="off"
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  add();
+                }
+              }}
+            />
+            <Button variant="secondary" onClick={add}>
+              Add goal
+            </Button>
+          </div>
+          {problem ? (
+            <p className={styles.problem} role="alert">
+              {problem}
+            </p>
+          ) : null}
+        </Field>
+      ) : null}
+    </>
+  );
+}
+
+/** Stretch regions plus flexibility goals. */
 export function GoalFields(props: {
   regions: number[];
   tags: string[];
   onRegions: (r: number[]) => void;
   onTags: (t: string[]) => void;
+  /** Show the box for your own goals here. Turn off when another group on screen has it. */
+  allowCustom?: boolean;
 }) {
   return (
     <>
@@ -99,17 +199,12 @@ export function GoalFields(props: {
           options={STRETCH_REGIONS.map((r) => ({ value: r.index, label: r.title }))}
         />
       </Field>
-      <Field
-        label="Goals"
-        hint="Goals only change the order of regions and the wording on Today."
-      >
-        <MultiChips
-          label="Goals"
-          values={props.tags}
-          onChange={props.onTags}
-          options={GOAL_TAGS.map((t) => ({ value: t, label: t }))}
-        />
-      </Field>
+      <GoalTagFields
+        group="flexibility"
+        tags={props.tags}
+        onTags={props.onTags}
+        allowCustom={props.allowCustom ?? true}
+      />
     </>
   );
 }

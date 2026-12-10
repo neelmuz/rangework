@@ -6,6 +6,7 @@ import {
   EquipmentFields,
   ExperienceFields,
   GoalFields,
+  GoalTagFields,
   LiftScheduleFields,
   ReminderFields,
   StretchScheduleFields,
@@ -97,10 +98,18 @@ export const STEPS: StepDef[] = [
     track: 'lift',
     title: 'Lifting experience',
     render: ({ draft, update }) => (
-      <ExperienceFields
-        value={draft.experience}
-        onChange={(experience) => update({ experience })}
-      />
+      <>
+        <ExperienceFields
+          value={draft.experience}
+          onChange={(experience) => update({ experience })}
+        />
+        <GoalTagFields
+          group="strength"
+          tags={draft.goalTags}
+          onTags={(goalTags) => update({ goalTags })}
+          allowCustom={!draft.tracks.stretch}
+        />
+      </>
     ),
   },
   {

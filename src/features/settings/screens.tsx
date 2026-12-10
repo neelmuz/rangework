@@ -14,6 +14,7 @@ import {
   EquipmentFields,
   ExperienceFields,
   GoalFields,
+  GoalTagFields,
   BandFields,
   LiftScheduleFields,
   StretchScheduleFields,
@@ -256,6 +257,12 @@ export function GoalsSettings() {
           <ExperienceFields
             value={profile.experience}
             onChange={(experience) => updateProfile({ experience })}
+          />
+          <GoalTagFields
+            group="strength"
+            tags={profile.goalTags}
+            onTags={(goalTags) => updateProfile({ goalTags })}
+            allowCustom={!profile.tracks.stretch}
           />
         </Section>
       ) : null}

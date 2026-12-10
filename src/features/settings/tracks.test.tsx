@@ -98,6 +98,11 @@ describe('a track that is off', () => {
     expect(screen.queryByRole('heading', { name: 'Lift' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Stretch' })).toBeInTheDocument();
     expect(screen.queryByText(/This week: lift sessions/)).not.toBeInTheDocument();
+    // Wait for the stretch label first, so the lift label has had time to show if it were going to.
+    expect(await screen.findByText('Stretch sessions this week')).toBeInTheDocument();
+    expect(screen.queryByText('Lift sessions this week')).not.toBeInTheDocument();
+    // The legend names both shapes only when both tracks are on.
+    expect(screen.queryByText(/Orange square is lift/)).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /lift/i })).not.toBeInTheDocument();
   });
 
@@ -118,6 +123,16 @@ describe('a track that is off', () => {
     const row = await replanWeek('2026-02-04');
     expect(row.days.filter((d) => d.track === 'lift')).toEqual([]);
     expect(row.days.filter((d) => d.track === 'stretch').length).toBeGreaterThan(0);
+  });
+});
+
+describe('track colors and shapes', () => {
+  it('names the shapes and labels each week target when both tracks are on', async () => {
+    await completeOnboarding(defaultDraft());
+    renderApp('/today');
+    expect(await screen.findByText(/Orange square is lift/)).toBeInTheDocument();
+    expect(await screen.findByText('Lift sessions this week')).toBeInTheDocument();
+    expect(await screen.findByText('Stretch sessions this week')).toBeInTheDocument();
   });
 });
 

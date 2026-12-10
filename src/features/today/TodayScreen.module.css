@@ -42,31 +42,78 @@
   border-radius: var(--radius-sm);
 }
 
+/* Today is an outline, not a tint. The track colors are checked against the card, not the tint. */
 .today {
-  background: var(--lime);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--green);
+  font-weight: 700;
 }
 
 .dots {
-  display: grid;
-  gap: 4px;
-  justify-items: center;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 14px;
 }
 
+/* Lift is an orange square and stretch is a blue circle, so shape tells them apart without color.
+   Outlined means planned. Filled means done. */
 .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  --mark: var(--green);
+  width: 12px;
+  height: 12px;
   border: 2px solid transparent;
 }
 
+.dotLift {
+  --mark: var(--series-lift);
+  border-radius: 3px;
+}
+
+.dotStretch {
+  --mark: var(--series-stretch);
+  border-radius: 50%;
+}
+
 .planned {
-  border-color: var(--green);
+  border-color: var(--mark);
 }
 
 .done {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--mark);
+  border-color: var(--mark);
+}
+
+.cardLift,
+.cardStretch {
+  border-left: 6px solid var(--mark);
+  border-radius: var(--radius-md);
+}
+
+.cardLift {
+  --mark: var(--series-lift);
+}
+
+.cardStretch {
+  --mark: var(--series-stretch);
+}
+
+.cardLift h2::before,
+.cardStretch h2::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  background: var(--mark);
+}
+
+.cardLift h2::before {
+  border-radius: 3px;
+}
+
+.cardStretch h2::before {
+  border-radius: 50%;
 }
 
 .text {
