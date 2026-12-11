@@ -1,14 +1,17 @@
 import {
   INJURY_LOAD_FACTOR,
   NO_INJURIES,
+  keptFlagged,
+  reviewDue,
   flagsOf,
   nearestStretch,
   scaledLoad,
   type StretchAlternative,
 } from './injury';
-import { pickExercises, type PickExercise } from './strength/picker';
+import { pickExercises, pickFinisher, type PickExercise } from './strength/picker';
 import {
   generatePairedRoutine,
+  generateQuickFullBody,
   generateRoutine,
   pickIds,
   type ExerciseLookup,
@@ -31,7 +34,14 @@ describe('flagsOf and scaledLoad', () => {
     expect(scaledLoad(100, 5)).toBe(50);
     expect(scaledLoad(20, 2.5)).toBe(10);
     expect(scaledLoad(0, 5)).toBe(0);
-    expect(scaledLoad(7, 5)).toBe(0);
+    // A small load keeps one step, so it never becomes zero.
+    expect(scaledLoad(7, 5)).toBe(5);
+    expect(scaledLoad(5, 5)).toBe(5);
+    expect(scaledLoad(1, 0.1)).toBe(0.5);
+    expect(scaledLoad(0.7, 0.1)).toBe(0.3);
+    expect(scaledLoad(-5, 5)).toBe(0);
+    expect(scaledLoad(Number.NaN, 5)).toBe(0);
+    expect(scaledLoad(100, 0)).toBe(50);
   });
 });
 
@@ -118,6 +128,7 @@ describe('stretch routines with injuries', () => {
   it('pairs around a flagged stretch when another covers the same group', () => {
     const rows = generatePairedRoutine({ ...paired, groups: ['hamstrings'], injured: new Set(['a']) });
     expect(rows[0].id).toBe('b');
+    expect(rows.map((r) => r.id)).not.toContain('a');
   });
 
   it('keeps a flagged stretch when it is the only one for a group', () => {
@@ -149,5 +160,78 @@ describe('nearestStretch', () => {
 
   it('returns nothing when no stretch shares a group', () => {
     expect(nearestStretch(s('x', ['abs']), all, NO_INJURIES)).toBeUndefined();
+  });
+});
+
+describe('more picker cases', () => {
+  const home = (id: string, muscle: string, alts: string[] = []): PickExercise =>
+    ({ id, focus: 'push', primaryMuscles: [muscle], location: 'both', homeAlternatives: alts, kind: 'compound', equipment: ['bodyweight'] }) as unknown as PickExercise;
+  const gym = (id: string, muscle: string, alts: string[]): PickExercise =>
+    ({ id, focus: 'push', primaryMuscles: [muscle], location: 'gym', homeAlternatives: alts, kind: 'compound', equipment: ['barbell'] }) as unknown as PickExercise;
+
+  it('fills the count with flagged lifts when there are too few others', () => {
+    const catalog = [lift('a', 'chest'), lift('b', 'chest'), lift('c', 'chest'), lift('d', 'chest')];
+    const ids = pickExercises({ focus: 'push', location: 'gym', count: 4, catalog, lastDone: {}, injured: new Set(['a']) }).map((e) => e.id);
+    expect(ids).toHaveLength(4);
+    expect(ids).toContain('a');
+    const three = pickExercises({ focus: 'push', location: 'gym', count: 3, catalog, lastDone: {}, injured: new Set(['a']) }).map((e) => e.id);
+    expect(three).not.toContain('a');
+  });
+
+  it('drops a flagged favorite when a healthy lift of its group exists', () => {
+    const catalog = [lift('a', 'chest'), lift('b', 'chest')];
+    const ids = pickExercises({ focus: 'push', location: 'gym', count: 1, catalog, lastDone: {}, favorites: new Set(['a']), injured: new Set(['a']) }).map((e) => e.id);
+    expect(ids).toEqual(['b']);
+  });
+
+  it('home mode takes the next fitting alternative when the first is flagged', () => {
+    const catalog = [gym('bench', 'chest', ['pushup', 'dip']), home('pushup', 'chest'), home('dip', 'chest')];
+    const ids = pickExercises({ focus: 'push', location: 'home', count: 1, catalog, lastDone: {}, injured: new Set(['pushup']) }).map((e) => e.id);
+    expect(ids).toEqual(['dip']);
+    const only = pickExercises({ focus: 'push', location: 'home', count: 1, catalog, lastDone: {}, injured: new Set(['pushup', 'dip']) }).map((e) => e.id);
+    expect(only).toEqual(['pushup']);
+  });
+
+  it('a finisher swaps a flagged move for a sibling that can really be used', () => {
+    const core = (id: string, muscle: string): PickExercise =>
+      ({ id, focus: 'core', primaryMuscles: [muscle], location: 'gym', homeAlternatives: [], kind: 'isolation', equipment: ['cable'] }) as unknown as PickExercise;
+    const catalog = [core('crunch', 'abs'), core('cable_crunch', 'abs'), core('twist', 'obliques')];
+    const ids = pickFinisher({ location: 'gym', catalog, lastDone: {}, injured: new Set(['crunch']) }, new Set(['cable_crunch'])).map((e) => e.id);
+    expect(ids).toContain('crunch');
+    expect(ids).not.toContain('cable_crunch');
+  });
+
+  it('ignores an exercise with no known muscle group', () => {
+    const odd = { ...lift('odd', 'mystery') } as PickExercise;
+    expect(() => pickExercises({ focus: 'push', location: 'gym', count: 2, catalog: [odd, lift('a', 'chest')], lastDone: {}, injured: new Set(['odd']) })).not.toThrow();
+  });
+});
+
+describe('quick routine, helpers and review dates', () => {
+  const exercises: ExerciseLookup = Object.fromEntries(
+    ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => [id, { name: id, kind: 'Hold' as const, secs: 30, sides: ['Both'] }]),
+  );
+  it('uses the first unflagged stretch of each region pool', () => {
+    const pools = [0, 1, 2, 3, 4, 5, 6].map(() => [['a', 'b'], ['a', 'b'], ['a', 'b'], ['a', 'b']]);
+    const plain = generateQuickFullBody({ pools, bandOf: () => 0, exercises });
+    expect(plain.every((r) => r.id === 'a')).toBe(true);
+    const swapped = generateQuickFullBody({ pools, bandOf: () => 0, exercises, injured: new Set(['a']) });
+    expect(swapped.every((r) => r.id === 'b')).toBe(true);
+    const stuck = generateQuickFullBody({ pools: [0, 1, 2, 3, 4, 5, 6].map(() => [['a'], ['a'], ['a'], ['a']]), bandOf: () => 0, exercises, injured: new Set(['a']) });
+    expect(stuck.every((r) => r.id === 'a')).toBe(true);
+  });
+
+  it('lists the kept flagged ids and the flags due for review', () => {
+    expect(keptFlagged(['a', 'b', 'c'], new Set(['b', 'z']))).toEqual(['b']);
+    const due = reviewDue(
+      [
+        { id: 'lift:x', reviewOn: '2026-12-10' },
+        { id: 'lift:y' },
+        { id: 'stretch:z', reviewOn: '2026-12-01' },
+        { id: 'lift:w', reviewOn: '2026-12-20' },
+      ],
+      '2026-12-10',
+    );
+    expect(due.map((d) => d.id)).toEqual(['stretch:z', 'lift:x']);
   });
 });

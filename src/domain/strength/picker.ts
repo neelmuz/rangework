@@ -59,13 +59,17 @@ interface Entry {
 const newest = (dates: string[]) => dates.reduce((a, b) => (b > a ? b : a), '');
 
 /** Drops flagged entries that have an unflagged entry of the same muscle group in the pool. */
-function withoutInjured(pool: Entry[], injured: ReadonlySet<string> | undefined): Entry[] {
-  if (!injured || injured.size === 0) return pool;
+function withoutInjured(
+  pool: Entry[],
+  injured: ReadonlySet<string> | undefined,
+): { kept: Entry[]; dropped: Entry[] } {
+  if (!injured || injured.size === 0) return { kept: pool, dropped: [] };
   const groupOfEntry = (e: Entry) => groupOfMuscle(e.exercise.primaryMuscles[0]);
   const healthy = new Set(
     pool.filter((e) => !injured.has(e.exercise.id)).map(groupOfEntry),
   );
-  return pool.filter((e) => !injured.has(e.exercise.id) || !healthy.has(groupOfEntry(e)));
+  const drops = (e: Entry) => injured.has(e.exercise.id) && healthy.has(groupOfEntry(e));
+  return { kept: pool.filter((e) => !drops(e)), dropped: pool.filter(drops) };
 }
 
 /**
@@ -114,15 +118,16 @@ export function pickExercises(input: PickInput): PickExercise[] {
           : slot.homeAlternatives
               .map((id) => byId.get(id))
               .filter((e): e is PickExercise => !!e);
-      const pick = options.find(
-        (c) =>
-          c.location !== 'gym' &&
-          // With chosen groups, an alternative of another group would break the choice.
-          (!groups || inScope(c)) &&
-          !hidden.has(c.id) &&
-          !used.has(c.id) &&
-          equipmentFits(c, available),
-      );
+      const fits = (c: PickExercise) =>
+        c.location !== 'gym' &&
+        // With chosen groups, an alternative of another group would break the choice.
+        (!groups || inScope(c)) &&
+        !hidden.has(c.id) &&
+        !used.has(c.id) &&
+        equipmentFits(c, available);
+      // A flagged alternative is the last resort for the slot.
+      const pick =
+        options.find((c) => fits(c) && !input.injured?.has(c.id)) ?? options.find(fits);
       if (!pick) continue;
       used.add(pick.id);
       pool.push({
@@ -143,7 +148,8 @@ export function pickExercises(input: PickInput): PickExercise[] {
     }
   }
 
-  pool = withoutInjured(pool, input.injured);
+  const split = withoutInjured(pool, input.injured);
+  pool = split.kept;
 
   const ranked = [...pool].sort(
     (a, b) =>
@@ -188,8 +194,14 @@ export function pickExercises(input: PickInput): PickExercise[] {
   for (const e of compounds)
     if (chosen.length < count && !chosen.includes(e)) chosen.push(e);
 
+  // Too few unflagged lifts: flagged ones fill the rest, to be done scaled.
+  for (const e of split.dropped) {
+    if (chosen.length >= count) break;
+    if (!chosen.includes(e)) chosen.push(e);
+  }
+
   // Compounds first, each group in rank order.
-  const rankOf = new Map(ranked.map((e, i) => [e, i]));
+  const rankOf = new Map([...ranked, ...split.dropped].map((e, i) => [e, i]));
   return chosen
     .sort(
       (a, b) =>
@@ -214,8 +226,14 @@ export function pickFinisher(
   exclude: ReadonlySet<string>,
   count = FINISHER_COUNT,
 ): PickExercise[] {
+  // Excluded moves and barbell compounds leave the pool first, so a flagged move is swapped for a
+  // sibling that can really be used.
   const all = pickExercises({
     ...input,
+    catalog: input.catalog.filter(
+      (e) => !(e.kind === 'compound' && e.equipment.includes('barbell')),
+    ),
+    hidden: new Set([...(input.hidden ?? []), ...exclude]),
     focus: 'core',
     groups: FINISHER_GROUPS,
     count: input.catalog.length,

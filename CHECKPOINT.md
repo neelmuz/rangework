@@ -17,7 +17,7 @@ Done when (SPEC_V3):
 - Compaction after 12 months: unmet (13o)
 - check and e2e pass, axe per preset: unverified (13p)
 
-This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance (+ fixes a0656e9), 13l storage v2 (+ fixes 9c962dd), 13m injury logic. Check 1441 tests pass.
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance (+ fixes a0656e9), 13l storage v2 (+ fixes 9c962dd), 13m injury logic. Check 1448 tests pass.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
 - picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
 - LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
@@ -50,5 +50,5 @@ Dead ends:
 
 Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
 
-Next step: 13n injury UI. It must also read flags into lift pickInput (injured), stretch generateRoutine and generatePairedRoutine (injured), show LIFT_SCALED_NOTE and the stretch easy text on kept items, and apply scaledLoad to a kept lift.
+Next step: 13n injury UI. Domain helpers ready: flagsOf, keptFlagged, reviewDue, scaledLoad, LIFT_SCALED_NOTE, STRETCH_SCALED_NOTE, nearestStretch (suggestions only). Quick routine takes injured too. It must also read flags into lift pickInput (injured), stretch generateRoutine and generatePairedRoutine (injured), show LIFT_SCALED_NOTE and the stretch easy text on kept items, and apply scaledLoad to a kept lift.
 Open questions: none.

@@ -31,7 +31,29 @@ export const LIFT_SCALED_NOTE =
 export function scaledLoad(load: number, step: number): number {
   if (!Number.isFinite(load) || load <= 0) return 0;
   const half = load * INJURY_LOAD_FACTOR;
-  return step > 0 ? Math.max(0, Math.floor(half / step) * step) : half;
+  if (!(step > 0)) return half;
+  // At least one step, so a small load does not become zero. Rounded to hide float noise.
+  const steps = Math.max(1, Math.floor(half / step + 1e-9));
+  return Math.round(steps * step * 1e6) / 1e6;
+}
+
+export const STRETCH_SCALED_NOTE = 'Flagged. Use the easier version and stop at the first pain.';
+
+/** The ids in `ids` that are flagged, in order. These stay in a plan only because nothing else fits. */
+export function keptFlagged(ids: ReadonlyArray<string>, flagged: ReadonlySet<string>): string[] {
+  return ids.filter((id) => flagged.has(id));
+}
+
+export interface ReviewableInjury {
+  id: string;
+  reviewOn?: string;
+}
+
+/** Flags whose review date is today or earlier, oldest first. Flags with no date never come up. */
+export function reviewDue<T extends ReviewableInjury>(injuries: ReadonlyArray<T>, today: string): T[] {
+  return injuries
+    .filter((i) => i.reviewOn !== undefined && i.reviewOn <= today)
+    .sort((a, b) => a.reviewOn!.localeCompare(b.reviewOn!) || a.id.localeCompare(b.id));
 }
 
 /** A stretch that can stand in for another one. */
@@ -43,8 +65,9 @@ export interface StretchAlternative {
 }
 
 /**
- * The nearest alternative to a flagged stretch: not flagged, not already `taken`, sharing the
- * most muscle groups, then the same kind, then the closest level, then the id. Undefined when
+ * The nearest alternative to a flagged stretch, for the injury screen to suggest. The routines
+ * swap by region pool or by lifted group instead. It picks a stretch that is not flagged and
+ * not already `taken`, sharing the most muscle groups, then the same kind, then the closest level, then the id. Undefined when
  * no other stretch shares a muscle group.
  */
 export function nearestStretch(

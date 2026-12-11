@@ -187,6 +187,8 @@ export function generatePairedRoutine(input: PairedInput): RoutineRow[] {
       if (chosen.includes(c)) continue;
       const hits = c.muscles.filter((m) => wanted.has(m));
       const fresh = hits.filter((m) => !covered.has(m)).length;
+      // Once the groups are covered, a flagged stretch adds nothing and is skipped.
+      if (fresh === 0 && injured.has(c.id)) continue;
       const gap = Math.abs(c.level - clampBand(input.bandOf(c.region)));
       // A flagged stretch loses to an unflagged one that covers the same new groups.
       const key = [fresh, injured.has(c.id) ? 0 : 1, hits.length, -gap];
@@ -223,13 +225,16 @@ export interface QuickInput {
   /** Band 0 to 3 for a region. */
   bandOf: (region: number) => number;
   exercises: ExerciseLookup;
+  /** Flagged stretch ids. The region's first unflagged stretch is used when there is one. */
+  injured?: ReadonlySet<string>;
 }
 
 /** One stretch from each of 5 regions, short holds, one round. */
 export function generateQuickFullBody(input: QuickInput): RoutineRow[] {
   return QUICK_REGIONS.map((region) => {
     const band = Math.max(0, Math.min(3, input.bandOf(region)));
-    const id = input.pools[region]?.[band]?.[0];
+    const pool = input.pools[region]?.[band] ?? [];
+    const id = pool.find((p) => !input.injured?.has(p)) ?? pool[0];
     if (!id) throw new Error(`No stretch for region ${region}`);
     const ex = input.exercises[id];
     const secs = ex?.kind === 'Dynamic' ? ex.secs : QUICK_HOLD_SECS;
