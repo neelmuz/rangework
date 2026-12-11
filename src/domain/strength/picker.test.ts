@@ -475,6 +475,48 @@ describe('muscle groups and the core finisher (Phase 13)', () => {
     expect(a.every((e) => e.focus === 'legs')).toBe(true);
   });
 
+  it('meets the compound quota when groups are mostly isolation', () => {
+    const list = pickExercises({
+      focus: 'push',
+      groups: ['chest', 'biceps', 'triceps', 'rear_delts'],
+      location: 'gym',
+      count: 4,
+      catalog: FULL,
+      lastDone: {},
+    });
+    expect(new Set(groupsOf(list))).toEqual(
+      new Set(['chest', 'biceps', 'triceps', 'rear_delts']),
+    );
+    expect(list.filter((e) => e.kind === 'compound').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('never leaves the chosen groups at home, even through an alternative', () => {
+    for (const g of ['hamstrings', 'glutes', 'traps', 'lower_back'] as const) {
+      const list = pickExercises({
+        focus: 'legs',
+        groups: [g],
+        location: 'home',
+        count: 20,
+        catalog: FULL,
+        equipmentKeys: ['dumbbell', 'bands', 'kettlebell', 'bench'],
+        lastDone: {},
+      });
+      for (const e of list) expect(groupOfMuscle(e.primaryMuscles[0]), e.id).toBe(g);
+    }
+  });
+
+  it('builds the finisher from abs and obliques, with no barbell compound', () => {
+    const fin = pickFinisher(
+      { location: 'gym', catalog: FULL, lastDone: {} },
+      new Set(),
+      6,
+    );
+    for (const e of fin) {
+      expect(['abs', 'obliques']).toContain(groupOfMuscle(e.primaryMuscles[0]));
+      expect(e.kind === 'compound' && e.equipment.includes('barbell')).toBe(false);
+    }
+  });
+
   it('adds a two-move core finisher that skips what the session has', () => {
     const fin = pickFinisher(
       { location: 'gym', catalog: FULL, lastDone: {} },

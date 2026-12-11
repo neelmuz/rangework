@@ -1,5 +1,5 @@
 {
-  "note": "Strength catalog for the lift track. fromOwnerRoutine marks the owner's starter routine. scheme: load (sections 1-2 of TRAINING_RULES), band_level, reps (bodyweight reps, RR rule), ladder (RR progression ladder). failureSetMode: true = real failure allowed, technical = stop with 1 rep left. Ladders follow the RR as commonly documented; verify against the RR wiki. Added in Phase 11: exercise choices and main muscles follow the ExRx.net exercise directory (https://exrx.net/Lists/ExList/ArmWt and the other body-part lists) and the ACE Exercise Library (https://www.acefitness.org/resources/everyone/exercise-library/). Triceps picks also draw on the ACE triceps study. Cues are written for this app. fromOwnerRoutine is false for these.",
+  "note": "Strength catalog for the lift track. fromOwnerRoutine marks the owner's starter routine. scheme: load (sections 1-2 of TRAINING_RULES), band_level, reps (bodyweight reps, RR rule), ladder (RR progression ladder). failureSetMode: true = real failure allowed, technical = stop with 1 rep left. Ladders follow the RR as commonly documented; verify against the RR wiki. Added in Phase 11: exercise choices and main muscles follow the ExRx.net exercise directory (https://exrx.net/Lists/ExList/ArmWt and the other body-part lists) and the ACE Exercise Library (https://www.acefitness.org/resources/everyone/exercise-library/). Triceps picks also draw on the ACE triceps study. Cues are written for this app. fromOwnerRoutine is false for these. Phase 13 regrouped every exercise into 16 muscle groups in four subgroups (push, pull, legs, core) and grew the catalog; names and cues are written for this app.",
   "equipmentKeys": [
     "machine",
     "cable",
@@ -138,7 +138,7 @@
         "Use the assisted machine if bodyweight is too hard.",
         "Lower until shoulders are slightly below elbows if comfortable."
       ],
-      "homeAlternatives": ["rr_dip", "bench_dip"]
+      "homeAlternatives": ["rr_dip", "decline_pushup"]
     },
     {
       "id": "squat",
@@ -347,7 +347,8 @@
       "cues": [
         "Lie on your back, knees bent.",
         "Curl hips off the floor toward ribs, lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "biceps_curl",
@@ -412,7 +413,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_floor_press",
@@ -426,7 +428,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_overhead_press",
@@ -440,7 +443,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "pike_pushup",
@@ -454,7 +458,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_pushdown",
@@ -468,7 +473,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_overhead_triceps",
@@ -482,7 +488,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_overhead_triceps",
@@ -496,7 +503,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_shrug",
@@ -510,7 +518,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_lateral_raise",
@@ -524,7 +533,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_lateral_raise",
@@ -538,7 +548,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "bench_dip",
@@ -555,7 +566,8 @@
       "cues": [
         "Keep your hips close to the bench and your shoulders down.",
         "Stop if the front of your shoulder hurts. Bend your knees or use the dip machine instead."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "goblet_squat",
@@ -569,7 +581,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_split_squat",
@@ -583,7 +596,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_leg_extension",
@@ -597,7 +611,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "spanish_squat",
@@ -611,7 +626,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_hamstring_curl",
@@ -625,7 +641,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "slider_leg_curl",
@@ -639,7 +656,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_rdl",
@@ -653,7 +671,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "kb_deadlift",
@@ -667,7 +686,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "single_leg_calf_raise",
@@ -681,7 +701,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_lateral_walk",
@@ -695,7 +716,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "side_lying_hip_abduction",
@@ -709,7 +731,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "copenhagen_plank",
@@ -723,7 +746,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_adduction",
@@ -737,7 +761,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_row",
@@ -751,7 +776,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_row_wide",
@@ -765,7 +791,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_row",
@@ -779,7 +806,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_row_wide",
@@ -793,7 +821,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_pulldown",
@@ -807,7 +836,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_curl",
@@ -821,7 +851,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "band_curl",
@@ -835,7 +866,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_cross_body_curl",
@@ -849,7 +881,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "db_wrist_curl",
@@ -863,7 +896,8 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": []
+      "cues": [],
+      "homeAlternatives": []
     },
     {
       "id": "rr_pullup",
@@ -878,7 +912,8 @@
       "failureSetMode": "technical",
       "scheme": "ladder",
       "cues": [],
-      "ladder": "pullup"
+      "ladder": "pullup",
+      "homeAlternatives": []
     },
     {
       "id": "rr_squat",
@@ -893,7 +928,8 @@
       "failureSetMode": "technical",
       "scheme": "ladder",
       "cues": [],
-      "ladder": "squat"
+      "ladder": "squat",
+      "homeAlternatives": []
     },
     {
       "id": "rr_dip",
@@ -908,7 +944,8 @@
       "failureSetMode": "technical",
       "scheme": "ladder",
       "cues": [],
-      "ladder": "dip"
+      "ladder": "dip",
+      "homeAlternatives": []
     },
     {
       "id": "rr_hinge",
@@ -923,7 +960,8 @@
       "failureSetMode": "technical",
       "scheme": "ladder",
       "cues": [],
-      "ladder": "hinge"
+      "ladder": "hinge",
+      "homeAlternatives": []
     },
     {
       "id": "rr_row",
@@ -938,7 +976,8 @@
       "failureSetMode": "technical",
       "scheme": "ladder",
       "cues": [],
-      "ladder": "row"
+      "ladder": "row",
+      "homeAlternatives": []
     },
     {
       "id": "rr_pushup",
@@ -953,7 +992,8 @@
       "failureSetMode": "technical",
       "scheme": "ladder",
       "cues": [],
-      "ladder": "pushup"
+      "ladder": "pushup",
+      "homeAlternatives": []
     },
     {
       "id": "pec_deck",
@@ -1151,7 +1191,7 @@
         "Hold the bar about shoulder width, no closer.",
         "Keep elbows tucked and press up. Use a spotter or safety pins."
       ],
-      "homeAlternatives": ["close_grip_pushup", "db_floor_press"]
+      "homeAlternatives": ["close_grip_pushup", "db_skull_crusher"]
     },
     {
       "id": "cable_kickback",
@@ -1187,7 +1227,7 @@
         "Keep your shoulders down and elbows close to your body.",
         "Press down until your arms are straight, then return slowly."
       ],
-      "homeAlternatives": ["bench_dip", "rr_dip"]
+      "homeAlternatives": ["bench_dip"]
     },
     {
       "id": "incline_db_press",
@@ -1204,7 +1244,8 @@
       "cues": [
         "Set the bench to a low incline.",
         "Press the dumbbells up over your upper chest and lower with control."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_floor_fly",
@@ -1221,7 +1262,8 @@
       "cues": [
         "Lie on the floor with a soft bend in the elbows.",
         "Open your arms until your upper arms touch the floor, then bring the weights together."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "arnold_press",
@@ -1238,7 +1280,8 @@
       "cues": [
         "Start with palms facing you at chest height.",
         "Rotate your palms out as you press overhead, then reverse on the way down."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_front_raise",
@@ -1255,7 +1298,8 @@
       "cues": [
         "Stand tall and lift the weights in front of you to shoulder height.",
         "Lower slowly. Do not lean back."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "leaning_lateral_raise",
@@ -1272,7 +1316,8 @@
       "cues": [
         "Hold a support with one hand and lean away from it.",
         "Raise the free arm out to the side to shoulder height and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_skull_crusher",
@@ -1289,7 +1334,8 @@
       "cues": [
         "Lie on a bench or the floor with the weights over your chest.",
         "Bend only at the elbows to lower them beside your head, then extend."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_kickback",
@@ -1306,7 +1352,8 @@
       "cues": [
         "Hinge forward with your upper arm beside your ribs.",
         "Straighten the elbow, pause, and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "close_grip_pushup",
@@ -1323,7 +1370,8 @@
       "cues": [
         "Place your hands just inside shoulder width.",
         "Keep elbows close to your sides and lower in one straight line."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "triangle_pushup",
@@ -1340,7 +1388,8 @@
       "cues": [
         "Make a diamond with your thumbs and index fingers under your chest.",
         "Lower with elbows close, then press up. Use a bench or knees to make it easier."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "seated_cable_row",
@@ -1573,7 +1622,8 @@
       "cues": [
         "Hold the weights with palms facing each other.",
         "Curl up without swinging and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "incline_db_curl",
@@ -1590,7 +1640,8 @@
       "cues": [
         "Lie back on an incline bench with arms hanging.",
         "Curl without moving your upper arms and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "concentration_curl",
@@ -1607,7 +1658,8 @@
       "cues": [
         "Sit and rest your upper arm against your inner thigh.",
         "Curl up, squeeze, and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "reverse_curl",
@@ -1624,7 +1676,8 @@
       "cues": [
         "Hold the weights with palms facing down.",
         "Curl up with your wrists straight and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "reverse_wrist_curl",
@@ -1641,7 +1694,8 @@
       "cues": [
         "Rest your forearms on a bench with palms down.",
         "Lift the weight by bending only your wrists and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_pullover",
@@ -1658,7 +1712,8 @@
       "cues": [
         "Lie across a bench with one weight held over your chest.",
         "Lower it back over your head with a soft elbow, then pull it up."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_chest_supported_row",
@@ -1675,7 +1730,8 @@
       "cues": [
         "Lie face down on an incline bench.",
         "Row the weights up toward your hips and squeeze your shoulder blades."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_rear_delt_fly",
@@ -1692,7 +1748,8 @@
       "cues": [
         "Hinge forward with a flat back.",
         "Open your arms out to the sides with a soft elbow and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "chin_up",
@@ -1709,7 +1766,8 @@
       "cues": [
         "Hold the bar with palms facing you, about shoulder width.",
         "Pull your chest toward the bar and lower under control."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "superman",
@@ -1726,7 +1784,8 @@
       "cues": [
         "Lie face down with arms forward.",
         "Lift your arms and legs a little, pause, and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "hanging_knee_raise",
@@ -1743,7 +1802,8 @@
       "cues": [
         "Hang from the bar and keep your body still.",
         "Raise your knees toward your chest and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "dead_bug",
@@ -1760,7 +1820,8 @@
       "cues": [
         "Lie on your back with arms up and knees bent over your hips.",
         "Lower the opposite arm and leg while your lower back stays on the floor."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "bicycle_crunch",
@@ -1777,7 +1838,8 @@
       "cues": [
         "Lie on your back with hands by your head.",
         "Bring one elbow toward the opposite knee, then switch in a smooth rhythm."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "leg_raise",
@@ -1794,7 +1856,8 @@
       "cues": [
         "Lie on your back with legs straight.",
         "Lift your legs up, then lower slowly while your lower back stays flat."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "band_pull_apart",
@@ -1811,7 +1874,8 @@
       "cues": [
         "Hold the band in front of you at chest height.",
         "Pull it apart until your arms are out to the sides."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "band_face_pull",
@@ -1828,7 +1892,8 @@
       "cues": [
         "Anchor the band at face height.",
         "Pull toward your forehead with elbows high and hands wide."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "band_pallof_press",
@@ -1845,7 +1910,8 @@
       "cues": [
         "Anchor the band beside you and hold it at your chest.",
         "Press straight out and resist the pull from turning you, then return."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "band_front_raise",
@@ -1862,7 +1928,8 @@
       "cues": [
         "Stand on the band and lift in front of you to shoulder height.",
         "Lower slowly and keep your ribs down."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "hack_squat",
@@ -1987,7 +2054,8 @@
       "cues": [
         "Take a long step and lower your back knee toward the floor.",
         "Keep your front heel down and push through it to step forward."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "step_up",
@@ -2004,7 +2072,8 @@
       "cues": [
         "Place your whole foot on the bench.",
         "Stand up using the front leg and lower slowly."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "reverse_lunge",
@@ -2021,7 +2090,8 @@
       "cues": [
         "Step back and lower your back knee toward the floor.",
         "Push through the front heel to return."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "glute_bridge",
@@ -2038,7 +2108,8 @@
       "cues": [
         "Lie on your back with knees bent and feet flat.",
         "Lift your hips until your body is straight and squeeze your glutes."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "single_leg_glute_bridge",
@@ -2055,7 +2126,8 @@
       "cues": [
         "Lift one leg straight and push through the other heel.",
         "Keep your hips level as you rise and lower."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "db_calf_raise",
@@ -2072,7 +2144,8 @@
       "cues": [
         "Hold a weight at your side and stand on the edge of a step if you can.",
         "Lower your heel for a stretch, then rise up on your toes."
-      ]
+      ],
+      "homeAlternatives": []
     },
     {
       "id": "incline_barbell_press",
@@ -2540,19 +2613,19 @@
         "Start with the bar at mid-thigh and a slight hinge.",
         "Stand up fast and pull the bar to your lower chest with high elbows."
       ],
-      "homeAlternatives": ["db_upright_row", "kb_shrug"]
+      "homeAlternatives": ["db_shrug", "kb_shrug"]
     },
     {
       "id": "farmer_carry",
       "name": "Farmer carry",
-      "focus": "push",
-      "primaryMuscles": ["upper_traps", "forearm_flexors", "abs"],
+      "focus": "pull",
+      "primaryMuscles": ["forearm_flexors", "upper_traps", "abs"],
       "equipment": ["dumbbell"],
       "kind": "compound",
       "incrementClass": "upper_compound",
       "location": "both",
       "fromOwnerRoutine": false,
-      "failureSetMode": "true",
+      "failureSetMode": "technical",
       "scheme": "load",
       "cues": [
         "Pick up heavy weights and stand tall with shoulders down.",
@@ -2847,24 +2920,6 @@
         "Pull the rope toward your face with elbows out wide, then return."
       ],
       "homeAlternatives": ["db_rear_delt_row", "band_face_pull"]
-    },
-    {
-      "id": "reverse_pec_deck",
-      "name": "Reverse pec deck",
-      "focus": "pull",
-      "primaryMuscles": ["rear_delts"],
-      "equipment": ["machine"],
-      "kind": "isolation",
-      "incrementClass": "isolation",
-      "location": "gym",
-      "fromOwnerRoutine": false,
-      "failureSetMode": "true",
-      "scheme": "load",
-      "cues": [
-        "Face the pad and set the handles at shoulder height.",
-        "Sweep your arms back until they line up with your body, then return."
-      ],
-      "homeAlternatives": ["band_reverse_fly", "db_rear_delt_fly"]
     },
     {
       "id": "incline_y_raise",
@@ -3474,7 +3529,7 @@
       "scheme": "reps",
       "cues": [
         "Kneel with your heels anchored under a bench or held by a partner.",
-        "Lower your body forward slowly, catch yourself with your hands, then push back up."
+        "Lower your body forward slowly, using your hands to catch and push yourself back up. Keep the range you can control."
       ],
       "homeAlternatives": []
     },
@@ -3584,7 +3639,7 @@
         "Face away from a low pulley with the rope between your legs.",
         "Hinge back, then drive your hips forward to stand tall."
       ],
-      "homeAlternatives": ["kb_swing", "band_pull_through"]
+      "homeAlternatives": ["band_pull_through", "db_hip_thrust"]
     },
     {
       "id": "db_hip_thrust",
@@ -4208,7 +4263,7 @@
       "incrementClass": "lower_compound",
       "location": "both",
       "fromOwnerRoutine": false,
-      "failureSetMode": "true",
+      "failureSetMode": "technical",
       "scheme": "load",
       "cues": [
         "Hold one heavy weight at your side.",
@@ -4289,24 +4344,6 @@
       "homeAlternatives": []
     },
     {
-      "id": "rack_pull",
-      "name": "Rack pull",
-      "focus": "core",
-      "primaryMuscles": ["back_extensors", "upper_back", "glutes"],
-      "equipment": ["barbell"],
-      "kind": "compound",
-      "incrementClass": "lower_compound",
-      "location": "gym",
-      "fromOwnerRoutine": false,
-      "failureSetMode": "technical",
-      "scheme": "load",
-      "cues": [
-        "Set the bar in a rack just below your knees.",
-        "Stand up with a flat back, then lower to the pins."
-      ],
-      "homeAlternatives": ["db_good_morning", "kb_deadlift"]
-    },
-    {
       "id": "prone_swimmer",
       "name": "Prone swimmer",
       "focus": "core",
@@ -4361,10 +4398,28 @@
       "homeAlternatives": []
     },
     {
+      "id": "bench_reverse_hyper",
+      "name": "Bench reverse hyper",
+      "focus": "core",
+      "primaryMuscles": ["back_extensors", "glutes"],
+      "equipment": ["bench"],
+      "kind": "isolation",
+      "incrementClass": "isolation",
+      "location": "both",
+      "fromOwnerRoutine": false,
+      "failureSetMode": "true",
+      "scheme": "reps",
+      "cues": [
+        "Lie chest down on a bench with your hips at the edge and hold the sides.",
+        "Lift both legs until they line up with your body, then lower slowly."
+      ],
+      "homeAlternatives": []
+    },
+    {
       "id": "band_good_morning",
       "name": "Band good morning",
-      "focus": "core",
-      "primaryMuscles": ["back_extensors", "hamstrings"],
+      "focus": "legs",
+      "primaryMuscles": ["hamstrings", "back_extensors"],
       "equipment": ["bands"],
       "kind": "compound",
       "incrementClass": "lower_compound",
@@ -4381,8 +4436,8 @@
     {
       "id": "bw_good_morning",
       "name": "Bodyweight good morning",
-      "focus": "core",
-      "primaryMuscles": ["back_extensors", "hamstrings"],
+      "focus": "legs",
+      "primaryMuscles": ["hamstrings", "back_extensors"],
       "equipment": ["bodyweight"],
       "kind": "compound",
       "incrementClass": "lower_compound",

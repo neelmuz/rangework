@@ -20,7 +20,7 @@ describe('seeds', () => {
     expect(seedStretches()).toHaveLength(45);
     expect(STRETCH_REGIONS).toHaveLength(7);
     expect(BANDS).toHaveLength(4);
-    expect(STRENGTH_EXERCISES).toHaveLength(254);
+    expect(STRENGTH_EXERCISES).toHaveLength(253);
     expect(Object.keys(LADDERS).sort()).toEqual([
       'dip',
       'hinge',
@@ -119,6 +119,24 @@ describe('strength catalog coverage', () => {
       expect(e.focus, e.id).toBe(subgroupOf(groupOf({ muscles: e.primaryMuscles })!));
       expect(['gym', 'home', 'both']).toContain(e.location);
     }
+  });
+
+  it('has unique names', () => {
+    const names = STRENGTH_EXERCISES.map((e) => e.name.toLowerCase());
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+
+  it('a home alternative works the same muscle group as its gym exercise', () => {
+    const byId = new Map(STRENGTH_EXERCISES.map((e) => [e.id, e]));
+    const off: string[] = [];
+    for (const e of STRENGTH_EXERCISES) {
+      const own = groupOf({ muscles: e.primaryMuscles });
+      for (const alt of e.homeAlternatives) {
+        const other = groupOf({ muscles: byId.get(alt)!.primaryMuscles });
+        if (other !== own) off.push(`${e.id} (${own}) -> ${alt} (${other})`);
+      }
+    }
+    expect(off).toEqual([]);
   });
 
   it('a gym-only exercise lists a home alternative that can be done at home', () => {

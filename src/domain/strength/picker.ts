@@ -102,6 +102,8 @@ export function pickExercises(input: PickInput): PickExercise[] {
       const pick = options.find(
         (c) =>
           c.location !== 'gym' &&
+          // With chosen groups, an alternative of another group would break the choice.
+          (!groups || inScope(c)) &&
           !hidden.has(c.id) &&
           !used.has(c.id) &&
           equipmentFits(c, available),
@@ -137,21 +139,30 @@ export function pickExercises(input: PickInput): PickExercise[] {
   const isolation = ranked.filter((e) => e.exercise.kind !== 'compound');
   const quota = Math.ceil(count / 2);
   const chosen: Entry[] = [];
+  const compoundsSoFar = () =>
+    chosen.filter((e) => e.exercise.kind === 'compound').length;
   if (input.groups) {
     // Cover each chosen group once. A compound is preferred until the quota is met.
     const groupOfEntry = (e: Entry) => groupOfMuscle(e.exercise.primaryMuscles[0]);
     for (const g of input.groups) {
       if (chosen.length >= count) break;
       const own = ranked.filter((e) => groupOfEntry(e) === g && !chosen.includes(e));
-      const compoundsSoFar = chosen.filter((e) => e.exercise.kind === 'compound').length;
       const pick =
-        (compoundsSoFar < quota && own.find((e) => e.exercise.kind === 'compound')) ||
+        (compoundsSoFar() < quota && own.find((e) => e.exercise.kind === 'compound')) ||
         own[0];
       if (pick) chosen.push(pick);
     }
+    // Coverage can fill the list with isolation moves. Trade one for an unused compound of
+    // the same group until the quota is met, so every group stays covered.
+    for (const c of compounds) {
+      if (compoundsSoFar() >= quota) break;
+      if (chosen.includes(c)) continue;
+      const at = chosen.findIndex(
+        (e) => e.exercise.kind !== 'compound' && groupOfEntry(e) === groupOfEntry(c),
+      );
+      if (at >= 0) chosen[at] = c;
+    }
   }
-  const compoundsSoFar = () =>
-    chosen.filter((e) => e.exercise.kind === 'compound').length;
   for (const e of compounds)
     if (compoundsSoFar() < quota && chosen.length < count && !chosen.includes(e))
       chosen.push(e);
@@ -174,16 +185,27 @@ export function pickExercises(input: PickInput): PickExercise[] {
 /** How many core moves a finisher adds. */
 export const FINISHER_COUNT = 2;
 
+/** The groups a finisher draws from. Lower back is left out: hinges do not belong at the end. */
+export const FINISHER_GROUPS: readonly MuscleGroupKey[] = ['abs', 'obliques'];
+
 /**
- * A short core finisher: up to `count` core exercises that are not already in the session,
- * picked the same way as a core session.
+ * A short core finisher: up to `count` abs and oblique moves that are not already in the
+ * session. Isolation moves come first, and barbell compounds are never used.
  */
 export function pickFinisher(
   input: Omit<PickInput, 'focus' | 'groups' | 'count'>,
   exclude: ReadonlySet<string>,
   count = FINISHER_COUNT,
 ): PickExercise[] {
-  return pickExercises({ ...input, focus: 'core', count: count + exclude.size })
-    .filter((e) => !exclude.has(e.id))
-    .slice(0, count);
+  const all = pickExercises({
+    ...input,
+    focus: 'core',
+    groups: FINISHER_GROUPS,
+    count: input.catalog.length,
+  }).filter(
+    (e) =>
+      !exclude.has(e.id) && !(e.kind === 'compound' && e.equipment.includes('barbell')),
+  );
+  const isolation = all.filter((e) => e.kind !== 'compound');
+  return [...isolation, ...all.filter((e) => e.kind === 'compound')].slice(0, count);
 }

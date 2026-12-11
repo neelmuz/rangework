@@ -74,7 +74,7 @@ export function LiftScreen() {
   // The default groups are the whole focus, so the focus alone decides the picks.
   const customGroups = sameGroups(groups, defaultGroups) ? undefined : groups;
   const withFinisher = finisher && focus !== 'core';
-  const key = `${location}|${focus}|${groups.join(',')}|${withFinisher}`;
+  const key = `${location}|${focus}|${[...groups].sort().join(',')}|${withFinisher}`;
   const active = activeSession(data.sessions);
 
   const catalog = catalogOf(data.custom);
@@ -165,7 +165,7 @@ export function LiftScreen() {
     }
   }
 
-  const emptyHome = location === 'home' && planned.length === 0;
+  const emptyHome = location === 'home' && groups.length > 0 && planned.length === 0;
 
   return (
     <div className={layout.page}>
