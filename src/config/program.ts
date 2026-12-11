@@ -59,3 +59,17 @@ export const BODYWEIGHT = {
 
 /** Bar weight when a barbell exercise has no lighter load, by logging unit. */
 export const BAR_WEIGHT = { lb: 45, kg: 20 } as const;
+
+/** The bars the user can say they use. "none" means loads start at one increment. */
+export const BAR_KINDS = ['standard', 'light', 'training', 'none'] as const;
+export type BarKind = (typeof BAR_KINDS)[number];
+
+export const BAR_LOADS: Record<BarKind, { lb: number; kg: number; label: string }> = {
+  standard: { ...BAR_WEIGHT, label: 'Standard' },
+  light: { lb: 35, kg: 15, label: 'Light' },
+  training: { lb: 15, kg: 10, label: 'Training' },
+  none: { lb: 0, kg: 0, label: 'No bar' },
+};
+
+/** The step of the starting load and shared weight boxes, by logging unit. */
+export const START_STEP = { lb: 5, kg: 2.5 } as const;

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isISODate } from '../domain/dates';
 import { ACCENTS } from '../config/app';
-import { DEFAULT_PROGRAM } from '../config/program';
+import { BAR_KINDS, DEFAULT_PROGRAM } from '../config/program';
 import { DEFAULT_INCREMENTS, INCREMENT_CLASSES, KG_PER_LB } from '../domain/units';
 
 export const SCHEMA_VERSION = 1;
@@ -123,6 +123,8 @@ export const settingsSchema = z.object({
   vibration: z.boolean(),
   /** One weight box per exercise sets every working set. Old rows and backups read as on. */
   sameLoadAllSets: z.boolean().default(true),
+  /** The bar used for barbell lifts. Old rows and backups read as a standard bar. */
+  bar: z.enum(BAR_KINDS).default('standard'),
   stretchWarmupSec: z.number().int().min(0).max(600).default(300),
   defaultHoldSec: z.number().int().min(5).max(600).default(30),
   backupReminderDays: z.union([z.literal(0), z.literal(14), z.literal(30)]).default(14),

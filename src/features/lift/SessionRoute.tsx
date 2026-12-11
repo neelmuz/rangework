@@ -14,7 +14,8 @@ import {
 import { catalogOf, detailsOf, engineContext } from '../../data/liftContext';
 import { LADDERS } from '../../data/seed';
 import type { LiftSet, LiftSession } from '../../data/schemas';
-import { exerciseIncrement, lightestLoad } from '../../domain/strength/increments';
+import { barWeight, exerciseIncrement } from '../../domain/strength/increments';
+import { START_STEP } from '../../config/program';
 import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { ChoiceChips } from '../../ui/Chips';
@@ -139,11 +140,16 @@ function Logger({
           planToPrescription(plan, entry.exerciseId, warmups),
         );
         const increment = exerciseIncrement(exercise, ctx);
-        const lightest = lightestLoad(exercise, ctx);
+        // The weight box moves in small steps, whatever the progression jump is.
+        const boxStep = Math.min(increment, START_STEP[plan.unit]);
+        const bar = exercise.equipment.includes('barbell')
+          ? barWeight({ bar: ctx.bar, unit: plan.unit })
+          : 0;
         const ladder = exercise.ladder ? LADDERS[exercise.ladder] : undefined;
         const working = mine.filter((s) => s.kind === 'working');
         const anyDone = mine.some((s) => s.done && s.kind !== 'warmup');
         const firstWork = working[0];
+        const boxValue = (working.find((s) => !s.done) ?? firstWork)?.load ?? 0;
         let w = 0;
         let u = 0;
         const label = (s: LiftSet) => {
@@ -181,19 +187,19 @@ function Logger({
                 </span>
                 <Stepper
                   label={`${details[entry.exerciseId]?.name} ${plan.needsStart || !shared ? 'starting load' : 'weight for all sets'}`}
-                  value={(working.find((s) => !s.done) ?? firstWork)?.load ?? 0}
+                  value={boxValue}
                   min={0}
                   max={2000}
-                  step={increment}
+                  step={boxStep}
                   format={(v) => formatWeight(v, plan.unit)}
                   entry={{ unit: plan.unit }}
-                  onChange={(v) =>
-                    edits.setLoadAll(
-                      entry.exerciseId,
-                      v > 0 && v < lightest ? lightest : v,
-                    )
-                  }
+                  onChange={(v) => edits.setLoadAll(entry.exerciseId, v)}
                 />
+                {boxValue > 0 && boxValue < bar ? (
+                  <p className={layout.hint}>
+                    {`This is less than the ${formatWeight(bar, plan.unit)} bar. Change the bar in Settings, Units and lift logging.`}
+                  </p>
+                ) : null}
                 <p className={layout.hint}>
                   {plan.needsStart
                     ? 'Pick a load you judge easy for the first set.'

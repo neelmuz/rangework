@@ -1,5 +1,5 @@
 import type { WeightUnit } from '../../config/app';
-import { BAR_WEIGHT } from '../../config/program';
+import { BAR_LOADS, type BarKind } from '../../config/program';
 import { convertWeight, incrementFor, type Increments } from '../units';
 
 /** The parts of an exercise that decide its load jump. */
@@ -14,6 +14,8 @@ export interface IncrementContext {
   /** The unit loads are logged in. */
   unit: WeightUnit;
   equipment?: { unit?: WeightUnit; dumbbellStep?: number };
+  /** The bar the user trains with. Missing means a standard bar. */
+  bar?: BarKind;
 }
 
 const CLASSES = ['lower_compound', 'upper_compound', 'isolation'] as const;
@@ -45,11 +47,16 @@ export function exerciseIncrement(
   return incrementFor(asClass(exercise.incrementClass), ctx.increments, ctx.unit);
 }
 
+/** The weight of the user's bar in the logging unit. 0 when they set no bar. */
+export const barWeight = (ctx: Pick<IncrementContext, 'bar' | 'unit'>): number =>
+  BAR_LOADS[ctx.bar ?? 'standard'][ctx.unit];
+
 /**
  * The lightest load for an exercise. A barbell exercise starts at the empty bar. Anything
- * else starts at one increment.
+ * else, or a barbell with no bar set, starts at one increment.
  */
 export function lightestLoad(exercise: IncrementExercise, ctx: IncrementContext): number {
-  if (exercise.equipment.includes('barbell')) return BAR_WEIGHT[ctx.unit];
+  const bar = barWeight(ctx);
+  if (exercise.equipment.includes('barbell') && bar > 0) return bar;
   return exerciseIncrement(exercise, ctx);
 }

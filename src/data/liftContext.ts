@@ -181,6 +181,7 @@ export function engineContext(
     increments: settings.increments,
     unit: settings.units,
     weekStart: settings.weekStart,
+    bar: settings.bar,
     ladders: LADDERS,
     equipment: {
       unit: profile.equipment.unit,

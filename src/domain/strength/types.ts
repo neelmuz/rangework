@@ -1,5 +1,5 @@
 import type { WeekStart, WeightUnit } from '../../config/app';
-import type { ProgramConfig } from '../../config/program';
+import type { BarKind, ProgramConfig } from '../../config/program';
 import type { Increments } from '../units';
 import type { Scheme } from './program';
 
@@ -56,6 +56,8 @@ export interface EngineContext {
   /** The unit loads are logged in. */
   unit: WeightUnit;
   equipment?: { unit?: WeightUnit; dumbbellStep?: number };
+  /** The bar the user trains with. Missing means a standard bar. */
+  bar?: BarKind;
   weekStart: WeekStart;
   ladders: Ladders;
 }

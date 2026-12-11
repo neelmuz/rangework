@@ -5,7 +5,7 @@ import { App } from '../../App';
 import { db } from '../../data/db';
 import { getActiveSession } from '../../data/lift';
 import { saveSettings } from '../../data/repos';
-import { onboard } from '../../test/liftHelpers';
+import { beginSession, onboard } from '../../test/liftHelpers';
 
 function renderAt(path = '/lift') {
   return render(
@@ -361,5 +361,52 @@ describe('same weight for every set', () => {
       expect(within(chest).getAllByText('100 lb').length).toBeGreaterThan(1),
     );
     expect(within(chest).getByRole('group', { name: /Set 1 load/ })).toBeInTheDocument();
+  });
+});
+
+describe('the starting load box (Phase 13)', () => {
+  async function openSquat() {
+    const session = await beginSession({ ids: ['squat'], focus: 'legs' });
+    renderAt(`/lift/session/${session.id}`);
+    return screen.findByRole('region', { name: 'Squat' });
+  }
+
+  it('steps by 5 lb from 0 and does not snap to the bar', async () => {
+    const squat = await openSquat();
+    fireEvent.click(
+      within(squat).getByRole('button', { name: 'Increase Squat starting load' }),
+    );
+    await waitFor(() =>
+      expect(
+        within(squat).getByRole('button', { name: /starting load: 5 lb/ }),
+      ).toBeInTheDocument(),
+    );
+    expect(within(squat).getByText(/less than the 45 lb bar/)).toBeInTheDocument();
+    fireEvent.click(
+      within(squat).getByRole('button', { name: 'Increase Squat starting load' }),
+    );
+    await waitFor(() =>
+      expect(
+        within(squat).getByRole('button', { name: /starting load: 10 lb/ }),
+      ).toBeInTheDocument(),
+    );
+  });
+
+  it('takes a typed load such as 62.5', async () => {
+    const squat = await openSquat();
+    await typeValue(squat, /starting load: .*Tap to type/, '62.5');
+    await waitFor(() =>
+      expect(
+        within(squat).getByRole('button', { name: /starting load: 62.5 lb/ }),
+      ).toBeInTheDocument(),
+    );
+    expect(within(squat).queryByText(/less than the/)).toBeNull();
+  });
+
+  it('uses the bar set in Settings for the note', async () => {
+    await saveSettings({ bar: 'light' });
+    const squat = await openSquat();
+    await typeValue(squat, /starting load: .*Tap to type/, '30');
+    expect(await within(squat).findByText(/less than the 35 lb bar/)).toBeInTheDocument();
   });
 });

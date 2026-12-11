@@ -1,5 +1,5 @@
 import { DEFAULT_INCREMENTS, type Increments } from '../domain/units';
-import { DEFAULT_PROGRAM, type ProgramConfig } from './program';
+import { DEFAULT_PROGRAM, type BarKind, type ProgramConfig } from './program';
 
 export const APP_NAME = 'Rangework';
 export const APP_SHORT_NAME = 'Rangework';
@@ -26,6 +26,8 @@ export interface Settings {
   sound: boolean;
   vibration: boolean;
   sameLoadAllSets: boolean;
+  /** The bar used for barbell lifts. */
+  bar: BarKind;
   /** Seconds of easy movement before the first stretch. */
   stretchWarmupSec: number;
   /** Hold time for a new stretch. */
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   vibration: true,
   sameLoadAllSets: true,
+  bar: 'standard',
   stretchWarmupSec: 300,
   defaultHoldSec: 30,
   backupReminderDays: 14,

@@ -3,6 +3,7 @@ import {
   INCREMENT_CLASSES,
   type IncrementClass,
 } from '../../domain/units';
+import { BAR_KINDS, BAR_LOADS } from '../../config/program';
 import { ACCENTS, type Accent } from '../../config/app';
 import { saveSettings, updateProfile } from '../../data/repos';
 import { ChoiceChips } from '../../ui/Chips';
@@ -114,6 +115,20 @@ export function UnitsSettings() {
           Enter the weight once for each exercise. It applies to every set not marked
           done. Warm-ups keep their own weights. Turn this off to set each set's weight.
         </p>
+        <Field label="Bar weight" hint="Barbell lifts start from the empty bar.">
+          <ChoiceChips
+            label="Bar weight"
+            value={settings.bar}
+            onChange={(bar) => saveSettings({ bar })}
+            options={BAR_KINDS.map((k) => ({
+              value: k,
+              label:
+                k === 'none'
+                  ? BAR_LOADS[k].label
+                  : `${BAR_LOADS[k].label} ${BAR_LOADS[k][units]} ${units}`,
+            }))}
+          />
+        </Field>
       </Section>
       <Section title={`Load increments (${units})`}>
         {INCREMENT_CLASSES.map((cls) => {
