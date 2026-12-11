@@ -13,11 +13,11 @@ Done when (SPEC_V3):
 - Bee icon: met (13g, files and manifest unchanged)
 - 6 color presets with palette test: met (presets.test.ts, axe e2e 28 of 28 across presets and themes)
 - Paired stretch: met (13j, domain and component tests). Week rebalance: met (13k, queue.test.ts, paired.test.tsx)
-- Injury flags: storage met (13l), logic unmet (13m), UI unmet (13n)
+- Injury flags: storage met (13l), logic met (13m, injury.test.ts), UI unmet (13n)
 - Compaction after 12 months: unmet (13o)
 - check and e2e pass, axe per preset: unverified (13p)
 
-This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance (+ fixes a0656e9), 13l storage v2. Check 1423 tests pass.
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance (+ fixes a0656e9), 13l storage v2 (+ fixes 9c962dd), 13m injury logic. Check 1441 tests pass.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
 - picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
 - LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
@@ -50,5 +50,5 @@ Dead ends:
 
 Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
 
-Next step: 13m injury logic (src/domain/injury.ts, picker.ts, routine.ts).
+Next step: 13n injury UI. It must also read flags into lift pickInput (injured), stretch generateRoutine and generatePairedRoutine (injured), show LIFT_SCALED_NOTE and the stretch easy text on kept items, and apply scaledLoad to a kept lift.
 Open questions: none.

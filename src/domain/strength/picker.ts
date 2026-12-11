@@ -28,6 +28,11 @@ export interface PickInput {
   equipmentKeys?: readonly string[];
   favorites?: ReadonlySet<string>;
   hidden?: ReadonlySet<string>;
+  /**
+   * Flagged exercises. Each is left out when another exercise of its muscle group is in the
+   * pool, and kept (to be scaled) when it is the only one.
+   */
+  injured?: ReadonlySet<string>;
   /** The latest date each exercise was done, as YYYY-MM-DD. */
   lastDone: Readonly<Record<string, string>>;
 }
@@ -52,6 +57,16 @@ interface Entry {
 }
 
 const newest = (dates: string[]) => dates.reduce((a, b) => (b > a ? b : a), '');
+
+/** Drops flagged entries that have an unflagged entry of the same muscle group in the pool. */
+function withoutInjured(pool: Entry[], injured: ReadonlySet<string> | undefined): Entry[] {
+  if (!injured || injured.size === 0) return pool;
+  const groupOfEntry = (e: Entry) => groupOfMuscle(e.exercise.primaryMuscles[0]);
+  const healthy = new Set(
+    pool.filter((e) => !injured.has(e.exercise.id)).map(groupOfEntry),
+  );
+  return pool.filter((e) => !injured.has(e.exercise.id) || !healthy.has(groupOfEntry(e)));
+}
 
 /**
  * Proposes exercises for a session (SPEC 7.1, TRAINING_RULES 4.1 and 6.4).
@@ -127,6 +142,8 @@ export function pickExercises(input: PickInput): PickExercise[] {
       pool.push({ exercise: e, recency: done(e.id), order: order.get(e.id)! });
     }
   }
+
+  pool = withoutInjured(pool, input.injured);
 
   const ranked = [...pool].sort(
     (a, b) =>

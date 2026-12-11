@@ -62,6 +62,8 @@ export interface GenerateInput {
   /** The region's four pools, one per band. Each lists stretch ids. */
   pools: ReadonlyArray<ReadonlyArray<string>>;
   exercises: ExerciseLookup;
+  /** Flagged stretch ids. They are swapped out when the region has others. */
+  injured?: ReadonlySet<string>;
 }
 
 function rowFor(
@@ -84,10 +86,18 @@ export function pickIds(
   pools: ReadonlyArray<ReadonlyArray<string>>,
   band: number,
   count: number,
+  injured: ReadonlySet<string> = new Set(),
 ): string[] {
   const ids: string[] = [];
   const order = [band, ...[band - 1, band - 2, band - 3].filter((b) => b >= 0)];
   for (let b = band + 1; b <= 3; b++) order.push(b);
+  for (const b of order) {
+    for (const id of pools[b] ?? []) {
+      if (ids.length >= count) return ids;
+      if (!ids.includes(id) && !injured.has(id)) ids.push(id);
+    }
+  }
+  // Flagged stretches come back only when the region has too few others. They show softer cues.
   for (const b of order) {
     for (const id of pools[b] ?? []) {
       if (ids.length >= count) return ids;
@@ -104,7 +114,7 @@ export function pickIds(
  */
 export function generateRoutine(input: GenerateInput): RoutineRow[] {
   const band = Math.max(0, Math.min(3, input.band));
-  const ids = pickIds(input.pools, band, stretchCountFor(input.minutes));
+  const ids = pickIds(input.pools, band, stretchCountFor(input.minutes), input.injured);
   const rows = ids.map((id) => {
     const ex = input.exercises[id];
     const secs =
@@ -149,19 +159,23 @@ export interface PairedInput {
   /** The user's band, 0 to 3, for a region. */
   bandOf: (region: number) => number;
   exercises: ExerciseLookup;
+  /** Flagged stretch ids. They are used only when no other stretch covers the groups. */
+  injured?: ReadonlySet<string>;
 }
 
 /**
  * A cool-down for the muscles a lift worked. Picks stretches one at a time. Each pick covers
- * the most lift groups that are still uncovered, then the most lift groups overall, then the
- * level closest to the user's band for that stretch's region, then the id. Once every group is
- * covered, the next picks take the stretches that hit the most lift groups. Dynamic stretches
- * are left out. Holds follow the band, then are trimmed to the session length.
+ * the most lift groups that are still uncovered. Ties go to an unflagged stretch, so a flagged
+ * one stays only when nothing else covers the same groups. Then come the most lift groups
+ * overall, the level closest to the user's band for that stretch's region, and the id. Once
+ * every group is covered, the next picks take the stretches that hit the most lift groups.
+ * Dynamic stretches are left out. Holds follow the band, then are trimmed to the session length.
  */
 export function generatePairedRoutine(input: PairedInput): RoutineRow[] {
   const wanted = new Set(input.groups);
   const covered = new Set<string>();
   const chosen: PairCandidate[] = [];
+  const injured = input.injured ?? new Set<string>();
   const pool = input.candidates.filter(
     (c) => input.exercises[c.id]?.kind === 'Hold' && c.muscles.some((m) => wanted.has(m)),
   );
@@ -174,7 +188,8 @@ export function generatePairedRoutine(input: PairedInput): RoutineRow[] {
       const hits = c.muscles.filter((m) => wanted.has(m));
       const fresh = hits.filter((m) => !covered.has(m)).length;
       const gap = Math.abs(c.level - clampBand(input.bandOf(c.region)));
-      const key = [fresh, hits.length, -gap];
+      // A flagged stretch loses to an unflagged one that covers the same new groups.
+      const key = [fresh, injured.has(c.id) ? 0 : 1, hits.length, -gap];
       const better =
         best === undefined ||
         compareKeys(key, bestKey) > 0 ||
