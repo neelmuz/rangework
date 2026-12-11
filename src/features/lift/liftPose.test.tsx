@@ -28,6 +28,41 @@ describe('lift figures', () => {
     }
   });
 
+  it('maps named lifts to the right pattern', () => {
+    const cases: [string, string][] = [
+      ['rear_delt_fly', 'rearfly'], ['db_rear_delt_fly', 'rearfly'], ['band_reverse_fly', 'rearfly'],
+      ['cable_fly', 'fly'], ['low_cable_fly', 'fly'], ['band_fly', 'fly'], ['pec_deck', 'fly'],
+      ['db_fly', 'bench'], ['incline_db_press', 'incline'], ['incline_barbell_press', 'incline'],
+      ['incline_db_curl', 'curl'], ['db_incline_shrug', 'shrug'], ['incline_y_raise', 'ohp'],
+      ['squat', 'squat'], ['deadlift', 'hinge'], ['lat_pulldown', 'pulldown'], ['dead_bug', 'legraise'],
+    ];
+    for (const [id, want] of cases) {
+      const e = STRENGTH_EXERCISES.find((x) => x.id === id);
+      expect(e, id).toBeDefined();
+      expect(moveIdFor(e!), id).toBe(want);
+    }
+  });
+
+  it('reaches every pattern from some lift', () => {
+    const used = new Set(STRENGTH_EXERCISES.map(moveIdFor));
+    for (const id of MOVE_IDS) expect(used.has(id), id).toBe(true);
+  });
+
+  it('matches a custom lift by its name, not its random id', () => {
+    const custom = { id: 'custom-leg-press-ab12', name: 'Leg press', custom: true, primaryMuscles: ['quads'] };
+    expect(moveIdFor(custom)).toBe('legpress');
+    expect(moveIdFor({ ...custom, id: 'custom-curl-dip1', name: 'Sled push', primaryMuscles: ['quads'] })).toBe('squat');
+  });
+
+  it('draws cable and band lines only for those lifts', () => {
+    const draw = (equipment: string[]) =>
+      renderToStaticMarkup(<LiftGuide move="pushdown" name="x" equipment={equipment} />);
+    expect(draw(['cable'])).toContain('<line');
+    expect(draw(['bands'])).toContain('stroke-dasharray');
+    expect(draw(['dumbbell'])).not.toContain('stroke-dasharray');
+    expect(draw(['machine'])).not.toContain('<line');
+  });
+
   it('solves limbs with the bone lengths', () => {
     const [r, m, t] = solveLimb([0, 0], [0, 60], 40, 38, 'f');
     expect(Math.hypot(m[0] - r[0], m[1] - r[1])).toBeCloseTo(40, 0);

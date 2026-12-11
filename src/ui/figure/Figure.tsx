@@ -9,7 +9,7 @@ import type { Pose, Pt } from './types';
 const NEAR = 'var(--green)';
 /** A thin edge in the page tone, so a limb in front of the body stays visible. */
 const OUTLINE = 'var(--fill-soft)';
-const FAR = 'color-mix(in srgb, var(--green) 52%, var(--card))';
+const FAR = 'color-mix(in srgb, var(--green) 80%, var(--card))';
 
 /** A tapered segment from a to b with round ends. */
 function Segment({ a, b, wa, wb }: { a: Pt; b: Pt; wa: number; wb: number }) {

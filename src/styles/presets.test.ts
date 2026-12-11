@@ -88,6 +88,10 @@ describe.each(PRESET_IDS)('preset %s', (id) => {
       expect(contrast(t.seriesStretch, s.card)).toBeGreaterThanOrEqual(3);
     });
 
+    it('keeps the far limb of a figure at 3:1 against its panel', () => {
+      expect(contrast(mix(s.green, s.card, 0.8), s.fillSoft)).toBeGreaterThanOrEqual(3);
+    });
+
     it('keeps text readable on the lift and stretch washes', () => {
       for (const series of [t.seriesLift, t.seriesStretch]) {
         const wash = mix(series, t.card, 0.1);

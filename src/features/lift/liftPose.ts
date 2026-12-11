@@ -253,11 +253,11 @@ export const MOVES = {
       elbow: 'd',
     }),
     b: mk({
-      s: [148, 36],
-      p: [148, 90],
-      hands: [[148, 88]],
+      s: [148, 48],
+      p: [148, 102],
+      hands: [[148, 100]],
       feet: [
-        [166, 130],
+        [166, 142],
         [148, 164],
       ],
       knee: 'f',
@@ -652,6 +652,9 @@ export function moveOf(id: MoveId): Move {
 
 interface Liftlike {
   id: string;
+  /** Custom lifts have a random id suffix, so their name is matched instead. */
+  name?: string;
+  custom?: boolean;
   primaryMuscles: readonly string[];
 }
 
@@ -667,10 +670,11 @@ const RULES: [RegExp, MoveId][] = [
   [/swing/, 'swing'],
   [/good_morning/, 'goodmorning'],
   [/step_up/, 'stepup'],
-  [/bulgarian|split_squat|reverse_lunge|walking_lunge|rear_foot/, 'splitsquat'],
+  [/bulgarian|split_squat|rear_foot/, 'splitsquat'],
   [/lateral_lunge|cossack|lateral_walk|hip_abduction|hip_adduction|band_adduction|cable_adduction|sumo_goblet/, 'lateralwalk'],
   [/side_lying|copenhagen|side_plank/, 'sidelying'],
-  [/fire_hydrant|bird_dog|glute_kickback|dead_bug/, 'quadruped'],
+  [/fire_hydrant|bird_dog|glute_kickback/, 'quadruped'],
+  [/dead_bug/, 'legraise'],
   [/lunge/, 'lunge'],
   [/goblet|sissy|cyclist/, 'goblet'],
   [/leg_press|hack_squat|calf_press|wide_leg/, 'legpress'],
@@ -690,8 +694,10 @@ const RULES: [RegExp, MoveId][] = [
   [/skull|tate/, 'skull'],
   [/pullover/, 'pullover'],
   [/floor_press/, 'floorpress'],
-  [/incline/, 'incline'],
-  [/pec_deck|_fly|squeeze_press|chest_press|bench|decline/, 'bench'],
+  [/rear_delt|reverse_fly|reverse_crossover|reverse_pec/, 'rearfly'],
+  [/incline.*press|machine_incline/, 'incline'],
+  [/cable_fly|band_fly|pec_deck/, 'fly'],
+  [/_fly|squeeze_press|chest_press|bench|decline/, 'bench'],
   [/arnold|overhead_press|shoulder_press|ohp|landmine_press|kb_press|y_raise/, 'ohp'],
   [/overhead_(triceps|extension)/, 'overheadtri'],
   [/pushdown/, 'pushdown'],
@@ -701,7 +707,6 @@ const RULES: [RegExp, MoveId][] = [
   [/front_raise/, 'frontraise'],
   [/lateral_raise/, 'lateral'],
   [/face_pull|pull_apart/, 'facepull'],
-  [/rear_delt|reverse_fly|reverse_crossover/, 'rearfly'],
   [/straight_arm/, 'straightarm'],
   [/pulldown/, 'pulldown'],
   [/seated_cable_row|single_arm_cable_row|machine_high_row|band_row|row_lat|row_upper/, 'seatedrow'],
@@ -737,6 +742,8 @@ const BY_MUSCLE: Record<string, MoveId> = {
 
 /** The movement pattern that draws a lift. Every lift gets one. */
 export function moveIdFor(e: Liftlike): MoveId {
-  for (const [re, id] of RULES) if (re.test(e.id)) return id;
+  const key =
+    e.custom && e.name ? e.name.toLowerCase().replace(/[^a-z0-9]+/g, '_') : e.id;
+  for (const [re, id] of RULES) if (re.test(key)) return id;
   return BY_MUSCLE[e.primaryMuscles[0] ?? ''] ?? 'squat';
 }

@@ -30,13 +30,24 @@ function Gear({ move, pose, equipment }: { move: Move; pose: Pose; equipment: re
   const items = [];
   if (weight && move.load === 'hands') {
     const near = hand(pose.arms[pose.arms.length - 1]!);
+    const far = hand(pose.arms[0]!);
+    if (weight === 'barbell') {
+      // A bar between the hands, with a plate at the near end.
+      items.push(
+        <line key="bar" x1={far[0]} y1={far[1]} x2={near[0]} y2={near[1]} stroke="var(--ink)" strokeWidth={4} strokeLinecap="round" />,
+      );
+    } else if (Math.hypot(far[0] - near[0], far[1] - near[1]) > 1) {
+      items.push(
+        <circle key="wf" cx={far[0]} cy={far[1]} r={WEIGHT_R[weight]! - 1} fill="var(--ink)" fillOpacity={0.6} stroke="var(--card)" strokeWidth={2} />,
+      );
+    }
     items.push(
       <circle key="w" cx={near[0]} cy={near[1]} r={WEIGHT_R[weight]} fill="var(--ink)" stroke="var(--card)" strokeWidth={2} />,
     );
   }
   if (weight && move.load === 'hips') {
     items.push(
-      <circle key="w" cx={pose.p[0]} cy={pose.p[1] - 16} r={WEIGHT_R[weight]} fill="var(--ink)" stroke="var(--card)" strokeWidth={2} />,
+      <circle key="w" cx={pose.p[0]} cy={pose.p[1] - 8} r={WEIGHT_R[weight]} fill="var(--ink)" stroke="var(--card)" strokeWidth={2} />,
     );
   }
   const line = equipment.includes('cable') || equipment.includes('bands');

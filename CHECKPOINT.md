@@ -55,5 +55,7 @@ Dead ends:
 
 Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
 
-Next step: owner runs `! git push`, then checks startup speed on the phone. Reviewer on 13p pending.
+Next step: owner runs `! git push` for Phase 14, checks the presets, the library and back twice on the phone, and names figures that look wrong.
 Open questions: none.
+
+Phase 14 (14a to 14g) is committed locally. Check 1529 tests, e2e 52 of 52.

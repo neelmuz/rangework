@@ -139,4 +139,9 @@ test('no serious accessibility findings on the exercise library and a how-to', a
   await page.getByRole('button', { name: /^How to: / }).first().click();
   await expect(page.getByRole('img', { name: /start and finish positions/ })).toBeVisible();
   await scan(page, 'Lift start with a how-to open');
+  await page.getByRole('button', { name: 'Start session' }).click();
+  const card = page.getByRole('region').first();
+  await card.getByRole('button', { name: /^How to: / }).click();
+  await expect(card.getByRole('img', { name: /start and finish positions/ })).toBeVisible();
+  await scan(page, 'Session card with a how-to open');
 });

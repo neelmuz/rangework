@@ -4,6 +4,19 @@ Next: **no phase is pending.** Phase 13 is built and committed (see its section)
 
 ## Completed phases
 
+### Phase 14: whole-page presets, exercise search and how-to, new figures, back twice to exit
+
+Why: after Phase 13 the owner reported that presets only colored the buttons, the add-exercise sheet had no search, lifts had no how-to, and the stretch figures looked childish.
+
+- 14a: presets now set paper, card, line, ink, muted, fill and shadow. `scripts/make-preset-css.mjs` writes the preset blocks of `tokens.css` from `presets.ts`. The two lift and stretch washes derive from the chart colors with color-mix. `theme-color` follows the page.
+- 14b: `SearchField` and `matchesQuery` in `src/ui`. Used by the add sheet, the swap sheet's muscle list and the library.
+- 14c: cues for the 38 lifts that had none. A seed test needs 2 or more per lift.
+- 14d: one renderer, `src/ui/figure/Figure.tsx`, for stretches and lifts. Lift patterns are in `features/lift/liftPose.ts` (about 50, solved from hand, foot, shoulder and hip points). `moveIdFor` maps a lift id, or a custom lift's name, to a pattern.
+- 14e: `/lift/library`, `HowTo` toggle, `LiftGuide`.
+- 14f: `useBackToExit`. A base history entry sits under the app. Tab bar links replace their entry. Only in the installed app.
+- Verified: check 1529 tests, e2e 52 of 52 (one offline run failed once under load and passed on rerun).
+- Not verified: back twice to exit on a real phone, and every lift figure by eye. Several patterns are shared, for example the leg press and dip variants. The owner names any that look wrong.
+
 ### Phase 13: bigger library, presets, paired stretch, injuries, compaction
 
 Spec: `docs/SPEC_V3.md`. Sub-phases 13a to 13p, each committed with a reviewer-fix commit.

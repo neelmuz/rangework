@@ -29,7 +29,9 @@ When an update is ready, the app shows "Update ready" with a Reload button. It n
 - With both tracks on, stretch goes on lift days first.
 - Lift start screen: Swap shows similar exercises. "Work a different muscle" lets you trade, for example, a triceps slot for a shoulder one. A swap affects that session only.
 - Lift start screen: muscle chips pick which muscles to work, and a switch adds a core finisher. Start loads move in 5 lb or 2.5 kg steps and can be typed. In a running session, Swap replaces an exercise until it has a done set.
-- Settings > Appearance has six color presets in light and dark.
+- Settings > Appearance has six color presets in light and dark. A preset changes the page, cards, text and charts, not only the buttons.
+- Lift > Exercise library lists every exercise with a picture, cues, muscles and equipment. A "How to" button on the start list, the add sheet and each session card opens the same picture. The add and swap sheets have a search box.
+- In the installed app, press back once on the first screen to see "Press back again to exit". A second press within 2 seconds leaves.
 - Stretch has a "Match today’s lift" region that picks stretches for the muscles you lifted. Stretch-only days then suggest regions the pairing has not covered that week.
 - Tick "Injury: can’t do this" on an exercise (Settings > Exercises) or a stretch. Plans swap it out, or keep it with an easier note. Settings > Injuries lists flags with a review date. Today asks how it feels once the date passes.
 - Lift sets older than a year are rolled into one summary per exercise per session when the app is idle. Records and charts do not change. An old CSV export holds working sets only, in kg.
