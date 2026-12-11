@@ -113,7 +113,7 @@ describe('settings', () => {
     expect(names).toEqual([
       'Tracks',
       'Appearance',
-      'Units and increments',
+      'Units and lift logging',
       'Goals and schedule',
       'Stretch',
       'Program',

@@ -2,6 +2,7 @@ import { db } from './db';
 import {
   checkCustomStretch,
   deleteCustomStretch,
+  deleteStretchSession,
   recordSession,
   resetRoutine,
   saveCustomStretch,
@@ -273,5 +274,27 @@ describe('feedback from an imported Kick Range file', () => {
     });
     await saveFeedback(input);
     expect(await db.stretchFeedback.count()).toBe(2);
+  });
+});
+
+describe('deleting a stretch session', () => {
+  it('removes the session and leaves feedback alone', async () => {
+    const row = await recordSession({
+      date: '2026-12-08',
+      region: 3,
+      quick: false,
+      rows: [],
+      durationSec: 600,
+    });
+    await saveFeedback({
+      week: 1,
+      region: 3,
+      rating: 'right',
+      pain: false,
+      date: '2026-12-08',
+    });
+    await deleteStretchSession(row.id);
+    expect(await db.stretchSessions.get(row.id)).toBeUndefined();
+    expect(await db.stretchFeedback.count()).toBe(1);
   });
 });

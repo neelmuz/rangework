@@ -63,6 +63,22 @@ for (const theme of ['light', 'dark'] as const) {
       page.getByRole('button', { name: /^Mark done, / }).first(),
     ).toBeVisible();
     await scan(page, 'Active lift session');
+    await page.getByRole('button', { name: 'Discard session' }).click();
+    await expect(
+      page.getByRole('dialog', { name: 'Discard this session?' }),
+    ).toBeVisible();
+    await scan(page, 'Discard sheet');
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: 'Back to lift' }).click();
+    await tab(page, 'Progress').click();
+    await page.getByRole('radio', { name: 'Log' }).click();
+    await expect(page.getByText(/No sessions logged yet/)).toBeVisible();
+    await scan(page, 'Progress log');
+    await tab(page, 'Settings').click();
+    await page.getByRole('link', { name: 'About' }).click();
+    await page.getByRole('button', { name: 'Run speed check' }).click();
+    await expect(page.getByText(/^Single write:/)).toBeVisible();
+    await scan(page, 'Speed check');
     await context.close();
   });
 }

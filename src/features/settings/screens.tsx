@@ -95,7 +95,7 @@ export function UnitsSettings() {
   const { units } = settings;
 
   return (
-    <SettingsPage title="Units and increments">
+    <SettingsPage title="Units and lift logging">
       <Section>
         <UnitFields
           units={units}

@@ -267,6 +267,15 @@ export const liftSessionSchema = z.object({
       plan: sessionPlanSchema.optional(),
     }),
   ),
+  /**
+   * The exercise state each exercise had before this session was finished. Deleting the session
+   * puts it back when this was the latest session for the exercise. Missing on older sessions.
+   */
+  stateBefore: z
+    .array(
+      z.object({ exerciseId: z.string().min(1), row: exerciseStateSchema.nullable() }),
+    )
+    .optional(),
 });
 
 export const liftSetSchema = z

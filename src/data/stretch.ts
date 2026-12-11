@@ -129,6 +129,11 @@ export async function recordSession(
   return row;
 }
 
+/** Deletes a logged stretch session. The rotation and the Today dots follow from the sessions left. */
+export async function deleteStretchSession(id: string): Promise<void> {
+  await db.stretchSessions.delete(id);
+}
+
 /** One rating per region per week. A second rating in the same week replaces the first. */
 export async function saveFeedback(input: {
   week: number;

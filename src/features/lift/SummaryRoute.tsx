@@ -1,6 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, Navigate, useParams } from 'react-router-dom';
-import { loadSummary } from '../../data/lift';
+import { useState } from 'react';
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import { deleteLiftSession, loadSummary } from '../../data/lift';
+import { Button } from '../../ui/Button';
+import { Sheet } from '../../ui/Sheet';
 import { catalogOf, detailsOf } from '../../data/liftContext';
 import { LADDERS } from '../../data/seed';
 import type { PR } from '../../domain/strength/e1rm';
@@ -34,6 +43,10 @@ function prText(pr: PR, unit: 'kg' | 'lb'): string {
 
 export function SummaryRoute() {
   const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [confirm, setConfirm] = useState(false);
+  const [problem, setProblem] = useState('');
   const data = useLiftData();
   const summary = useLiveQuery(async () => (await loadSummary(id)) ?? null, [id]);
   if (!data || summary === undefined) return <Loading />;
@@ -42,10 +55,24 @@ export function SummaryRoute() {
   }
   const unit = data.settings.units;
   const names = detailsOf(data.custom);
+  const fromLog = params.get('from') === 'log';
+  const back = fromLog ? '/progress?s=log' : '/lift';
+  const mayRestore = summary.session.stateBefore !== undefined;
+
+  async function remove() {
+    setConfirm(false);
+    try {
+      await deleteLiftSession(id);
+      navigate(back, { replace: true });
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'Could not delete the session.');
+    }
+  }
 
   return (
     <div className={layout.page}>
       <h1>Session done</h1>
+      <p>{`${summary.session.date}, ${summary.session.focus} at the ${summary.session.location}`}</p>
       <Section title="Totals">
         <ul className={layout.list} aria-label="Totals">
           <li>{`Time: ${duration(summary.durationSec)}`}</li>
@@ -86,9 +113,37 @@ export function SummaryRoute() {
           </ul>
         )}
       </Section>
-      <Link to="/lift" className={layout.back}>
-        Back to lift
+      {problem ? (
+        <p className={layout.error} role="alert">
+          {problem}
+        </p>
+      ) : null}
+      <Button variant="secondary" full onClick={() => setConfirm(true)}>
+        Delete session
+      </Button>
+      <Link to={back} className={layout.back}>
+        {fromLog ? 'Back to log' : 'Back to lift'}
       </Link>
+      <Sheet
+        open={confirm}
+        title="Delete this session?"
+        onClose={() => setConfirm(false)}
+      >
+        <p>
+          The sets are removed from your log, charts and records.{' '}
+          {mayRestore
+            ? 'If this is your latest session for an exercise, that exercise goes back to the weight it had before. This cannot be undone.'
+            : 'Your next weights stay as they are, because this session was finished before the app kept the earlier weights. This cannot be undone.'}
+        </p>
+        <div className={layout.actions}>
+          <Button variant="danger" onClick={() => void remove()}>
+            Delete session
+          </Button>
+          <Button variant="secondary" onClick={() => setConfirm(false)}>
+            Keep it
+          </Button>
+        </div>
+      </Sheet>
     </div>
   );
 }

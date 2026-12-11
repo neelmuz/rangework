@@ -181,7 +181,7 @@ function Form({ existing }: { existing?: StrengthExercise }) {
         </Field>
         <Field
           label="Load jump size"
-          hint="Sets how much the load grows. See Units and increments."
+          hint="Sets how much the load grows. See Units and lift logging."
         >
           <ChoiceChips
             label="Load jump size"

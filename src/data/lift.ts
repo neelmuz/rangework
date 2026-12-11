@@ -427,6 +427,68 @@ export async function saveNote(
   });
 }
 
+/**
+ * Deletes a finished session and its sets. When it is the latest finished session for an
+ * exercise and it kept the state from before, that exercise goes back to its earlier weight and
+ * level. Notes stay as they are now. Sessions finished before this was kept only lose their log.
+ * Returns the exercises that were put back.
+ */
+export async function deleteLiftSession(
+  sessionId: string,
+): Promise<{ restored: string[] }> {
+  return db.transaction(
+    'rw',
+    db.liftSessions,
+    db.liftSets,
+    db.exerciseState,
+    db.meta,
+    async () => {
+      const session = await db.liftSessions.get(sessionId);
+      if (!session) throw new Error('That session does not exist.');
+      const others = (
+        await db.liftSessions.where('status').equals('done').toArray()
+      ).filter((s) => s.id !== sessionId);
+      const restored: string[] = [];
+      if (session.status === 'done') {
+        for (const { exerciseId, row } of session.stateBefore ?? []) {
+          const later = others.some(
+            (s) =>
+              s.startedAt > session.startedAt &&
+              s.exercises.some((e) => e.exerciseId === exerciseId),
+          );
+          if (later) continue;
+          const now = await db.exerciseState.get(exerciseId);
+          const notes = now?.notes ?? row?.notes ?? '';
+          if (row) {
+            await db.exerciseState.put(exerciseStateSchema.parse({ ...row, notes }));
+          } else if (notes) {
+            // Only the note is left: a row with no progress, which the engine reads as "no state".
+            await db.exerciseState.put(
+              exerciseStateSchema.parse({
+                exerciseId,
+                unit: now?.unit ?? 'lb',
+                progress: 0,
+                stallCount: 0,
+                notes,
+              }),
+            );
+          } else {
+            await db.exerciseState.delete(exerciseId);
+          }
+          restored.push(exerciseId);
+        }
+      }
+      await db.liftSets.where('sessionId').equals(sessionId).delete();
+      await db.liftSessions.delete(sessionId);
+      const meta = await db.meta.get('app');
+      if (others.length === 0 && meta?.liftStartDate) {
+        await db.meta.put(metaSchema.parse({ ...meta, liftStartDate: undefined }));
+      }
+      return { restored };
+    },
+  );
+}
+
 export async function discardSession(sessionId: string): Promise<void> {
   await db.transaction('rw', db.liftSessions, db.liftSets, db.meta, async () => {
     await db.liftSets.where('sessionId').equals(sessionId).delete();
@@ -502,6 +564,7 @@ export async function finishSession(
       const states = new Map(stateRows.map((r) => [r.exerciseId, r]));
       const base = engineContext({ settings, profile });
 
+      const stateBefore: NonNullable<LiftSession['stateBefore']> = [];
       for (const entry of session.exercises) {
         const plan = entry.plan;
         const exercise = catalog.find((c) => c.id === entry.exerciseId);
@@ -527,6 +590,7 @@ export async function finishSession(
           },
           { ...base, unit: plan.unit, week: plan.week },
         );
+        stateBefore.push({ exerciseId: entry.exerciseId, row: previous ?? null });
         await db.exerciseState.put(
           progressToRow(entry.exerciseId, next, previous?.notes ?? ''),
         );
@@ -537,6 +601,7 @@ export async function finishSession(
           ...session,
           status: 'done',
           endedAt: now.toISOString(),
+          stateBefore,
         }),
       );
     },

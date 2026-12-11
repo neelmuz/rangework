@@ -4,6 +4,7 @@ import {
   FinishError,
   addSet,
   adjustSet,
+  deleteLiftSession,
   discardSession,
   finishSession,
   getActiveSession,
@@ -866,5 +867,74 @@ describe('review fixes', () => {
     const row = (await db.exerciseState.get('rr_pushup'))!;
     expect(row.notes).toBe('Hands wide');
     expect(hasProgress(row)).toBe(true);
+  });
+});
+
+describe('deleting a finished session', () => {
+  async function two() {
+    const a = await beginSession({ ids: ['chest_press'], today: '2026-01-05' });
+    await setExerciseLoad(a.id, 'chest_press', 100);
+    await completeSession(
+      a.id,
+      { chest_press: 'solid' },
+      {},
+      new Date('2026-01-05T10:00:00'),
+    );
+    const afterA = (await db.exerciseState.get('chest_press'))!;
+    const b = await beginSession({ ids: ['chest_press'], today: '2026-01-07' });
+    await completeSession(
+      b.id,
+      { chest_press: 'solid' },
+      {},
+      new Date('2026-01-07T10:00:00'),
+    );
+    const afterB = (await db.exerciseState.get('chest_press'))!;
+    return { a, b, afterA, afterB };
+  }
+
+  it('puts the weight back when it was the latest session for the exercise', async () => {
+    const { b, afterA, afterB } = await two();
+    expect(afterB.load).not.toBe(afterA.load);
+    const res = await deleteLiftSession(b.id);
+    expect(res.restored).toEqual(['chest_press']);
+    expect((await db.exerciseState.get('chest_press'))?.load).toBe(afterA.load);
+    expect(await db.liftSessions.get(b.id)).toBeUndefined();
+    expect((await db.liftSets.toArray()).some((r) => r.sessionId === b.id)).toBe(false);
+  });
+
+  it('keeps the weights when an older session is deleted', async () => {
+    const { a, afterB } = await two();
+    const res = await deleteLiftSession(a.id);
+    expect(res.restored).toEqual([]);
+    expect((await db.exerciseState.get('chest_press'))?.load).toBe(afterB.load);
+    expect(await db.liftSessions.get(a.id)).toBeUndefined();
+  });
+
+  it('keeps the weights for a session finished before the earlier state was kept', async () => {
+    const { b, afterB } = await two();
+    const row = (await db.liftSessions.get(b.id))!;
+    await db.liftSessions.put({ ...row, stateBefore: undefined });
+    expect((await deleteLiftSession(b.id)).restored).toEqual([]);
+    expect((await db.exerciseState.get('chest_press'))?.load).toBe(afterB.load);
+  });
+
+  it('forgets the exercise and the program start when the only session goes', async () => {
+    const a = await beginSession({ ids: ['chest_press'], today: '2026-01-05' });
+    await setExerciseLoad(a.id, 'chest_press', 100);
+    await completeSession(a.id, { chest_press: 'solid' });
+    await deleteLiftSession(a.id);
+    expect(await db.exerciseState.get('chest_press')).toBeUndefined();
+    expect((await getMeta()).liftStartDate).toBeUndefined();
+  });
+
+  it('keeps a note written after the session when the state is put back', async () => {
+    const a = await beginSession({ ids: ['chest_press'], today: '2026-01-05' });
+    await setExerciseLoad(a.id, 'chest_press', 100);
+    await completeSession(a.id, { chest_press: 'solid' });
+    await saveNote('chest_press', 'seat 4', 'lb');
+    await deleteLiftSession(a.id);
+    const row = await db.exerciseState.get('chest_press');
+    expect(row?.notes).toBe('seat 4');
+    expect(row && hasProgress(row)).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import { ConsistencyView } from './ConsistencyView';
 import { StrengthView } from './StrengthView';
 import { FlexibilityView } from './FlexibilityView';
 import { CheckInScreen } from './CheckInScreen';
+import { LogView } from './LogView';
 import { useProgressData } from './hooks';
 import { Loading } from '../../ui/Loading';
 
@@ -15,6 +16,7 @@ const SECTIONS = [
   { value: 'consistency', label: 'Consistency' },
   { value: 'strength', label: 'Strength' },
   { value: 'flexibility', label: 'Flexibility' },
+  { value: 'log', label: 'Log' },
 ] as const;
 
 type Section = (typeof SECTIONS)[number]['value'];
@@ -28,6 +30,7 @@ function ProgressHome() {
   const shown = SECTIONS.filter(
     (s) =>
       s.value === 'consistency' ||
+      s.value === 'log' ||
       (s.value === 'strength' ? tracks.lift : tracks.stretch),
   );
   const section: Section = shown.some((s) => s.value === raw)
@@ -44,7 +47,9 @@ function ProgressHome() {
         value={section}
         onChange={(s) => setParams({ s }, { replace: true })}
       />
-      {!data ? (
+      {section === 'log' ? (
+        <LogView />
+      ) : !data ? (
         <Loading />
       ) : section === 'consistency' ? (
         <ConsistencyView data={data} today={today} />

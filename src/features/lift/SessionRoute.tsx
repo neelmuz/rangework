@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   addSet,
+  discardSession,
   FinishError,
   finishSession,
   loadSessionData,
@@ -17,6 +18,7 @@ import { LADDERS } from '../../data/seed';
 import type { LiftSet, LiftSession } from '../../data/schemas';
 import { exerciseIncrement, lightestLoad } from '../../domain/strength/increments';
 import { Button } from '../../ui/Button';
+import { Sheet } from '../../ui/Sheet';
 import { ChoiceChips } from '../../ui/Chips';
 import { Stepper } from '../../ui/Stepper';
 import { formatWeight } from '../../domain/units';
@@ -72,8 +74,19 @@ function Logger({
   const sets = edits.sets;
   useWakeLock(true);
   const [problem, setProblem] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
   const finishing = useRef(false);
+
+  async function discard() {
+    setConfirmDiscard(false);
+    try {
+      await discardSession(session.id);
+      navigate('/lift', { replace: true });
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'Could not discard the session.');
+    }
+  }
 
   async function finish() {
     if (finishing.current) return;
@@ -275,6 +288,25 @@ function Logger({
           {problem || edits.problem}
         </p>
       ) : null}
+
+      <Button variant="secondary" full onClick={() => setConfirmDiscard(true)}>
+        Discard session
+      </Button>
+      <Sheet
+        open={confirmDiscard}
+        title="Discard this session?"
+        onClose={() => setConfirmDiscard(false)}
+      >
+        <p>The sets you logged in this session are deleted. This cannot be undone.</p>
+        <div className={layout.actions}>
+          <Button variant="danger" onClick={() => void discard()}>
+            Discard session
+          </Button>
+          <Button variant="secondary" onClick={() => setConfirmDiscard(false)}>
+            Keep it
+          </Button>
+        </div>
+      </Sheet>
 
       <div className={styles.dock}>
         <RestTimer ref={restRef} sound={settings.sound} vibration={settings.vibration} />

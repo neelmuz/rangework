@@ -16,7 +16,7 @@ import {
 const SECTIONS = [
   { to: 'tracks', label: 'Tracks' },
   { to: 'appearance', label: 'Appearance' },
-  { to: 'units', label: 'Units and increments' },
+  { to: 'units', label: 'Units and lift logging' },
   { to: 'goals', label: 'Goals and schedule' },
   { to: 'stretch', label: 'Stretch' },
   { to: 'program', label: 'Program' },

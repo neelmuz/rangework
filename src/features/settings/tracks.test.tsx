@@ -114,7 +114,7 @@ describe('a track that is off', () => {
         within(group)
           .getAllByRole('radio')
           .map((r) => r.textContent),
-      ).toEqual(['Consistency', 'Flexibility']),
+      ).toEqual(['Consistency', 'Flexibility', 'Log']),
     );
   });
 

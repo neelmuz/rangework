@@ -69,11 +69,13 @@ function SpeedCheck() {
       </Button>
       {lines ? (
         <>
-          <ul className={layout.list} role="status">
-            {lines.map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ul>
+          <div role="status">
+            <ul className={layout.list}>
+              {lines.map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ul>
+          </div>
           <Button variant="secondary" full onClick={() => void copy()}>
             {copied ? 'Copied' : 'Copy details'}
           </Button>
