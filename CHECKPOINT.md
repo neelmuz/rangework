@@ -11,13 +11,13 @@ Done when (SPEC_V3):
 - Start load steps 5, typeable, bar note: met (component tests)
 - In-session Swap: met (component + e2e)
 - Bee icon: met (13g, files and manifest unchanged)
-- 6 color presets with palette test: unmet (13h)
+- 6 color presets with palette test: met (presets.test.ts, axe e2e 28 of 28 across presets and themes)
 - Paired stretch and week rebalance: unmet (13j, 13k)
 - Injury flags: unmet (13l storage, 13m logic, 13n UI)
 - Compaction after 12 months: unmet (13o)
 - check and e2e pass, axe per preset: unverified (13p)
 
-This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer, check 1306 pass).
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets. Check 1385 tests pass.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
 - picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
 - LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
@@ -26,6 +26,8 @@ This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec
 - Last results: npm run check 66 files, 1306 tests pass. e2e session spec 6 of 6.
 
 Decisions not in SPEC.md:
+- Presets reuse settings.accent, not a profile colorPreset | the accent setting and Appearance screen already existed. Old ids map: green and teal to sage, rust to terracotta, slate to charcoal.
+- Presets share surfaces and tints, and only vary accent pair and chart series | keeps the palette test small. tokens.css preset blocks are generated from presets.ts and a test compares them.
 - Bar weight lives in settings (`bar`), not profile | settings already hold logging options.
 - Traps are a push group | matches the owner's old shrug placement.
 - 13a and 13d share a commit | the stricter coverage test needs the new lifts.
@@ -38,5 +40,5 @@ Dead ends:
 
 Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
 
-Next step: 13h color presets (tokens.css, presets.ts, Settings > Appearance, palette test).
+Next step: 13i stretch library growth to 150+ with a muscles field.
 Open questions: none.

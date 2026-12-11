@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isISODate } from '../domain/dates';
 import { ACCENTS } from '../config/app';
+import { LEGACY_ACCENTS } from '../styles/presets';
 import { BAR_KINDS, DEFAULT_PROGRAM } from '../config/program';
 import { DEFAULT_INCREMENTS, INCREMENT_CLASSES, KG_PER_LB } from '../domain/units';
 
@@ -111,7 +112,10 @@ const programSchema = z.object({
 export const settingsSchema = z.object({
   id: z.literal('app'),
   theme: z.enum(['system', 'light', 'dark']),
-  accent: z.enum(ACCENTS).default('green'),
+  // Older rows hold the retired ids green, teal, rust and slate. They map to the nearest preset.
+  accent: z
+    .preprocess((v) => (typeof v === 'string' ? (LEGACY_ACCENTS[v] ?? v) : v), z.enum(ACCENTS))
+    .default('sage'),
   textSize: z.enum(['small', 'default', 'large']).default('default'),
   units: weightUnit,
   weekStart: z.enum(['monday', 'sunday']),

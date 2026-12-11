@@ -14,15 +14,15 @@ export const useTracks = () => useLiveQuery(async () => (await getProfile()).tra
 /** Applies theme, accent and text size to the root element. "system" lets the media query decide. */
 export function useTheme(
   theme: 'system' | 'light' | 'dark' | undefined,
-  accent: Accent = 'green',
+  accent: Accent = 'sage',
   textSize: TextSize = 'default',
 ): void {
   useEffect(() => {
     const root = document.documentElement;
     if (!theme || theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', theme);
-    // Green is the default and needs no attribute.
-    if (accent === 'green') root.removeAttribute('data-accent');
+    // Sage is the default and needs no attribute.
+    if (accent === 'sage') root.removeAttribute('data-accent');
     else root.setAttribute('data-accent', accent);
     if (textSize === 'default') root.removeAttribute('data-text');
     else root.setAttribute('data-text', textSize);

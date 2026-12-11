@@ -84,86 +84,117 @@
   color-scheme: dark;
 }
 
-/* Accent presets. Each pair passes 4.5:1 for --on-green on --green and for --green on --paper
-   and --card, and --ink on --lime. Green is the default and is defined above. */
-:root[data-accent='teal'] {
-  --green: #1f6f6b;
-  --lime: #cfeae6;
+/* Color presets. Values come from src/styles/presets.ts, and presets.test.ts checks that they agree.
+   Each preset passes 4.5:1 for --on-green on --green, --green on --paper and --card, and --ink on
+   --lime, and 3:1 for the chart series on --card. Sage is the default and is defined above. */
+:root[data-accent='rose'] {
+  --green: #8a4558;
+  --lime: #f3dde3;
   --on-green: #ffffff;
+  --series-lift: #e8601c;
+  --series-stretch: #257de0;
 }
 :root[data-accent='blue'] {
-  --green: #2b5fa8;
-  --lime: #d4e2f6;
+  --green: #3f5a8a;
+  --lime: #d9e2f3;
   --on-green: #ffffff;
+  --series-lift: #e8601c;
+  --series-stretch: #257de0;
+}
+:root[data-accent='terracotta'] {
+  --green: #a4492a;
+  --lime: #f3dccf;
+  --on-green: #ffffff;
+  --series-lift: #e8601c;
+  --series-stretch: #257de0;
 }
 :root[data-accent='plum'] {
   --green: #7a3f7a;
   --lime: #ecd9ec;
   --on-green: #ffffff;
+  --series-lift: #e8601c;
+  --series-stretch: #257de0;
 }
-:root[data-accent='rust'] {
-  --green: #a4492a;
-  --lime: #f3dccf;
-  --on-green: #ffffff;
-}
-:root[data-accent='slate'] {
-  --green: #4a5a6a;
+:root[data-accent='charcoal'] {
+  --green: #3f4a54;
   --lime: #dde3ea;
   --on-green: #ffffff;
+  --series-lift: #e8601c;
+  --series-stretch: #257de0;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light'])[data-accent='teal'] {
-    --green: #7fd0c9;
-    --lime: #1f4a46;
-    --on-green: #0d1f1e;
+  :root:not([data-theme='light'])[data-accent='rose'] {
+    --green: #e3a3b4;
+    --lime: #5a2f3b;
+    --on-green: #2a0f17;
+    --series-lift: #e76624;
+    --series-stretch: #338ced;
   }
   :root:not([data-theme='light'])[data-accent='blue'] {
-    --green: #8fb6ee;
-    --lime: #25406a;
+    --green: #9db8e8;
+    --lime: #2a3d63;
     --on-green: #0e1624;
+    --series-lift: #e76624;
+    --series-stretch: #338ced;
+  }
+  :root:not([data-theme='light'])[data-accent='terracotta'] {
+    --green: #f0a688;
+    --lime: #5a3220;
+    --on-green: #241309;
+    --series-lift: #e76624;
+    --series-stretch: #338ced;
   }
   :root:not([data-theme='light'])[data-accent='plum'] {
     --green: #d9a3d9;
     --lime: #512e51;
     --on-green: #1f0f1f;
+    --series-lift: #e76624;
+    --series-stretch: #338ced;
   }
-  :root:not([data-theme='light'])[data-accent='rust'] {
-    --green: #f0a688;
-    --lime: #5a3220;
-    --on-green: #241309;
-  }
-  :root:not([data-theme='light'])[data-accent='slate'] {
+  :root:not([data-theme='light'])[data-accent='charcoal'] {
     --green: #a9bccf;
     --lime: #34424f;
     --on-green: #10161c;
+    --series-lift: #e76624;
+    --series-stretch: #338ced;
   }
 }
 
-:root[data-theme='dark'][data-accent='teal'] {
-  --green: #7fd0c9;
-  --lime: #1f4a46;
-  --on-green: #0d1f1e;
+:root[data-theme='dark'][data-accent='rose'] {
+  --green: #e3a3b4;
+  --lime: #5a2f3b;
+  --on-green: #2a0f17;
+  --series-lift: #e76624;
+  --series-stretch: #338ced;
 }
 :root[data-theme='dark'][data-accent='blue'] {
-  --green: #8fb6ee;
-  --lime: #25406a;
+  --green: #9db8e8;
+  --lime: #2a3d63;
   --on-green: #0e1624;
+  --series-lift: #e76624;
+  --series-stretch: #338ced;
+}
+:root[data-theme='dark'][data-accent='terracotta'] {
+  --green: #f0a688;
+  --lime: #5a3220;
+  --on-green: #241309;
+  --series-lift: #e76624;
+  --series-stretch: #338ced;
 }
 :root[data-theme='dark'][data-accent='plum'] {
   --green: #d9a3d9;
   --lime: #512e51;
   --on-green: #1f0f1f;
+  --series-lift: #e76624;
+  --series-stretch: #338ced;
 }
-:root[data-theme='dark'][data-accent='rust'] {
-  --green: #f0a688;
-  --lime: #5a3220;
-  --on-green: #241309;
-}
-:root[data-theme='dark'][data-accent='slate'] {
+:root[data-theme='dark'][data-accent='charcoal'] {
   --green: #a9bccf;
   --lime: #34424f;
   --on-green: #10161c;
+  --series-lift: #e76624;
+  --series-stretch: #338ced;
 }
 
 /* Text size scales every rem value. */

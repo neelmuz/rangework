@@ -82,3 +82,28 @@ for (const theme of ['light', 'dark'] as const) {
     await context.close();
   });
 }
+
+// Each color preset in both themes. The attribute is set directly, which is what the setting does.
+const PRESET_IDS = ['sage', 'rose', 'blue', 'terracotta', 'plum', 'charcoal'];
+for (const theme of ['light', 'dark'] as const) {
+  for (const preset of PRESET_IDS) {
+    test(`no serious accessibility findings, ${preset} preset, ${theme} theme`, async ({ browser }) => {
+      const context = await browser.newContext({
+        colorScheme: theme,
+        viewport: test.info().project.use.viewport ?? null,
+      });
+      const page = await context.newPage();
+      await completeOnboarding(page);
+      await page.evaluate((id) => {
+        if (id === 'sage') document.documentElement.removeAttribute('data-accent');
+        else document.documentElement.setAttribute('data-accent', id);
+      }, preset);
+      for (const name of ['Today', 'Stretch', 'Lift', 'Progress', 'Settings']) {
+        await tab(page, name).click();
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await scan(page, `${preset} ${theme} ${name}`);
+      }
+      await context.close();
+    });
+  }
+}

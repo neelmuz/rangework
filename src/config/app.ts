@@ -1,12 +1,13 @@
 import { DEFAULT_INCREMENTS, type Increments } from '../domain/units';
+import type { PresetId } from '../styles/presets';
 import { DEFAULT_PROGRAM, type BarKind, type ProgramConfig } from './program';
 
 export const APP_NAME = 'Rangework';
 export const APP_SHORT_NAME = 'Rangework';
 
 export type ThemeSetting = 'system' | 'light' | 'dark';
-export const ACCENTS = ['green', 'teal', 'blue', 'plum', 'rust', 'slate'] as const;
-export type Accent = (typeof ACCENTS)[number];
+export { PRESET_IDS as ACCENTS } from '../styles/presets';
+export type Accent = PresetId;
 export type TextSize = 'small' | 'default' | 'large';
 export type WeightUnit = 'kg' | 'lb';
 export type WeekStart = 'monday' | 'sunday';
@@ -43,7 +44,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
-  accent: 'green',
+  accent: 'sage',
   textSize: 'default',
   units: 'lb',
   weekStart: 'monday',

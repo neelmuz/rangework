@@ -4,7 +4,8 @@ import {
   type IncrementClass,
 } from '../../domain/units';
 import { BAR_KINDS, BAR_LOADS } from '../../config/program';
-import { ACCENTS, type Accent } from '../../config/app';
+import { ACCENTS } from '../../config/app';
+import { PRESETS } from '../../styles/presets';
 import { saveSettings, updateProfile } from '../../data/repos';
 import { ChoiceChips } from '../../ui/Chips';
 import { Field, Section } from '../../ui/Section';
@@ -37,15 +38,6 @@ const CLASS_HINTS: Record<IncrementClass, string> = {
   isolation: 'Everything else. Use your smallest stack or dumbbell jump.',
 };
 
-const ACCENT_LABELS: Record<Accent, string> = {
-  green: 'Green',
-  teal: 'Teal',
-  blue: 'Blue',
-  plum: 'Plum',
-  rust: 'Rust',
-  slate: 'Slate',
-};
-
 export function AppearanceSettings() {
   const settings = useSettings();
   if (!settings) return <Loading />;
@@ -64,12 +56,12 @@ export function AppearanceSettings() {
             ]}
           />
         </Field>
-        <Field label="Accent color">
+        <Field label="Color preset">
           <ChoiceChips
-            label="Accent color"
+            label="Color preset"
             value={settings.accent}
             onChange={(accent) => saveSettings({ accent })}
-            options={ACCENTS.map((a) => ({ value: a, label: ACCENT_LABELS[a] }))}
+            options={ACCENTS.map((a) => ({ value: a, label: PRESETS[a].label }))}
           />
         </Field>
         <Field label="Text size">

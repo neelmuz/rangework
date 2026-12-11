@@ -38,25 +38,34 @@ describe('settings schema', () => {
     delete row.favoriteExercises;
     delete row.hiddenExercises;
     const parsed = settingsSchema.parse(row);
-    expect(parsed.accent).toBe('green');
+    expect(parsed.accent).toBe('sage');
     expect(parsed.textSize).toBe('default');
     expect(parsed.favoriteExercises).toEqual([]);
     expect(parsed.hiddenExercises).toEqual([]);
+  });
+
+  it('maps retired accent ids to the nearest preset', async () => {
+    const row = { ...(await getSettings()) } as Record<string, unknown>;
+    const map = { green: 'sage', teal: 'sage', rust: 'terracotta', slate: 'charcoal', plum: 'plum' };
+    for (const [old, now] of Object.entries(map)) {
+      expect(settingsSchema.parse({ ...row, accent: old }).accent).toBe(now);
+    }
+    expect(() => settingsSchema.parse({ ...row, accent: 'pink' })).toThrow();
   });
 });
 
 describe('Appearance', () => {
   it('sets the accent and text size on the page', async () => {
     renderAt('/settings/appearance');
-    fireEvent.click(await screen.findByRole('radio', { name: 'Teal' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Slate blue' }));
     await waitFor(() =>
-      expect(document.documentElement.getAttribute('data-accent')).toBe('teal'),
+      expect(document.documentElement.getAttribute('data-accent')).toBe('blue'),
     );
     fireEvent.click(screen.getByRole('radio', { name: 'Large' }));
     await waitFor(() =>
       expect(document.documentElement.getAttribute('data-text')).toBe('large'),
     );
-    fireEvent.click(screen.getByRole('radio', { name: 'Green' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sage' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Default' }));
     await waitFor(() => {
       expect(document.documentElement.hasAttribute('data-accent')).toBe(false);
