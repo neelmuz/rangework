@@ -27,6 +27,7 @@ export function TabBar({ tracks = ALL_ON }: { tracks?: Tracks }) {
         <NavLink
           key={tab.to}
           to={tab.to}
+          replace
           className={({ isActive }) =>
             isActive ? `${styles.tab} ${styles.active}` : styles.tab
           }

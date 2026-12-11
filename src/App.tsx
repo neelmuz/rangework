@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { compactOldSets } from './data/compact';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { mark, markOnce, saveStartup } from './lib/diag';
+import { BackNotice } from './ui/BackNotice';
+import { isInstalled, useBackToExit } from './ui/useBackToExit';
 import { TabBar } from './ui/TabBar';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 import { UpdateProvider } from './ui/update';
@@ -30,6 +32,7 @@ export function AppShell() {
   // waits instead of drawing a screen that may be switched off.
   const loadedTracks = useTracks();
   const tracks = loadedTracks ?? ALL_ON;
+  const backNotice = useBackToExit({ enabled: isInstalled() });
   return (
     <div className={styles.shell}>
       <main className={inSession ? `${styles.main} ${styles.session}` : styles.main}>
@@ -66,6 +69,7 @@ export function AppShell() {
           </Routes>
         </ErrorBoundary>
       </main>
+      {backNotice ? <BackNotice /> : null}
       {inSession || pathname === '/today' ? null : <UpdatePrompt />}
       {inSession ? null : <TabBar tracks={tracks} />}
     </div>
