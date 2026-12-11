@@ -174,3 +174,13 @@ describe('nextUncovered', () => {
     expect(nextUncovered(queue, [1], new Set(queue))).toBe(2);
   });
 });
+
+describe('nextUncovered with a goal-doubled queue', () => {
+  it('skips every copy of a covered goal region', () => {
+    const queue = buildStretchQueue([0]); // 0, 1, 2, 3, 0, 4, 5, 6
+    expect(queue.filter((r) => r === 0)).toHaveLength(2);
+    expect(nextUncovered(queue, [], new Set([0]))).toBe(1);
+    expect(nextUncovered(queue, [3], new Set([0, 4]))).toBe(5);
+    expect(nextUncovered(queue, [6], new Set([0]))).toBe(1);
+  });
+});

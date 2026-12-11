@@ -43,6 +43,11 @@ export function buildStretchQueue(goalRegions: readonly number[]): number[] {
  * it is the first item. Items that are not in the queue are ignored.
  */
 export function nextInQueue<T>(queue: readonly T[], done: readonly T[]): T {
+  return queue[nextIndex(queue, done)];
+}
+
+/** The queue position that `nextInQueue` points at. It matters when an item appears twice. */
+function nextIndex<T>(queue: readonly T[], done: readonly T[]): number {
   if (queue.length === 0) throw new RangeError('The queue is empty');
   let position = -1;
   for (const item of done) {
@@ -54,27 +59,27 @@ export function nextInQueue<T>(queue: readonly T[], done: readonly T[]): T {
       }
     }
   }
-  return queue[(position + 1) % queue.length];
+  return (position + 1) % queue.length;
 }
 
 /**
  * The next item in a rotation that is not in `covered`. It starts where `nextInQueue` points and
  * moves on through the queue to the first item that is not covered. When every item is covered
  * it gives the plain next item. Used for stretch-only days, so regions that a paired cool-down
- * already worked this week come later.
+ * already worked this week come later. The position still follows `done` only, so a skipped
+ * item is not marked done and comes up again when the rotation reaches it.
  */
 export function nextUncovered<T>(
   queue: readonly T[],
   done: readonly T[],
   covered: ReadonlySet<T>,
 ): T {
-  const next = nextInQueue(queue, done);
-  const start = queue.indexOf(next);
+  const start = nextIndex(queue, done);
   for (let step = 0; step < queue.length; step++) {
     const item = queue[(start + step) % queue.length];
     if (!covered.has(item)) return item;
   }
-  return next;
+  return queue[start];
 }
 
 /** The next `count` items, as the rotation would hand them out. */

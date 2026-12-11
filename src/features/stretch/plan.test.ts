@@ -15,6 +15,7 @@ import {
   lastRegion,
   manualRoutine,
   suggestedRows,
+  regionsCoveredByPairing,
   todaysRegion,
   type StretchContext,
 } from './plan';
@@ -312,5 +313,46 @@ describe('today region', () => {
       session('ss-003', '2026-11-30', 4, { completed: false }),
     ];
     expect(lastRegion(sessions)).toBe(2);
+  });
+});
+
+describe('regionsCoveredByPairing', () => {
+  const row = (id: string) => ({ id, secs: 30, rest: 0, rounds: 2, sides: ['Both'] });
+  const paired = (id: string, date: string, ids: string[], extra: Partial<StretchSession> = {}) =>
+    session(id, date, 0, { quick: true, paired: true, rows: ids.map(row), ...extra });
+  // 2026-12-01 is a Tuesday. The Monday-start week runs 11-30 to 12-06.
+
+  it('collects the regions of three paired sessions in the week and moves the next region on', () => {
+    const ctx = makeContext({
+      sessions: [
+        paired('a', '2026-11-30', ['lunge']),
+        paired('b', '2026-12-01', ['ham']),
+        paired('c', '2026-12-01', ['calf', 'catcow']),
+      ],
+    });
+    expect([...regionsCoveredByPairing(ctx, TODAY)].sort()).toEqual([0, 1, 4]);
+    // The plain rotation would suggest region 0. Regions 0 and 1 are covered, so region 2.
+    expect(todaysRegion(ctx, TODAY)).toBe(2);
+  });
+
+  it('ignores sessions that are unfinished, not paired, from another week, or in the future', () => {
+    const ctx = makeContext({
+      sessions: [
+        paired('a', '2026-12-01', ['lunge'], { completed: false }),
+        session('b', '2026-12-01', 1, { rows: [row('ham')] }),
+        paired('c', '2026-11-29', ['figure']),
+        paired('d', '2026-12-03', ['thread']),
+        paired('e', '2026-12-01', ['custom_x']),
+      ],
+    });
+    expect(regionsCoveredByPairing(ctx, TODAY).size).toBe(0);
+  });
+
+  it('follows the week start setting', () => {
+    const base = makeContext();
+    const sunday = { ...base, settings: { ...base.settings, weekStart: 'sunday' as const }, sessions: [paired('a', '2026-11-29', ['lunge'])] };
+    const monday = { ...sunday, settings: { ...base.settings, weekStart: 'monday' as const } };
+    expect(regionsCoveredByPairing(sunday, TODAY).has(0)).toBe(true);
+    expect(regionsCoveredByPairing(monday, TODAY).has(0)).toBe(false);
   });
 });

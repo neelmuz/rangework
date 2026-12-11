@@ -54,14 +54,22 @@ export interface Plan {
 
 const POOLS = STRETCH_REGIONS.map((r) => r.pools);
 
-/** Hold stretches that carry muscle groups, each with its level and the region of its pool. */
-const PAIR_CANDIDATES: PairCandidate[] = (() => {
-  const regionOf = new Map<string, number>();
-  for (const r of STRETCH_REGIONS) for (const pool of r.pools) for (const id of pool) if (!regionOf.has(id)) regionOf.set(id, r.index);
-  return seedStretches()
-    .filter((s) => regionOf.has(s.id))
-    .map((s) => ({ id: s.id, muscles: s.muscles, level: s.level, region: regionOf.get(s.id)! }));
+/**
+ * The region of each pooled seed stretch: the first region whose pools list it. Many stretches
+ * sit in several pools, and they count only for that first region. Custom stretches have no
+ * region and are never paired or counted as coverage.
+ */
+const REGION_OF = (() => {
+  const map = new Map<string, number>();
+  for (const r of STRETCH_REGIONS)
+    for (const pool of r.pools) for (const id of pool) if (!map.has(id)) map.set(id, r.index);
+  return map;
 })();
+
+/** Hold stretches that carry muscle groups, each with its level and its region. */
+const PAIR_CANDIDATES: PairCandidate[] = seedStretches()
+  .filter((s) => REGION_OF.has(s.id))
+  .map((s) => ({ id: s.id, muscles: s.muscles, level: s.level, region: REGION_OF.get(s.id)! }));
 
 /** True when a lift finished today and a stretch matches its muscles. Custom stretches are not paired. */
 export const hasPairedLift = (ctx: StretchContext, today: string): boolean =>
@@ -141,14 +149,13 @@ export function todaysRegion(ctx: StretchContext, today: string = todayISO()): n
   );
 }
 
-const REGION_OF = new Map(PAIR_CANDIDATES.map((c) => [c.id, c.region]));
-
 /** Regions that a paired cool-down already worked in the calendar week of `today`. */
 export function regionsCoveredByPairing(ctx: StretchContext, today: string): Set<number> {
   const weekStart = ctx.settings.weekStart;
   const covered = new Set<number>();
   for (const s of ctx.sessions) {
-    if (!s.paired || !s.completed || !sameCalendarWeek(s.date, today, weekStart)) continue;
+    if (!s.paired || !s.completed || s.date > today) continue;
+    if (!sameCalendarWeek(s.date, today, weekStart)) continue;
     for (const row of s.rows) {
       const region = REGION_OF.get(row.id);
       if (region !== undefined) covered.add(region);
