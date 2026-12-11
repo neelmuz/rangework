@@ -2,7 +2,11 @@ import { BODYWEIGHT } from '../config/program';
 import { todayISO } from '../domain/dates';
 import { countsAsWork, detectPRs, type PR, type SetLog } from '../domain/strength/e1rm';
 import type { PickExercise, Focus } from '../domain/strength/picker';
-import { prescribe, type Prescription } from '../domain/strength/prescription';
+import {
+  prescribe,
+  withWarmups,
+  type Prescription,
+} from '../domain/strength/prescription';
 import { progressExercise } from '../domain/strength/progression';
 import { restartProgress } from '../domain/strength/restart';
 import { countWorkSets, secondsBetween, volumeKg } from '../domain/strength/summary';
@@ -228,6 +232,63 @@ export async function startSession(input: StartInput): Promise<LiftSession> {
     }
   });
   return session;
+}
+
+/**
+ * Swaps one exercise of an active session for another, at the same place in the list, when
+ * a machine is taken. The new exercise gets its own prescription from its saved state. Only an
+ * exercise with no done sets can be swapped. Other exercises and their sets are untouched.
+ */
+export async function swapSessionExercise(
+  sessionId: string,
+  fromId: string,
+  toId: string,
+  today: string = todayISO(),
+): Promise<LiftSession> {
+  const [settings, profile, meta, custom, state] = await Promise.all([
+    getSettings(),
+    getProfile(),
+    getMeta(),
+    db.strengthExercises.toArray(),
+    db.exerciseState.get(toId),
+  ]);
+  const exercise = catalogOf(custom).find((c) => c.id === toId);
+  if (!exercise) throw new Error('That exercise is not in the catalog.');
+  const ctx = {
+    ...engineContext({ settings, profile }),
+    week: liftWeek(meta, today, settings.weekStart),
+  };
+  const progress = state && hasProgress(state) ? rowToProgress(state) : undefined;
+  const [prescription] = withWarmups(
+    [{ exercise, prescription: prescribe(exercise, progress, ctx) }],
+    ctx,
+  );
+  const plan = planFrom(prescription);
+
+  return db.transaction('rw', db.liftSessions, db.liftSets, async () => {
+    const session = await db.liftSessions.get(sessionId);
+    if (!session || session.status !== 'active')
+      throw new Error('That session is not in progress.');
+    if (!session.exercises.some((e) => e.exerciseId === fromId))
+      throw new Error('That exercise is not in this session.');
+    if (session.exercises.some((e) => e.exerciseId === toId))
+      throw new Error('That exercise is already in this session.');
+    const old = (await db.liftSets.where('sessionId').equals(sessionId).toArray()).filter(
+      (r) => r.exerciseId === fromId,
+    );
+    if (old.some((r) => r.done))
+      throw new Error('This exercise has done sets, so it cannot be swapped.');
+    const next = liftSessionSchema.parse({
+      ...session,
+      exercises: session.exercises.map((e) =>
+        e.exerciseId === fromId ? { exerciseId: toId, plan } : e,
+      ),
+    });
+    await db.liftSets.bulkDelete(old.map((r) => r.id));
+    await db.liftSets.bulkPut(buildRows(sessionId, toId, plan, prescription.warmupSets));
+    await db.liftSessions.put(next);
+    return next;
+  });
 }
 
 export interface SetPatch {

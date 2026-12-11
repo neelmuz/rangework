@@ -56,3 +56,18 @@ test('the Progress log opens and says when it is empty', async ({ page }) => {
   await page.getByRole('radio', { name: 'Log' }).click();
   await expect(page.getByText(/No sessions logged yet/)).toBeVisible();
 });
+
+test('an exercise can be swapped mid-session when a machine is taken', async ({ page }) => {
+  await completeOnboarding(page);
+  await tab(page, 'Lift').click();
+  await page.getByRole('button', { name: 'Start session' }).click();
+  const first = page.getByRole('region').first();
+  const name = (await first.getByRole('heading', { level: 2 }).textContent())!;
+  await first.getByRole('button', { name: `Swap ${name}` }).click();
+  const sheet = page.getByRole('dialog', { name: 'Swap exercise' });
+  const option = sheet.getByRole('listitem').first().getByRole('button');
+  const picked = (await option.locator('span').first().textContent())!;
+  await option.click();
+  await expect(page.getByRole('region', { name: picked })).toBeVisible();
+  await expect(page.getByRole('region', { name })).toHaveCount(0);
+});

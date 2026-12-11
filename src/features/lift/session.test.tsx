@@ -3,7 +3,12 @@ import { MemoryRouter } from 'react-router-dom';
 import * as signals from '../stretch/signals';
 import { App } from '../../App';
 import { db } from '../../data/db';
-import { getActiveSession } from '../../data/lift';
+import {
+  getActiveSession,
+  getSessionSets,
+  swapSessionExercise,
+  updateSet,
+} from '../../data/lift';
 import { saveSettings } from '../../data/repos';
 import { beginSession, onboard } from '../../test/liftHelpers';
 
@@ -408,5 +413,57 @@ describe('the starting load box (Phase 13)', () => {
     const squat = await openSquat();
     await typeValue(squat, /starting load: .*Tap to type/, '30');
     expect(await within(squat).findByText(/less than the 35 lb bar/)).toBeInTheDocument();
+  });
+});
+
+describe('swapping inside a session (Phase 13)', () => {
+  it('swaps an exercise in place and keeps the other sets', async () => {
+    const session = await beginSession({
+      ids: ['chest_press', 'triceps_pushdown'],
+      focus: 'push',
+    });
+    const before = await getSessionSets(session.id);
+    const triceps = before.filter((s) => s.exerciseId === 'triceps_pushdown');
+    await updateSet(triceps[0].id, { load: 50 });
+    renderAt(`/lift/session/${session.id}`);
+    await screen.findByRole('region', { name: 'Chest press' });
+    fireEvent.click(button('Swap Chest press'));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap exercise' });
+    const option = within(dialog).getAllByRole('button')[0];
+    const picked = option.querySelector('span')!.textContent!;
+    fireEvent.click(option);
+    expect(await screen.findByRole('region', { name: picked })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Chest press' })).toBeNull();
+    const after = await getSessionSets(session.id);
+    expect(
+      after.filter((s) => s.exerciseId === 'triceps_pushdown').map((s) => s.id),
+    ).toEqual(triceps.map((s) => s.id));
+    expect(after.find((s) => s.id === triceps[0].id)?.load).toBe(50);
+    expect(after.some((s) => s.exerciseId === 'chest_press')).toBe(false);
+    const active = await getActiveSession();
+    expect(active?.exercises.map((e) => e.exerciseId)[1]).toBe('triceps_pushdown');
+    expect(active?.exercises[0].exerciseId).not.toBe('chest_press');
+  });
+
+  it('turns Swap off once a set of that exercise is done', async () => {
+    const session = await beginSession({ ids: ['chest_press'], focus: 'push' });
+    const [first] = await getSessionSets(session.id);
+    await updateSet(first.id, { load: 100, done: true });
+    renderAt(`/lift/session/${session.id}`);
+    await screen.findByRole('region', { name: 'Chest press' });
+    expect(button('Swap Chest press')).toBeDisabled();
+    await expect(
+      swapSessionExercise(session.id, 'chest_press', 'pec_deck'),
+    ).rejects.toThrow('done sets');
+  });
+
+  it('refuses an exercise already in the session', async () => {
+    const session = await beginSession({
+      ids: ['chest_press', 'pec_deck'],
+      focus: 'push',
+    });
+    await expect(
+      swapSessionExercise(session.id, 'chest_press', 'pec_deck'),
+    ).rejects.toThrow('already in this session');
   });
 });

@@ -9,8 +9,11 @@ import {
   saveNote,
   setEffort,
   setExerciseLevel,
+  swapSessionExercise,
   WARMUP_REST_SECS,
 } from '../../data/lift';
+import { SwapSheet } from './SwapSheet';
+import { swapPool } from './plan';
 import { catalogOf, detailsOf, engineContext } from '../../data/liftContext';
 import { LADDERS } from '../../data/seed';
 import type { LiftSet, LiftSession } from '../../data/schemas';
@@ -75,6 +78,7 @@ function Logger({
   const [problem, setProblem] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
+  const [swapping, setSwapping] = useState<string | null>(null);
   const finishing = useRef(false);
 
   async function discard() {
@@ -87,6 +91,32 @@ function Logger({
       setProblem(e instanceof Error ? e.message : 'Could not discard the session.');
     }
   }
+
+  async function swap(toId: string) {
+    const fromId = swapping;
+    setSwapping(null);
+    if (!fromId) return;
+    setProblem('');
+    try {
+      if (!(await edits.flush())) {
+        setProblem('A change could not be saved. Try the swap again.');
+        return;
+      }
+      await swapSessionExercise(session.id, fromId, toId);
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'Could not swap the exercise.');
+    }
+  }
+
+  const inSession = new Set(session.exercises.map((e) => e.exerciseId));
+  const swapOptions = swapping
+    ? swapPool(data, session.location, inSession).map((e) => ({
+        id: e.id,
+        name: details[e.id]?.name ?? e.id,
+        kind: e.kind,
+        muscles: details[e.id]?.primaryMuscles ?? [],
+      }))
+    : [];
 
   async function finish() {
     if (finishing.current) return;
@@ -173,6 +203,17 @@ function Logger({
           >
             <h2>{details[entry.exerciseId]?.name ?? entry.exerciseId}</h2>
             <p className={styles.plan}>{text.line}</p>
+            <Button
+              variant="secondary"
+              aria-label={`Swap ${details[entry.exerciseId]?.name ?? entry.exerciseId}`}
+              disabled={mine.some((s) => s.done)}
+              onClick={() => setSwapping(entry.exerciseId)}
+            >
+              Swap
+            </Button>
+            {mine.some((s) => s.done) ? null : (
+              <p className={styles.meta}>Machine taken? Swap for a similar exercise.</p>
+            )}
             {text.notes.map((n) => (
               <p key={n} className={styles.meta}>
                 {n}
@@ -298,6 +339,19 @@ function Logger({
       <Button variant="secondary" full onClick={() => setConfirmDiscard(true)}>
         Discard session
       </Button>
+      {swapping ? (
+        <SwapSheet
+          open
+          current={{
+            id: swapping,
+            name: details[swapping]?.name ?? swapping,
+            muscles: details[swapping]?.primaryMuscles ?? [],
+          }}
+          pool={swapOptions}
+          onPick={(id) => void swap(id)}
+          onClose={() => setSwapping(null)}
+        />
+      ) : null}
       <Sheet
         open={confirmDiscard}
         title="Discard this session?"
