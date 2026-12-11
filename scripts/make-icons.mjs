@@ -1,9 +1,11 @@
-// Writes placeholder PNG icons using only Node built-ins. Phase 8 replaces them.
+// Writes the bee PNG icons using only Node built-ins. Shapes mirror public/icon.svg.
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const GREEN = [0x31, 0x5d, 0x42];
 const LIME = [0xd9, 0xed, 0xab];
+const GOLD = [0xf2, 0xc2, 0x30];
+const INK = [0x1f, 0x2a, 0x22];
 
 function crc32(buf) {
   let c;
@@ -25,24 +27,43 @@ function chunk(type, data) {
   return Buffer.concat([len, body, crc]);
 }
 
-// A barbell shape on a green field. `scale` shrinks the art for the maskable safe zone.
+// A bee on a green field, centered on the canvas. Coordinates are offsets from the center
+// in 512-unit space. `scale` shrinks the art for the maskable safe zone.
+const ell = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+const wing1 = ell(-20, -63, 42, 68);
+const wing2 = ell(50, -58, 38, 60);
+const body = ell(20, 42, 125, 88);
+const head = ell(-100, 37, 48, 48);
+const stripe = (x) => (x >= -30 && x < 0) || (x >= 40 && x < 70);
+
+function colorAt(x, y) {
+  if (head(x, y)) return INK;
+  if (body(x, y)) return stripe(x) ? INK : GOLD;
+  if (wing1(x, y) || wing2(x, y)) return LIME;
+  return GREEN;
+}
+
 function png(size, scale) {
-  const s = size / 512;
-  const k = scale * s;
-  const cx = size / 2;
-  const cy = size / 2;
-  const inRect = (x, y, rx, ry, rw, rh) =>
-    x >= cx + rx * k && x < cx + (rx + rw) * k && y >= cy + ry * k && y < cy + (ry + rh) * k;
+  const k = (size / 512) * scale;
+  const half = size / 2;
+  const SS = 3;
   const raw = Buffer.alloc((size * 3 + 1) * size);
   for (let y = 0; y < size; y++) {
     const row = y * (size * 3 + 1);
     raw[row] = 0;
     for (let x = 0; x < size; x++) {
-      const bar = inRect(x, y, -160, -24, 320, 48);
-      const left = inRect(x, y, -160, -96, 48, 192);
-      const right = inRect(x, y, 112, -96, 48, 192);
-      const c = bar || left || right ? LIME : GREEN;
-      raw.set(c, row + 1 + x * 3);
+      const sum = [0, 0, 0];
+      for (let i = 0; i < SS; i++) {
+        for (let j = 0; j < SS; j++) {
+          const px = (x + (i + 0.5) / SS - half) / k;
+          const py = (y + (j + 0.5) / SS - half) / k;
+          const c = colorAt(px, py);
+          sum[0] += c[0];
+          sum[1] += c[1];
+          sum[2] += c[2];
+        }
+      }
+      raw.set(sum.map((v) => Math.round(v / (SS * SS))), row + 1 + x * 3);
     }
   }
   const ihdr = Buffer.alloc(13);

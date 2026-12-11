@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="body"><ellipse cx="276" cy="298" rx="125" ry="88"/></clipPath>
+  </defs>
   <rect width="512" height="512" fill="#315d42"/>
-  <rect x="96" y="232" width="320" height="48" rx="24" fill="#d9edab"/>
-  <rect x="96" y="160" width="48" height="192" rx="16" fill="#d9edab"/>
-  <rect x="368" y="160" width="48" height="192" rx="16" fill="#d9edab"/>
+  <ellipse cx="236" cy="193" rx="42" ry="68" fill="#d9edab"/>
+  <ellipse cx="306" cy="198" rx="38" ry="60" fill="#d9edab"/>
+  <ellipse cx="276" cy="298" rx="125" ry="88" fill="#f2c230"/>
+  <g clip-path="url(#body)" fill="#1f2a22">
+    <rect x="226" y="200" width="30" height="196"/>
+    <rect x="296" y="200" width="30" height="196"/>
+  </g>
+  <circle cx="156" cy="293" r="48" fill="#1f2a22"/>
 </svg>

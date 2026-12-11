@@ -1,27 +1,42 @@
 # Checkpoint
-Updated: 2026-12-11   Spec: docs/SPEC_V2.md, docs/PHASES.md (Phase 12), docs/PROGRESS.md
+Updated: 2026-12-11   Spec: docs/SPEC_V3.md (Phase 13), docs/PHASES.md
 
-Phases 0 to 12 are done and committed on `main`. Phase 11 is pushed (eca7996). Phase 12 is **not pushed**.
+Owner said: auto-approve the plan, run the reviewer and fix, stop only when input is needed.
 
-Why Phase 12: on the phone, startup was fast (database open 19 ms) but every change on the session screen took seconds to minutes, then Progress showed "Still loading". The code has no write loop. The cause is not proven.
+Done when (SPEC_V3):
+- Muscle group and subgroup per lift: met (seed test)
+- 250 to 300 lifts, face_pull, preacher_curl, 8+ gym / 4+ home per group: met (253)
+- 150+ stretches with muscles: unmet (13i)
+- Lift screen chips and core finisher: met (component tests)
+- Start load steps 5, typeable, bar note: met (component tests)
+- In-session Swap: met (component + e2e)
+- Bee icon: met (13g, files and manifest unchanged)
+- 6 color presets with palette test: unmet (13h)
+- Paired stretch and week rebalance: unmet (13j, 13k)
+- Injury flags: unmet (13l storage, 13m logic, 13n UI)
+- Compaction after 12 months: unmet (13o)
+- check and e2e pass, axe per preset: unverified (13p)
 
-Done when (Phase 12):
-- Taps show at once and save in the background, one save per stepper: met in code, unit tests and e2e. Unverified on the phone.
-- Session screen reads one session, not all history: met.
-- Speed check in Settings > About: met in code and e2e. Numbers from the phone not seen yet.
-- Progress > Log of lift and stretch sessions: met.
-- Delete finished lift and stretch sessions, restore weights for the latest: met. Discard from the session screen: met.
-- Same-weight switch on the session screen, settings page renamed: met.
-- Slowness gone on the phone: unknown.
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer, check 1306 pass).
+- src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
+- picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
+- LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
+- SessionRoute.tsx: start load step 5 lb / 2.5 kg, below-bar note, Swap per card.
+- data/lift.ts: swapSessionExercise. config/program.ts: BAR_KINDS, BAR_LOADS, START_STEP.
+- Last results: npm run check 66 files, 1306 tests pass. e2e session spec 6 of 6.
 
-Results: `npm run check` 66 files, 1284 tests pass. `npm run e2e` 18 of 18 (the offline spec failed once on a first run after the build and passed on rerun).
+Decisions not in SPEC.md:
+- Bar weight lives in settings (`bar`), not profile | settings already hold logging options.
+- Traps are a push group | matches the owner's old shrug placement.
+- 13a and 13d share a commit | the stricter coverage test needs the new lifts.
+- rack_pull and reverse_pec_deck removed | risky and duplicate. Good mornings moved to hamstrings.
 
-Commits in Phase 12: 14f190c 12a and 12b, 475c557 12c to 12e, then the reviewer fixes and docs commit.
-
-Next step: the owner pushes with `! git push`, waits for the deploy, opens a session and taps around. If it is still slow, run Settings > About > Speed check and send the lines.
 Dead ends:
-- Pushing from the Claude shell fails with no credentials | the owner pushes with the ! prefix
-- A DevTools worker marked redundant after an early visit | Clear site data, then reload online before testing offline
-- Slowness on the installed phone app | not reproduced on a throttled profile, a Chrome tab, or a fresh install. Needs a remote trace from the phone
-- PowerShell: the alias R is Invoke-History, and `\n` in a normal string is literal | use the Edit tool or real newlines
-- Axe label-content-name-mismatch | a button's aria-label must contain its visible text
+- Pushing from the Claude shell fails with no credentials | owner pushes with `! git push`
+- PowerShell alias R and literal `\n` | use node scripts or the Edit tool
+- Axe label-content-name-mismatch | aria-label must contain visible text
+
+Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
+
+Next step: 13h color presets (tokens.css, presets.ts, Settings > Appearance, palette test).
+Open questions: none.
