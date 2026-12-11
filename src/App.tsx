@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { compactOldSets } from './data/compact';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { markOnce, saveStartup } from './lib/diag';
+import { mark, markOnce, saveStartup } from './lib/diag';
 import { TabBar } from './ui/TabBar';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 import { UpdateProvider } from './ui/update';
@@ -96,7 +96,10 @@ export function App() {
   const ready = Boolean(meta?.onboardedAt);
   useEffect(() => {
     if (!ready) return;
-    const run = () => void compactOldSets().catch(() => undefined);
+    const run = () =>
+      void compactOldSets().catch((e: unknown) =>
+        mark(`compact-failed: ${e instanceof Error ? e.message : 'unknown'}`),
+      );
     if (typeof requestIdleCallback === 'function') {
       const id = requestIdleCallback(run, { timeout: 10_000 });
       return () => cancelIdleCallback(id);

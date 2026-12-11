@@ -13,7 +13,7 @@ Done when:
 - [ ] Settings > Appearance offers 6 color presets. A unit test checks, per preset and theme, that lift and stretch colors meet contrast 3:1 against the card and stay apart under protan, deutan and tritan simulation.
 - [ ] On a day with lift and stretch, the stretch routine targets the muscles of that lift, and the user can swap to the regular routine. Stretch-only days in that week favor regions the lift days did not cover. Domain tests check this.
 - [ ] An exercise or stretch can be flagged as injured. Flagged items are swapped for an alternative, or else shown with scaled guidance. Flags last until cleared, and an optional review date prompts a check-in. Tests check this.
-- [ ] Lift sets older than 12 months are rolled into one summary per exercise per session. PRs, e1RM and charts give the same results before and after. Backup export and import include summaries. Tests check this.
+- [ ] Lift sets older than 12 months (365 days) are rolled into one summary per exercise per session. PRs, e1RM and charts give the same results before and after. Backup export and import include summaries. Tests check this.
 - [ ] `npm run check` and `npm run e2e` pass. Axe is clean for every preset in both themes.
 
 Out of scope:

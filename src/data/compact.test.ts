@@ -1,6 +1,6 @@
 import { db } from './db';
 import { compactOldSets, expandSummary, loadAllSets, withSummaries } from './compact';
-import { loadLiftData, deleteLiftSession } from './lift';
+import { loadLiftData, deleteLiftSession, loadSummary } from './lift';
 import { setHistory } from './liftContext';
 import { liftSetsToCsv } from './csv';
 import { exportBackup, parseBackup, applyImport } from './backup';
@@ -141,6 +141,38 @@ describe('compaction', () => {
     await Promise.all(db.tables.map((t) => t.clear()));
     await applyImport(parseBackup(backup), 'replace');
     expect(await readers()).toEqual(before);
+  });
+
+  it('keeps the fuller summary when a merged backup leaves raw rows next to one', async () => {
+    await seed();
+    await db.liftSummaries.put({ id: 'a:bench', sessionId: 'a', exerciseId: 'bench', date: '2025-01-10', startedAt: '2025-01-10T10:00:00.000Z', sets: [{ kind: 'working', reps: 8, loadKg: 45 }, { kind: 'working', reps: 6, loadKg: 47 }, { kind: 'working', reps: 5, loadKg: 49 }, { kind: 'failure', reps: 9, loadKg: 40 }] });
+    await compactOldSets(TODAY);
+    expect((await db.liftSummaries.get('a:bench'))?.sets).toHaveLength(4);
+  });
+
+  it('removes rows of a session with no counted sets and writes no summary', async () => {
+    await db.liftSessions.put(session('w', '2024-03-01', ['bench']));
+    await db.liftSets.bulkPut([set('w', 'bench', 0, 'warmup', 5, 45), set('w', 'bench', 1, 'working', 5, 100, false)]);
+    expect(await compactOldSets(TODAY)).toBe(1);
+    expect(await db.liftSets.count()).toBe(0);
+    expect(await db.liftSummaries.count()).toBe(0);
+  });
+
+  it('still shows the session summary screen data for a compacted session', async () => {
+    await seed();
+    await compactOldSets(TODAY);
+    const summary = await loadSummary('a');
+    expect(summary?.workSets).toBe(5);
+    expect(summary?.volumeKg).toBeGreaterThan(0);
+  });
+
+  it('lists mixed old and new sets in the CSV, old ones as kg', async () => {
+    await seed();
+    await compactOldSets(TODAY);
+    const csv = liftSetsToCsv(await db.liftSessions.toArray(), await loadAllSets(), { bench: 'Bench', pushup: 'Pushup' }).split('\n');
+    expect(csv.some((l) => l.startsWith('2025-01-10') && true)).toBe(true);
+    expect(csv.some((l) => l.startsWith('2026-11-30') && l.includes(',lb,'))).toBe(true);
+    expect(csv.some((l) => l.startsWith('2025-01-10') && l.includes(',kg,'))).toBe(true);
   });
 
   it('deleting a session removes its summaries', async () => {
