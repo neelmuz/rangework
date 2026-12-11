@@ -423,3 +423,76 @@ describe('the next session shows the rating', () => {
     }
   });
 });
+
+describe('muscle chips and the core finisher (Phase 13)', () => {
+  const groupsGroup = () => screen.getByRole('group', { name: 'Push muscles' });
+  const mainGroups = () =>
+    within(list())
+      .getAllByRole('listitem')
+      .map((li) => {
+        const id = STRENGTH_EXERCISES.find(
+          (e) => e.name === li.querySelector('span')?.textContent,
+        );
+        return id ? groupOf({ muscles: id.primaryMuscles }) : undefined;
+      });
+
+  it('shows the push muscles as chips, all on by default', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    const chips = within(groupsGroup()).getAllByRole('button');
+    expect(chips.map((c) => c.textContent)).toEqual([
+      'Chest',
+      'Shoulders',
+      'Triceps',
+      'Traps',
+    ]);
+    for (const c of chips) expect(c).toHaveAttribute('aria-pressed', 'true');
+    // Each card names the muscles it works.
+    expect(within(list()).getAllByRole('listitem')[0]).toHaveTextContent('Chest');
+  });
+
+  it('drops chest exercises when Chest is turned off', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    fireEvent.click(within(groupsGroup()).getByRole('button', { name: 'Chest' }));
+    await waitFor(() => expect(mainGroups()).not.toContain('chest'));
+    expect(names()).toHaveLength(4);
+  });
+
+  it('builds an arms day by adding biceps from another day', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    for (const g of ['Chest', 'Shoulders', 'Traps'])
+      fireEvent.click(within(groupsGroup()).getByRole('button', { name: g }));
+    fireEvent.click(button('Add muscles from other days'));
+    const pull = screen.getByRole('group', { name: 'Add pull muscles' });
+    fireEvent.click(within(pull).getByRole('button', { name: 'Biceps' }));
+    await waitFor(() =>
+      expect(new Set(mainGroups())).toEqual(new Set(['triceps', 'biceps'])),
+    );
+  });
+
+  it('adds two core moves with the finisher switch', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    fireEvent.click(screen.getByRole('switch', { name: 'Add a core finisher' }));
+    await waitFor(() => expect(names()).toHaveLength(6));
+    const core = mainGroups().slice(4);
+    for (const g of core) expect(['abs', 'obliques', 'lower_back']).toContain(g);
+  });
+
+  it('offers core as a focus of its own', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    fireEvent.click(radio('Core'));
+    await waitFor(() =>
+      for4(mainGroups(), (g) => expect(['abs', 'obliques', 'lower_back']).toContain(g)),
+    );
+    expect(screen.queryByRole('switch', { name: 'Add a core finisher' })).toBeNull();
+  });
+});
+
+function for4<T>(list: T[], f: (x: T) => void) {
+  expect(list.length).toBeGreaterThan(0);
+  list.forEach(f);
+}

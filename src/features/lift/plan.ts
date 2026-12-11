@@ -9,8 +9,8 @@ import {
   type LiftData,
 } from '../../data/liftContext';
 import type { PickExercise, Focus } from '../../domain/strength/picker';
-import { pickExercises } from '../../domain/strength/picker';
-import { SUBGROUPS } from '../../domain/strength/muscles';
+import { pickExercises, pickFinisher } from '../../domain/strength/picker';
+import { SUBGROUPS, type MuscleGroupKey } from '../../domain/strength/muscles';
 import {
   prescribe,
   withWarmups,
@@ -32,9 +32,11 @@ function pickInput(
   focus: Focus,
   location: 'gym' | 'home',
   count: number,
+  groups?: readonly MuscleGroupKey[],
 ) {
   return {
     focus,
+    groups,
     location,
     count,
     catalog: catalogOf(data.custom),
@@ -45,15 +47,23 @@ function pickInput(
   };
 }
 
-/** The exercises proposed for a focus and place. */
+/**
+ * The exercises proposed for a focus and place. `groups` narrows or widens the pool to chosen
+ * muscle groups. `finisher` appends a short core finisher.
+ */
 export function proposeExercises(
   data: LiftData,
   focus: Focus,
   location: 'gym' | 'home',
+  groups?: readonly MuscleGroupKey[],
+  finisher = false,
 ): PickExercise[] {
-  return pickExercises(
-    pickInput(data, focus, location, data.settings.program.exercisesPerSession),
+  const main = pickExercises(
+    pickInput(data, focus, location, data.settings.program.exercisesPerSession, groups),
   );
+  if (!finisher) return main;
+  const input = pickInput(data, 'core', location, 0);
+  return [...main, ...pickFinisher(input, new Set(main.map((e) => e.id)))];
 }
 
 /** Everything that could be added or swapped in, best choice first. */
@@ -62,8 +72,9 @@ export function candidateExercises(
   focus: Focus,
   location: 'gym' | 'home',
   exclude: ReadonlySet<string>,
+  groups?: readonly MuscleGroupKey[],
 ): PickExercise[] {
-  return pickExercises(pickInput(data, focus, location, MAX_PICKS)).filter(
+  return pickExercises(pickInput(data, focus, location, MAX_PICKS, groups)).filter(
     (e) => !exclude.has(e.id),
   );
 }
@@ -78,9 +89,7 @@ export function swapPool(
   exclude: ReadonlySet<string>,
 ): PickExercise[] {
   const favorites = new Set(data.settings.favoriteExercises);
-  const all = SUBGROUPS.flatMap((f) =>
-    candidateExercises(data, f, location, exclude),
-  );
+  const all = SUBGROUPS.flatMap((f) => candidateExercises(data, f, location, exclude));
   // An exercise belongs to one focus, but a custom one might repeat. Keep the first.
   const seen = new Set<string>();
   const unique = all.filter((e) => !seen.has(e.id) && !!seen.add(e.id));

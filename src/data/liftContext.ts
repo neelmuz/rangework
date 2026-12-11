@@ -36,6 +36,7 @@ const asPick = (e: StrengthExercise): PickExercise => ({
   equipment: e.equipment,
   ladder: e.ladder,
   focus: e.focus,
+  primaryMuscles: e.primaryMuscles,
   location: e.location,
   homeAlternatives: e.homeAlternatives,
 });

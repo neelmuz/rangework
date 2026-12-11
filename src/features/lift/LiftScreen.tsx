@@ -10,8 +10,16 @@ import {
 } from '../../data/liftContext';
 import { todayISO } from '../../domain/dates';
 import type { Focus } from '../../domain/strength/picker';
+import {
+  SUBGROUPS,
+  groupLabel,
+  groupOfMuscle,
+  groupsIn,
+  type MuscleGroupKey,
+} from '../../domain/strength/muscles';
 import { Button } from '../../ui/Button';
-import { ChoiceChips } from '../../ui/Chips';
+import { ChoiceChips, MultiChips } from '../../ui/Chips';
+import { Switch } from '../../ui/Switch';
 import { Section } from '../../ui/Section';
 import { Sheet } from '../../ui/Sheet';
 import layout from '../../ui/layout.module.css';
@@ -26,7 +34,10 @@ import { Loading } from '../../ui/Loading';
 
 type SheetState = { mode: 'add' } | { mode: 'swap'; index: number } | null;
 
-const FOCI: Focus[] = ['push', 'legs', 'pull'];
+const FOCI: Focus[] = ['push', 'legs', 'pull', 'core'];
+
+const sameGroups = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((x) => b.includes(x));
 
 /**
  * The start flow (SPEC 7.1): where you train, which focus, the proposed exercises with what
@@ -37,6 +48,13 @@ export function LiftScreen() {
   const navigate = useNavigate();
   const [locationPick, setLocationPick] = useState<'gym' | 'home' | null>(null);
   const [focusPick, setFocusPick] = useState<Focus | null>(null);
+  // Muscle groups the user picked for one focus. Changing the focus goes back to its groups.
+  const [groupsPick, setGroupsPick] = useState<{
+    focus: Focus;
+    groups: MuscleGroupKey[];
+  } | null>(null);
+  const [moreMuscles, setMoreMuscles] = useState(false);
+  const [finisher, setFinisher] = useState(false);
   // The list as the user changed it. It belongs to one place and focus, so changing either
   // goes back to the proposal.
   const [edit, setEdit] = useState<{ key: string; ids: string[] } | null>(null);
@@ -51,7 +69,12 @@ export function LiftScreen() {
   const location = locationPick ?? lastLocation(data.sessions) ?? 'gym';
   const suggested = suggestedFocus(data.sessions);
   const focus = focusPick ?? suggested;
-  const key = `${location}|${focus}`;
+  const defaultGroups = groupsIn(focus);
+  const groups = groupsPick?.focus === focus ? groupsPick.groups : defaultGroups;
+  // The default groups are the whole focus, so the focus alone decides the picks.
+  const customGroups = sameGroups(groups, defaultGroups) ? undefined : groups;
+  const withFinisher = finisher && focus !== 'core';
+  const key = `${location}|${focus}|${groups.join(',')}|${withFinisher}`;
   const active = activeSession(data.sessions);
 
   const catalog = catalogOf(data.custom);
@@ -61,7 +84,9 @@ export function LiftScreen() {
       ? edit.ids
           .map((id) => catalog.find((c) => c.id === id))
           .filter((c): c is NonNullable<typeof c> => c !== undefined)
-      : proposeExercises(data, focus, location);
+      : groups.length === 0
+        ? []
+        : proposeExercises(data, focus, location, customGroups, withFinisher);
   const planned = planExercises(data, exercises, today);
   const ids = planned.map((p) => p.exercise.id);
 
@@ -74,7 +99,13 @@ export function LiftScreen() {
     setList(next);
   };
 
-  const candidates = candidateExercises(data, focus, location, new Set(ids)).map((e) => ({
+  const candidates = candidateExercises(
+    data,
+    focus,
+    location,
+    new Set(ids),
+    customGroups,
+  ).map((e) => ({
     id: e.id,
     name: names[e.id]?.name ?? e.id,
     detail: `${e.kind === 'compound' ? 'Compound' : 'Isolation'}: ${(names[e.id]?.primaryMuscles ?? []).join(', ').replace(/_/g, ' ')}`,
@@ -183,6 +214,44 @@ export function LiftScreen() {
         />
       </Section>
 
+      <Section title="Muscles">
+        <MultiChips
+          label={`${FOCUS_LABELS[focus]} muscles`}
+          values={groups.filter((g) => defaultGroups.includes(g))}
+          onChange={(own) =>
+            setGroupsPick({
+              focus,
+              groups: [...own, ...groups.filter((g) => !defaultGroups.includes(g))],
+            })
+          }
+          options={defaultGroups.map((g) => ({ value: g, label: groupLabel(g) }))}
+        />
+        {moreMuscles ? (
+          SUBGROUPS.filter((s) => s !== focus).map((s) => (
+            <MultiChips
+              key={s}
+              label={`Add ${FOCUS_LABELS[s].toLowerCase()} muscles`}
+              values={groups.filter((g) => groupsIn(s).includes(g))}
+              onChange={(own) =>
+                setGroupsPick({
+                  focus,
+                  groups: [...groups.filter((g) => !groupsIn(s).includes(g)), ...own],
+                })
+              }
+              options={groupsIn(s).map((g) => ({ value: g, label: groupLabel(g) }))}
+            />
+          ))
+        ) : (
+          <Button variant="secondary" onClick={() => setMoreMuscles(true)}>
+            Add muscles from other days
+          </Button>
+        )}
+        {groups.length === 0 ? <p>Pick at least one muscle.</p> : null}
+        {focus !== 'core' ? (
+          <Switch label="Add a core finisher" checked={finisher} onChange={setFinisher} />
+        ) : null}
+      </Section>
+
       <Section title="Exercises">
         {emptyHome ? (
           <p>
@@ -197,6 +266,9 @@ export function LiftScreen() {
               <li key={p.exercise.id} className={styles.row}>
                 <div className={styles.info}>
                   <span className={styles.name}>{p.name}</span>
+                  <span className={styles.meta}>
+                    {muscleLine(p.exercise.primaryMuscles)}
+                  </span>
                   <span className={styles.line}>{text.line}</span>
                   {text.notes.map((n) => (
                     <span key={n} className={styles.meta}>
@@ -299,4 +371,14 @@ export function LiftScreen() {
       </Sheet>
     </div>
   );
+}
+
+/** The muscle groups an exercise works, main one first, without repeats. */
+function muscleLine(muscles: readonly string[]): string {
+  const seen: MuscleGroupKey[] = [];
+  for (const m of muscles) {
+    const g = groupOfMuscle(m);
+    if (g && !seen.includes(g)) seen.push(g);
+  }
+  return seen.map((g) => groupLabel(g)).join(', ');
 }

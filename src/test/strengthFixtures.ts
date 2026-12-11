@@ -42,6 +42,7 @@ export const CATALOG: PickExercise[] = STRENGTH_EXERCISES.slice(0, ORIGINAL_COUN
   (e) => ({
     ...ex(e.id),
     focus: e.focus,
+    primaryMuscles: e.primaryMuscles,
     location: e.location,
     homeAlternatives: e.homeAlternatives,
   }),

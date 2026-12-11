@@ -1,7 +1,11 @@
 import { CATALOG, byId } from '../../test/strengthFixtures';
+import { STRENGTH_EXERCISES } from '../../data/seed';
+import { groupOfMuscle } from './muscles';
 import {
+  FINISHER_COUNT,
   equipmentFits,
   pickExercises,
+  pickFinisher,
   type PickExercise,
   type PickInput,
 } from './picker';
@@ -409,5 +413,75 @@ describe('home sessions (TRAINING_RULES 6.4)', () => {
       equipmentKeys: [],
     });
     expect(list.every((e) => e.equipment.every((x) => x === 'bodyweight'))).toBe(true);
+  });
+});
+
+describe('muscle groups and the core finisher (Phase 13)', () => {
+  const FULL = STRENGTH_EXERCISES as unknown as PickExercise[];
+  const groupsOf = (list: PickExercise[]) =>
+    list.map((e) => groupOfMuscle(e.primaryMuscles[0]));
+
+  it('builds an arms day from biceps and triceps, covering both', () => {
+    const list = pickExercises({
+      focus: 'push',
+      groups: ['biceps', 'triceps'],
+      location: 'gym',
+      count: 4,
+      catalog: FULL,
+      lastDone: {},
+    });
+    expect(list).toHaveLength(4);
+    expect(new Set(groupsOf(list))).toEqual(new Set(['biceps', 'triceps']));
+  });
+
+  it('mixes groups across subgroups, one each when count matches', () => {
+    const list = pickExercises({
+      focus: 'push',
+      groups: ['chest', 'quads', 'abs'],
+      location: 'gym',
+      count: 3,
+      catalog: FULL,
+      lastDone: {},
+    });
+    expect(groupsOf(list).sort()).toEqual(['abs', 'chest', 'quads']);
+  });
+
+  it('keeps the groups at home and respects the equipment', () => {
+    const list = pickExercises({
+      focus: 'pull',
+      groups: ['biceps'],
+      location: 'home',
+      count: 3,
+      catalog: FULL,
+      equipmentKeys: ['dumbbell'],
+      lastDone: {},
+    });
+    expect(list.length).toBeGreaterThan(0);
+    for (const e of list) {
+      expect(groupOfMuscle(e.primaryMuscles[0])).toBe('biceps');
+      expect(e.location).not.toBe('gym');
+      expect(e.equipment.every((q) => q === 'dumbbell' || q === 'bodyweight')).toBe(true);
+    }
+  });
+
+  it('without groups, the focus decides as before', () => {
+    const a = pickExercises({
+      focus: 'legs',
+      location: 'gym',
+      count: 4,
+      catalog: FULL,
+      lastDone: {},
+    });
+    expect(a.every((e) => e.focus === 'legs')).toBe(true);
+  });
+
+  it('adds a two-move core finisher that skips what the session has', () => {
+    const fin = pickFinisher(
+      { location: 'gym', catalog: FULL, lastDone: {} },
+      new Set(['reverse_crunch']),
+    );
+    expect(fin).toHaveLength(FINISHER_COUNT);
+    expect(fin.every((e) => e.focus === 'core')).toBe(true);
+    expect(ids(fin)).not.toContain('reverse_crunch');
   });
 });

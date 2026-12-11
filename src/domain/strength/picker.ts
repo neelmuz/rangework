@@ -1,11 +1,13 @@
 import type { StrengthExerciseInfo } from './types';
-import type { Subgroup } from './muscles';
+import { groupOfMuscle, type MuscleGroupKey, type Subgroup } from './muscles';
 
 export type Focus = Subgroup;
 
 /** An exercise the picker can choose. A seed or custom exercise fits. */
 export interface PickExercise extends StrengthExerciseInfo {
   focus: Focus;
+  /** The main muscle comes first. It decides the muscle group. */
+  primaryMuscles: readonly string[];
   location: 'gym' | 'home' | 'both';
   /** Home swaps for a gym exercise, in order of preference. */
   homeAlternatives: readonly string[];
@@ -13,6 +15,11 @@ export interface PickExercise extends StrengthExerciseInfo {
 
 export interface PickInput {
   focus: Focus;
+  /**
+   * Muscle groups to train, from any subgroup. When given, they replace the focus as the pool,
+   * and each group gets at least one exercise while there is room.
+   */
+  groups?: readonly MuscleGroupKey[];
   location: 'gym' | 'home';
   /** How many exercises to propose, 3 or 4. */
   count: number;
@@ -64,15 +71,18 @@ export function pickExercises(input: PickInput): PickExercise[] {
   const done = (id: string) => input.lastDone[id] ?? '';
   const order = new Map(catalog.map((e, i) => [e.id, i]));
   const byId = new Map(catalog.map((e) => [e.id, e]));
+  const groups = input.groups ? new Set(input.groups) : undefined;
+  const inScope = (e: PickExercise) =>
+    groups ? groups.has(groupOfMuscle(e.primaryMuscles[0])!) : e.focus === focus;
 
   let pool: Entry[] = [];
   if (location === 'gym') {
     pool = catalog
-      .filter((e) => e.focus === focus && e.location !== 'home' && !hidden.has(e.id))
+      .filter((e) => inScope(e) && e.location !== 'home' && !hidden.has(e.id))
       .map((e) => ({ exercise: e, recency: done(e.id), order: order.get(e.id)! }));
   } else {
     const available = new Set<string>([...(input.equipmentKeys ?? []), 'bodyweight']);
-    const slots = catalog.filter((e) => e.focus === focus && e.location !== 'home');
+    const slots = catalog.filter((e) => inScope(e) && e.location !== 'home');
     const slotRecency = (slot: PickExercise) =>
       newest([slot.id, ...slot.homeAlternatives].map(done));
     const ranked = [...slots].sort(
@@ -108,7 +118,7 @@ export function pickExercises(input: PickInput): PickExercise[] {
     // Home exercises that no gym exercise points to, such as custom ones.
     const pointedTo = new Set(catalog.flatMap((e) => e.homeAlternatives));
     for (const e of catalog) {
-      if (e.focus !== focus || e.location === 'gym' || slots.includes(e)) continue;
+      if (!inScope(e) || e.location === 'gym' || slots.includes(e)) continue;
       if (pointedTo.has(e.id) || used.has(e.id) || hidden.has(e.id)) continue;
       if (!equipmentFits(e, available)) continue;
       used.add(e.id);
@@ -126,9 +136,29 @@ export function pickExercises(input: PickInput): PickExercise[] {
   const compounds = ranked.filter((e) => e.exercise.kind === 'compound');
   const isolation = ranked.filter((e) => e.exercise.kind !== 'compound');
   const quota = Math.ceil(count / 2);
-  const chosen: Entry[] = compounds.slice(0, quota);
-  for (const e of isolation) if (chosen.length < count) chosen.push(e);
-  for (const e of compounds.slice(quota)) if (chosen.length < count) chosen.push(e);
+  const chosen: Entry[] = [];
+  if (input.groups) {
+    // Cover each chosen group once. A compound is preferred until the quota is met.
+    const groupOfEntry = (e: Entry) => groupOfMuscle(e.exercise.primaryMuscles[0]);
+    for (const g of input.groups) {
+      if (chosen.length >= count) break;
+      const own = ranked.filter((e) => groupOfEntry(e) === g && !chosen.includes(e));
+      const compoundsSoFar = chosen.filter((e) => e.exercise.kind === 'compound').length;
+      const pick =
+        (compoundsSoFar < quota && own.find((e) => e.exercise.kind === 'compound')) ||
+        own[0];
+      if (pick) chosen.push(pick);
+    }
+  }
+  const compoundsSoFar = () =>
+    chosen.filter((e) => e.exercise.kind === 'compound').length;
+  for (const e of compounds)
+    if (compoundsSoFar() < quota && chosen.length < count && !chosen.includes(e))
+      chosen.push(e);
+  for (const e of isolation)
+    if (chosen.length < count && !chosen.includes(e)) chosen.push(e);
+  for (const e of compounds)
+    if (chosen.length < count && !chosen.includes(e)) chosen.push(e);
 
   // Compounds first, each group in rank order.
   const rankOf = new Map(ranked.map((e, i) => [e, i]));
@@ -139,4 +169,21 @@ export function pickExercises(input: PickInput): PickExercise[] {
         rankOf.get(a)! - rankOf.get(b)!,
     )
     .map((e) => e.exercise);
+}
+
+/** How many core moves a finisher adds. */
+export const FINISHER_COUNT = 2;
+
+/**
+ * A short core finisher: up to `count` core exercises that are not already in the session,
+ * picked the same way as a core session.
+ */
+export function pickFinisher(
+  input: Omit<PickInput, 'focus' | 'groups' | 'count'>,
+  exclude: ReadonlySet<string>,
+  count = FINISHER_COUNT,
+): PickExercise[] {
+  return pickExercises({ ...input, focus: 'core', count: count + exclude.size })
+    .filter((e) => !exclude.has(e.id))
+    .slice(0, count);
 }
