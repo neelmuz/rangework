@@ -130,3 +130,18 @@ Counting rule: a working set counts 1 for each primary muscle of the exercise. W
 - [Schoenfeld, NSCA] Training for muscle hypertrophy: a summary of expert consensus. https://www.nsca.com/globalassets/events/pdf/nat22/schoenfeld-brad.pdf
 - [RR] r/bodyweightfitness Recommended Routine. https://www.reddit.com/r/bodyweightfitness/wiki/kb/recommended_routine/
 - Stretch technique sources: the 21 links in `seed/stretch-library.json > sources` (Mayo Clinic, AAOS, ACE, NHS, UW Orthopaedics, GMB, HSS).
+
+## 8. Exercise catalog sources (Phase 11)
+
+The first 61 entries in `seed/strength-exercises.json` are the owner's starter catalog. Phase 11 added 64 more so each muscle group has real swap choices. Which exercises exist and which muscle each one trains follow these sources. Cues are written for this app.
+
+- ExRx.net exercise directory: https://exrx.net/Lists/ExList/ArmWt and the other body-part lists.
+- ACE Exercise Library: https://www.acefitness.org/resources/everyone/exercise-library/
+- ACE triceps study, for triceps choices (triangle push-up, kickback and dip activated the triceps most; it is a small study of 15 women, so it is a guide, not proof): https://www.acefitness.org/certifiednewsarticle/3008/ace-study-identifies-best-triceps-exercises/
+
+Rules used for new entries:
+- Machine, cable and barbell exercises are `gym` and list home alternatives. Dumbbell, bodyweight and bar-only exercises are `both`, so they need no separate home copy. Band exercises are `home`.
+- Free-weight barbell lifts that can trap you (bench press, overhead press, Romanian deadlift, hip thrust, skull crusher) use `technical`: stop with one rep left.
+- Bench dips can load the front of the shoulder. ACE flags this. The cue tells the user to stop if the shoulder hurts.
+- Assisted pull-ups are left out. More assistance is easier, which would reverse the load progression.
+- Coverage is checked in `src/data/seed.test.ts`: every swap group has at least 5 gym and 4 home exercises, and triceps has at least 6 at the gym.

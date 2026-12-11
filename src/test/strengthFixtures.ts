@@ -31,13 +31,21 @@ export function ctx(over: Partial<EngineContext> = {}): EngineContext {
   };
 }
 
-/** The whole seed catalog in the shape the picker takes. */
-export const CATALOG: PickExercise[] = STRENGTH_EXERCISES.map((e) => ({
-  ...ex(e.id),
-  focus: e.focus,
-  location: e.location,
-  homeAlternatives: e.homeAlternatives,
-}));
+/** The first 61 seed entries are the original catalog. Phase 11 appended more after them. */
+export const ORIGINAL_COUNT = 61;
+
+/**
+ * The original catalog in the shape the picker takes. The picker tests were written against it,
+ * so they keep this fixed. Coverage of the full seed is tested in seed.test.ts.
+ */
+export const CATALOG: PickExercise[] = STRENGTH_EXERCISES.slice(0, ORIGINAL_COUNT).map(
+  (e) => ({
+    ...ex(e.id),
+    focus: e.focus,
+    location: e.location,
+    homeAlternatives: e.homeAlternatives,
+  }),
+);
 
 export const byId = (id: string) => {
   const found = CATALOG.find((e) => e.id === id);

@@ -7,6 +7,8 @@ import { saveSettings, setMeta } from '../../data/repos';
 import { todayISO } from '../../domain/dates';
 import { exerciseStateSchema } from '../../data/schemas';
 import { DEFAULT_PROGRAM } from '../../config/program';
+import { STRENGTH_EXERCISES } from '../../data/seed';
+import { groupOf } from '../../domain/strength/swap';
 import { beginSession, completeSession, onboard } from '../../test/liftHelpers';
 
 function renderAt(path = '/lift') {
@@ -217,10 +219,31 @@ describe('changing the list', () => {
     expect(names()[1]).toBe(name);
   });
 
-  it('says so when no similar exercise fits, and still offers other muscles', async () => {
+  it('offers other triceps exercises when swapping a triceps one', async () => {
     renderAt();
     await waitFor(() => expect(names()).toHaveLength(4));
-    // Both gym triceps exercises are already in the list.
+    fireEvent.click(button('Swap Triceps pushdown'));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap exercise' });
+    const similar = within(
+      within(dialog).getByRole('list', { name: 'Similar exercises' }),
+    ).getAllByRole('button');
+    expect(similar.length).toBe(3);
+    expect(within(dialog).getAllByText('Also triceps')).toHaveLength(3);
+    // The other triceps exercise already in the list is not offered.
+    expect(
+      within(dialog).queryByRole('button', { name: /^Overhead triceps extension/ }),
+    ).toBeNull();
+  });
+
+  it('says so when no similar exercise fits, and still offers other muscles', async () => {
+    const hidden = STRENGTH_EXERCISES.filter(
+      (e) =>
+        groupOf({ muscles: e.primaryMuscles }) === 'triceps' &&
+        !['triceps_pushdown', 'overhead_triceps'].includes(e.id),
+    ).map((e) => e.id);
+    await saveSettings({ hiddenExercises: hidden });
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
     fireEvent.click(button('Swap Triceps pushdown'));
     const dialog = await screen.findByRole('dialog', { name: 'Swap exercise' });
     expect(

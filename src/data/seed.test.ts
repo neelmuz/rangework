@@ -1,4 +1,5 @@
 import { db } from './db';
+import { MUSCLE_GROUPS, groupOf, type MuscleGroupKey } from '../domain/strength/swap';
 import {
   BANDS,
   LADDERS,
@@ -18,7 +19,7 @@ describe('seeds', () => {
     expect(seedStretches()).toHaveLength(45);
     expect(STRETCH_REGIONS).toHaveLength(7);
     expect(BANDS).toHaveLength(4);
-    expect(STRENGTH_EXERCISES).toHaveLength(61);
+    expect(STRENGTH_EXERCISES).toHaveLength(125);
     expect(Object.keys(LADDERS).sort()).toEqual([
       'dip',
       'hinge',
@@ -61,6 +62,88 @@ describe('seeds', () => {
     const all = await allStretches();
     expect(all).toHaveLength(46);
     expect(all.at(-1)?.custom).toBe(true);
-    expect(await allStrengthExercises()).toHaveLength(61);
+    expect(await allStrengthExercises()).toHaveLength(125);
+  });
+});
+
+describe('strength catalog coverage', () => {
+  const ids = () => STRENGTH_EXERCISES.map((e) => e.id);
+  const keys = MUSCLE_GROUPS.map((g) => g.key);
+  const inGroup = (key: MuscleGroupKey) =>
+    STRENGTH_EXERCISES.filter((e) => groupOf({ muscles: e.primaryMuscles }) === key);
+
+  it('has unique ids and every main muscle belongs to a swap group', () => {
+    expect(new Set(ids()).size).toBe(ids().length);
+    const orphans = STRENGTH_EXERCISES.filter(
+      (e) => !groupOf({ muscles: e.primaryMuscles }),
+    ).map((e) => `${e.id}: ${e.primaryMuscles[0]}`);
+    expect(orphans).toEqual([]);
+  });
+
+  it('gives every muscle group enough exercises at the gym and at home', () => {
+    const gym = (k: MuscleGroupKey) => inGroup(k).filter((e) => e.location !== 'home');
+    const home = (k: MuscleGroupKey) => inGroup(k).filter((e) => e.location !== 'gym');
+    for (const k of keys) {
+      expect(gym(k).length, `${k} at the gym`).toBeGreaterThanOrEqual(5);
+      expect(home(k).length, `${k} at home`).toBeGreaterThanOrEqual(4);
+    }
+    // Triceps was the group with no swap alternatives.
+    expect(gym('triceps').length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('uses only known equipment, enums and schemes', () => {
+    const equipment = new Set([
+      'machine',
+      'cable',
+      'barbell',
+      'dumbbell',
+      'bench',
+      'pullup_bar',
+      'dip_station',
+      'bands',
+      'kettlebell',
+      'rings',
+      'bodyweight',
+    ]);
+    for (const e of STRENGTH_EXERCISES) {
+      expect(e.equipment.length, e.id).toBeGreaterThan(0);
+      for (const q of e.equipment) expect(equipment.has(q), `${e.id}: ${q}`).toBe(true);
+      expect(['load', 'band_level', 'reps', 'ladder']).toContain(e.scheme);
+      expect(['push', 'pull', 'legs']).toContain(e.focus);
+      expect(['gym', 'home', 'both']).toContain(e.location);
+    }
+  });
+
+  it('a gym-only exercise lists a home alternative that can be done at home', () => {
+    const byId = new Map(STRENGTH_EXERCISES.map((e) => [e.id, e]));
+    for (const e of STRENGTH_EXERCISES.filter((x) => x.location === 'gym')) {
+      expect(
+        e.homeAlternatives.length,
+        `${e.id} has no home alternative`,
+      ).toBeGreaterThan(0);
+      for (const alt of e.homeAlternatives) {
+        expect(byId.get(alt)?.location, `${e.id} -> ${alt}`).not.toBe('gym');
+      }
+    }
+  });
+
+  it('a scheme matches its equipment: bands use band levels, loads need weights', () => {
+    for (const e of STRENGTH_EXERCISES) {
+      if (e.scheme === 'band_level') expect(e.equipment, e.id).toContain('bands');
+      if (e.scheme === 'load')
+        expect(
+          e.equipment.some((q) =>
+            [
+              'machine',
+              'cable',
+              'barbell',
+              'dumbbell',
+              'kettlebell',
+              'dip_station',
+            ].includes(q),
+          ),
+          e.id,
+        ).toBe(true);
+    }
   });
 });

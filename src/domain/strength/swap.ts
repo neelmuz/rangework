@@ -10,7 +10,7 @@ export const MUSCLE_GROUPS = [
   {
     key: 'biceps',
     label: 'Biceps',
-    muscles: ['biceps', 'brachialis', 'forearm_flexors'],
+    muscles: ['biceps', 'brachialis', 'forearm_flexors', 'forearm_extensors'],
   },
   { key: 'back', label: 'Back', muscles: ['lats', 'upper_back', 'back_extensors'] },
   {
