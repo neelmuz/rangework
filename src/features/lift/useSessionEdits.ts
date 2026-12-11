@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { setExerciseLoad, updateSet } from '../../data/lift';
+import { addSet, removeSet, setExerciseLoad, updateSet } from '../../data/lift';
 import type { LiftSet } from '../../data/schemas';
 
 /** How long quick taps on one stepper wait before they are saved as one change. */
@@ -24,7 +24,9 @@ export function useSessionEdits(sessionId: string, stored: LiftSet[]) {
     new Map<string, { t: ReturnType<typeof setTimeout>; run: () => void }>(),
   );
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const inflight = useRef(new Set<string>());
+  // How many saves are queued or running for each set. A set is settled when its count is 0.
+  const inflight = useRef(new Map<string, number>());
+  const failed = useRef(0);
   const [settled, setSettled] = useState(0);
 
   const put = useCallback((next: Map<string, Edit>) => {
@@ -48,7 +50,7 @@ export function useSessionEdits(sessionId: string, stored: LiftSet[]) {
     const next = new Map(editsRef.current);
     let changed = false;
     for (const [id, edit] of editsRef.current) {
-      if (timers.current.has(id) || inflight.current.has(id)) continue;
+      if (timers.current.size > 0 || (inflight.current.get(id) ?? 0) > 0) continue;
       const row = stored.find((s) => s.id === id);
       if (!row) {
         next.delete(id);
@@ -68,18 +70,33 @@ export function useSessionEdits(sessionId: string, stored: LiftSet[]) {
   }, [stored, settled, put]);
 
   const enqueue = useCallback(
-    (ids: string[], job: () => Promise<unknown>) => {
-      ids.forEach((id) => inflight.current.add(id));
+    (ids: string[], fields: (keyof Edit)[], job: () => Promise<unknown>) => {
+      ids.forEach((id) => inflight.current.set(id, (inflight.current.get(id) ?? 0) + 1));
       const run = async () => {
         try {
           await job();
         } catch (e) {
-          setProblem(e instanceof Error ? e.message : 'A change could not be saved.');
+          const message = e instanceof Error ? e.message : 'A change could not be saved.';
+          // A set removed or discarded meanwhile is not a failure the user needs to hear about.
+          if (!message.includes('not in this session')) {
+            failed.current += 1;
+            setProblem(message);
+          }
+          // Take back only what this save carried. Newer taps on the same set stay.
           const next = new Map(editsRef.current);
-          ids.forEach((id) => next.delete(id));
+          for (const id of ids) {
+            const left = { ...next.get(id) };
+            fields.forEach((f) => delete left[f]);
+            if (Object.keys(left).length === 0) next.delete(id);
+            else next.set(id, left);
+          }
           put(next);
         } finally {
-          ids.forEach((id) => inflight.current.delete(id));
+          ids.forEach((id) => {
+            const n = (inflight.current.get(id) ?? 1) - 1;
+            if (n <= 0) inflight.current.delete(id);
+            else inflight.current.set(id, n);
+          });
           setSettled((n) => n + 1);
         }
       };
@@ -126,7 +143,9 @@ export function useSessionEdits(sessionId: string, stored: LiftSet[]) {
         const patch: { load?: number; reps?: number } = {};
         if (e.load !== undefined) patch.load = e.load;
         if (e.reps !== undefined) patch.reps = e.reps;
-        void enqueue([id], () => updateSet(id, patch));
+        void enqueue([id], Object.keys(patch) as (keyof Edit)[], () =>
+          updateSet(id, patch),
+        );
       });
     },
     [patchLocal, schedule, enqueue],
@@ -140,7 +159,7 @@ export function useSessionEdits(sessionId: string, stored: LiftSet[]) {
         .map((s) => s.id);
       patchLocal(ids, { load });
       schedule(`load:${exerciseId}`, () => {
-        void enqueue(ids, () => setExerciseLoad(sessionId, exerciseId, load));
+        void enqueue(ids, ['load'], () => setExerciseLoad(sessionId, exerciseId, load));
       });
     },
     [patchLocal, schedule, enqueue, sessionId],
@@ -162,20 +181,60 @@ export function useSessionEdits(sessionId: string, stored: LiftSet[]) {
         }
       }
       // The save carries what the user saw, so a done set never keeps an older load or reps.
-      void enqueue([id], () => updateSet(id, { done, load: row.load, reps: row.reps }));
+      void enqueue([id], ['done', 'load', 'reps'], () =>
+        updateSet(id, { done, load: row.load, reps: row.reps }),
+      );
       return done;
     },
     [patchLocal, enqueue],
   );
 
-  /** Saves everything waiting and resolves when the saves are finished. */
-  const flush = useCallback(async () => {
+  const fireTimers = useCallback(() => {
     for (const { t, run } of [...timers.current.values()]) {
       clearTimeout(t);
       run();
     }
-    await queue.current;
   }, []);
+
+  /**
+   * Saves everything waiting and resolves when the saves are finished. The answer is false when a
+   * save failed, so a caller can stop instead of going on with a change missing.
+   */
+  const flush = useCallback(async (): Promise<boolean> => {
+    const before = failed.current;
+    fireTimers();
+    await queue.current;
+    return failed.current === before;
+  }, [fireTimers]);
+
+  /** Removes a set after the changes made before it are saved. */
+  const remove = useCallback(
+    (id: string) => {
+      fireTimers();
+      const next = new Map(editsRef.current);
+      next.delete(id);
+      put(next);
+      void enqueue([id], [], () => removeSet(id));
+    },
+    [fireTimers, enqueue, put],
+  );
+
+  /** Adds a set after the changes made before it are saved, so it copies the weight shown. */
+  const add = useCallback(
+    (exerciseId: string) => {
+      fireTimers();
+      void enqueue([], [], () => addSet(sessionId, exerciseId));
+    },
+    [fireTimers, enqueue, sessionId],
+  );
+
+  /** Forgets everything waiting. Used before the session is discarded. */
+  const cancelAll = useCallback(async () => {
+    for (const { t } of timers.current.values()) clearTimeout(t);
+    timers.current.clear();
+    put(new Map());
+    await queue.current;
+  }, [put]);
 
   // Leaving the screen or the app must not lose a change that is still waiting.
   useEffect(() => {
@@ -194,6 +253,9 @@ export function useSessionEdits(sessionId: string, stored: LiftSet[]) {
     adjust,
     setLoadAll,
     toggle,
+    remove,
+    add,
+    cancelAll,
     flush,
     problem,
     clearProblem: () => setProblem(''),

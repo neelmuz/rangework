@@ -47,8 +47,10 @@ export function SummaryRoute() {
   const [params] = useSearchParams();
   const [confirm, setConfirm] = useState(false);
   const [problem, setProblem] = useState('');
+  const [deleted, setDeleted] = useState(false);
   const data = useLiftData();
   const summary = useLiveQuery(async () => (await loadSummary(id)) ?? null, [id]);
+  if (deleted) return null;
   if (!data || summary === undefined) return <Loading />;
   if (summary === null || summary.session.status !== 'done') {
     return <Navigate to="/lift" replace />;
@@ -61,10 +63,13 @@ export function SummaryRoute() {
 
   async function remove() {
     setConfirm(false);
+    // Once the session is gone the page would redirect to the lift tab. Say we are leaving.
+    setDeleted(true);
     try {
       await deleteLiftSession(id);
       navigate(back, { replace: true });
     } catch (e) {
+      setDeleted(false);
       setProblem(e instanceof Error ? e.message : 'Could not delete the session.');
     }
   }

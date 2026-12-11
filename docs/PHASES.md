@@ -145,3 +145,7 @@ Spec: `docs/SPEC_V2.md`. Each sub-phase ends with `npm run check`, the reviewer 
 ## Phase 11: loading diagnostics, bigger exercise pool, same weight, new look
 
 Done when: a slow first read shows a startup panel within 4 s; Today has no sideways scroll from 320 to 430 px; every muscle group has 5+ gym and 4+ home exercises with triceps at 6+ at the gym; one weight box sets every not-done working set when the setting is on; the soft look is applied with axe clean in both themes; check and e2e pass.
+
+## Phase 12: responsive session, session log, delete, same-weight switch
+
+Done when: a stepper tap or done mark shows at once on the session screen and saves in the background with one save per stepper; the session screen reads one session, not all history; Settings > About has a Speed check; Progress has a Log of lift and stretch sessions; finished sessions can be deleted and the latest session's weights are restored; the same-weight switch is on the session screen; check and e2e pass.

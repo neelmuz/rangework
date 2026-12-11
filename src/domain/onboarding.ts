@@ -9,7 +9,6 @@ import { ALL_ON, normalizeTracks, type Tracks } from './tracks';
 
 // Pure logic for the onboarding flow (SPEC 3). No React and no storage here.
 
-
 /** Home equipment checklist. Keys match `equipmentKeys` in the strength seed. */
 export const HOME_EQUIPMENT = [
   { key: 'pullup_bar', label: 'Pull-up bar' },

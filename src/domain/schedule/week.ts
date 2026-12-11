@@ -44,7 +44,8 @@ function spread(items: readonly string[], n: number): string[] {
   if (items.length <= n) return [...items];
   if (n === 1) return [items[0]];
   const picked = new Set<string>();
-  for (let i = 0; i < n; i++) picked.add(items[Math.round((i * (items.length - 1)) / (n - 1))]);
+  for (let i = 0; i < n; i++)
+    picked.add(items[Math.round((i * (items.length - 1)) / (n - 1))]);
   return [...picked];
 }
 

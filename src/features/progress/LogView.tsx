@@ -41,8 +41,13 @@ function useLog() {
         session,
       })),
     ];
-    entries.sort((a, b) =>
-      a.date === b.date ? (a.at < b.at ? 1 : -1) : a.date < b.date ? 1 : -1,
+    // Newest day first. Within a day, lift before stretch, then the later one first.
+    const rank = (e: Entry) => (e.kind === 'lift' ? 0 : 1);
+    entries.sort(
+      (x, y) =>
+        (x.date < y.date ? 1 : x.date > y.date ? -1 : 0) ||
+        rank(x) - rank(y) ||
+        (x.at < y.at ? 1 : x.at > y.at ? -1 : 0),
     );
     return { entries, names: detailsOf(custom) };
   }, []);

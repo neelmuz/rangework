@@ -80,7 +80,10 @@ export function buildWeekRow(input: WeekRowInput): WeekRow {
       blocked: datesOf(blocked, track),
       together:
         track === 'stretch' && input.lift.target > 0
-          ? [...(liftDays ?? []), ...input.lift.doneDates.filter((d) => d >= start && d <= end)]
+          ? [
+              ...(liftDays ?? []),
+              ...input.lift.doneDates.filter((d) => d >= start && d <= end),
+            ]
           : undefined,
     });
     if (track === 'lift') liftDays = plan.days;

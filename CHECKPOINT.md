@@ -1,22 +1,24 @@
 # Checkpoint
-Updated: 2026-12-10   Spec: docs/SPEC_V2.md, docs/PHASES.md (Phase 11), docs/PROGRESS.md
+Updated: 2026-12-11   Spec: docs/SPEC_V2.md, docs/PHASES.md (Phase 12), docs/PROGRESS.md
 
-Phases 0 to 11 are done and committed on `main`. Phase 10 is pushed (774f881). Phase 11 is **not pushed**.
+Phases 0 to 12 are done and committed on `main`. Phase 11 is pushed (eca7996). Phase 12 is **not pushed**.
 
-Done when (Phase 11): 
-- Startup panel after 4 s and Settings > About > Startup check: met in code and tests. Loading cause: unmet, unknown.
-- No sideways scroll at 320 to 430 px: met (Playwright).
-- Pool: met per swap group (5+ gym, 4+ home, triceps 11 gym). Not met per single muscle (thin: traps, glute med, adductors, forearms, back extensors).
-- Same weight setting, on by default: met.
-- Soft look with axe clean in both themes: met by axe. Unverified by eye.
-- Reviewer fixes applied: met.
+Why Phase 12: on the phone, startup was fast (database open 19 ms) but every change on the session screen took seconds to minutes, then Progress showed "Still loading". The code has no write loop. The cause is not proven.
 
-Results: `npm run check` 64 files, 1265 tests pass. `npm run e2e` 14 of 14 pass.
+Done when (Phase 12):
+- Taps show at once and save in the background, one save per stepper: met in code, unit tests and e2e. Unverified on the phone.
+- Session screen reads one session, not all history: met.
+- Speed check in Settings > About: met in code and e2e. Numbers from the phone not seen yet.
+- Progress > Log of lift and stretch sessions: met.
+- Delete finished lift and stretch sessions, restore weights for the latest: met. Discard from the session screen: met.
+- Same-weight switch on the session screen, settings page renamed: met.
+- Slowness gone on the phone: unknown.
 
-Commits in Phase 11: c56c86a 11a and 11b, 6c71656 11d, 4336511 11c, 2db8fc3 11e, then the review fixes and docs commit.
+Results: `npm run check` 66 files, 1284 tests pass. `npm run e2e` 18 of 18 (the offline spec failed once on a first run after the build and passed on rerun).
 
-Next step: the owner pushes with `! git push`, waits for the Actions deploy, clears site data, opens the app, and reports the Startup check numbers if loading is slow.
+Commits in Phase 12: 14f190c 12a and 12b, 475c557 12c to 12e, then the reviewer fixes and docs commit.
 
+Next step: the owner pushes with `! git push`, waits for the deploy, opens a session and taps around. If it is still slow, run Settings > About > Speed check and send the lines.
 Dead ends:
 - Pushing from the Claude shell fails with no credentials | the owner pushes with the ! prefix
 - A DevTools worker marked redundant after an early visit | Clear site data, then reload online before testing offline

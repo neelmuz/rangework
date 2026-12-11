@@ -80,15 +80,22 @@ export async function loadLiftData(): Promise<LiftData> {
 export async function loadSessionData(
   id: string,
 ): Promise<{ data: LiftData; sets: LiftSet[] }> {
-  const [settings, profile, meta, states, session, sets, custom] = await Promise.all([
+  const [settings, profile, meta, found, sets, custom] = await Promise.all([
     getSettings(),
     getProfile(),
     getMeta(),
-    db.exerciseState.toArray(),
-    db.liftSessions.get(id),
+    db.liftSessions.get(id).then(async (session) => ({
+      session,
+      states: (
+        await db.exerciseState.bulkGet(
+          (session?.exercises ?? []).map((e) => e.exerciseId),
+        )
+      ).filter((r): r is NonNullable<typeof r> => r !== undefined),
+    })),
     getSessionSets(id),
     db.strengthExercises.toArray(),
   ]);
+  const { session, states } = found;
   return {
     data: {
       settings,
@@ -454,7 +461,10 @@ export async function deleteLiftSession(
           const later = others.some(
             (s) =>
               s.startedAt > session.startedAt &&
-              s.exercises.some((e) => e.exerciseId === exerciseId),
+              s.exercises.some((e) => e.exerciseId === exerciseId) &&
+              // A later session that kept no earlier state may have changed this exercise.
+              (s.stateBefore === undefined ||
+                s.stateBefore.some((b) => b.exerciseId === exerciseId)),
           );
           if (later) continue;
           const now = await db.exerciseState.get(exerciseId);

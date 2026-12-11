@@ -110,4 +110,30 @@ describe('useSessionEdits', () => {
     await waitFor(() => expect(hook.result.current.problem).toBe('disk full'));
     expect(hook.result.current.sets.find((r) => r.id === work[0].id)!.done).toBe(false);
   });
+
+  it('reports a failed save from flush, so finishing can stop', async () => {
+    const { hook, work } = await setup();
+    vi.spyOn(lift, 'updateSet').mockRejectedValue(new Error('disk full'));
+    act(() => hook.result.current.adjust(work[0].id, { reps: 1 }));
+    let ok = true;
+    await act(async () => {
+      ok = await hook.result.current.flush();
+    });
+    expect(ok).toBe(false);
+    expect(hook.result.current.sets.find((r) => r.id === work[0].id)!.reps).toBe(
+      work[0].reps,
+    );
+  });
+
+  it('saves a pending change before it removes a set', async () => {
+    const { s, hook, work } = await setup();
+    act(() => hook.result.current.adjust(work[1].id, { reps: 2 }));
+    act(() => hook.result.current.remove(work[0].id));
+    await act(async () => {
+      await hook.result.current.flush();
+    });
+    const stored = await lift.getSessionSets(s.id);
+    expect(stored.some((r) => r.id === work[0].id)).toBe(false);
+    expect(stored.find((r) => r.id === work[1].id)?.reps).toBe(work[1].reps + 2);
+  });
 });

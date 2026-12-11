@@ -1,9 +1,29 @@
 # Progress
 
-Next: **no phase is pending.** Phase 11 is built and committed on main. It is not pushed. The owner pushes (git push), waits for the deploy, clears site data and checks the phone. The minutes-long loading is not fixed and its cause is unknown. Phase 11 adds a Startup check so the owner can read the numbers. Open items are under Known issues after Phase 11, Phase 10 and Phase 9.
+Next: **no phase is pending.** Phase 12 is built and committed on main. It is not pushed. The owner pushes (git push), waits for the deploy, and checks the phone. Session taps now show at once and save in the background. The owner's startup numbers (Phase 11) showed a fast start, so the slowdown is after writes. Its cause is still not proven. Settings > About > Speed check measures it. Open items are under Known issues after Phase 12, 11, 10 and 9.
 
 ## Completed phases
 
+### Phase 12: responsive session, session log, delete, findable same-weight switch
+
+Why: on the phone, startup was fast (database open 19 ms) but every change on the session screen took seconds to minutes, and Progress then showed "Still loading".
+
+- 12a measure: a Dexie timing layer (`data/db.ts`) records every database operation. Operations over 50 ms are kept (last 50) and shown in the startup panel and in Settings > About > Speed check. Speed check writes and reads a scratch database (`data/speedCheck.ts`), deletes it, and lists row counts of the real tables. Startup helper moved to `src/lib/diag.ts` so `data/` no longer imports `ui/`.
+- 12b session responsiveness: `features/lift/useSessionEdits.ts` lays pending edits over the stored sets, so a tap shows at once. Quick taps on one stepper save as one change after 300 ms. Saves run one at a time. A pending weight is saved before a done mark. Everything waiting is saved on Finish, when the app is hidden and on unmount. A failed save drops the edit and shows a message. The screen reads one session (`loadSessionData`), not all history. The rest timer is its own component (`RestTimer.tsx`), so its ticks do not re-render the set list. The catalog helpers are cached.
+- 12c delete: `finishSession` stores `stateBefore` on the session. `deleteLiftSession` puts the earlier weights back only when no later finished session has that exercise. Notes are kept. Sessions finished before this update keep their weights when deleted. `deleteStretchSession` leaves feedback and band levels alone. Summary has "Delete session". The session screen has "Discard session".
+- 12d log: Progress > Log lists lift and stretch sessions, newest first, by month, 30 at a time. Lift rows open the summary with a "Back to log" link. Stretch rows open a sheet with Delete.
+- 12e: "Same weight for every set" is a switch at the top of the session screen. The settings page is now "Units and lift logging".
+- Axe found one real problem: `role="status"` on a list removed its list semantics. The Speed check result is a status region around the list.
+- Reviewer fixes: Finish stops with a message when a save failed. A failed save takes back only what it carried. Remove, add and discard go through the same queue, so they cannot overtake a pending change. Summary delete no longer races its own redirect. A later session with no kept state blocks the weight restore. Log order within a day is lift first. The session screen reads only its own exercise states.
+- Results: `npm run check` 66 files, 1284 tests pass. `npm run e2e` 18 of 18 on the second full run. The offline spec failed once on a first run right after the build and passed on rerun.
+
+#### Known issues after Phase 12
+
+- The cause of the minutes-long delay is not proven. 12b removes the screen's wait on storage and its full-history reads, but if storage itself is slow on the phone the saves still lag behind the screen. Run Settings > About > Speed check and read the numbers.
+- Taps shown at once and not yet saved are lost if the browser kills the page in the 300 ms window. Done marks save without that wait.
+- Deleting a finished lift session does not recompute weights from history. It restores the earlier state only for the latest session of an exercise.
+- Deleting an older session first leaves a later session whose kept state still holds the older progression. Deleting that later session then puts it back. This is accepted.
+- The Progress tab still reads all history for the other sections. Log reads two tables only.
 ### Phase 11: loading diagnostics, Today fit, exercise pool, same weight, new look
 
 - 11a loading: nothing is claimed fixed. `index.html` starts a timeline (`window.__rw`) before the bundle. `openDb()` records open timings, and a blocked or versionchange event is logged and closes the old connection. After 4 s of "Loading" a panel shows elapsed time, the marks, a raw IndexedDB probe, storage numbers, service worker state, and Try again and Copy details buttons. Settings > About has "Startup check" with the last timeline.

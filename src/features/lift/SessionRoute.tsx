@@ -2,12 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
-  addSet,
   discardSession,
   FinishError,
   finishSession,
   loadSessionData,
-  removeSet,
   saveNote,
   setEffort,
   setExerciseLevel,
@@ -81,6 +79,7 @@ function Logger({
   async function discard() {
     setConfirmDiscard(false);
     try {
+      await edits.cancelAll();
       await discardSession(session.id);
       navigate('/lift', { replace: true });
     } catch (e) {
@@ -94,7 +93,11 @@ function Logger({
     setProblem('');
     setMissing([]);
     try {
-      await edits.flush();
+      if (!(await edits.flush())) {
+        finishing.current = false;
+        setProblem('A change could not be saved. Check your sets, then finish again.');
+        return;
+      }
       await finishSession(session.id);
       navigate(`/lift/summary/${session.id}`);
     } catch (e) {
@@ -237,7 +240,7 @@ function Logger({
                   increment={increment}
                   hold={hold}
                   onAdjust={(d) => edits.adjust(s.id, d)}
-                  onRemove={() => void removeSet(s.id)}
+                  onRemove={() => edits.remove(s.id)}
                   onToggleDone={() => {
                     // This tap is the user gesture the browser needs to allow the chime.
                     prepareAudio();
@@ -250,10 +253,7 @@ function Logger({
                 />
               ))}
             </ol>
-            <Button
-              variant="secondary"
-              onClick={() => void addSet(session.id, entry.exerciseId)}
-            >
+            <Button variant="secondary" onClick={() => edits.add(entry.exerciseId)}>
               Add a set
             </Button>
 
