@@ -141,3 +141,7 @@ Spec: `docs/SPEC_V2.md`. Each sub-phase ends with `npm run check`, the reviewer 
 - 10f Swaps: similar list and "Work a different muscle" flow. Done when: a triceps slot can be swapped for a shoulder exercise in three taps and no screen lists every exercise.
 - 10g Progress speed: memoize and fix the quadratic loops. Done when: results are unchanged by tests and the loops are linear.
 - 10h Close out: e2e and axe for the new screens, README, PROGRESS, CHECKPOINT.
+
+## Phase 11: loading diagnostics, bigger exercise pool, same weight, new look
+
+Done when: a slow first read shows a startup panel within 4 s; Today has no sideways scroll from 320 to 430 px; every muscle group has 5+ gym and 4+ home exercises with triceps at 6+ at the gym; one weight box sets every not-done working set when the setting is on; the soft look is applied with axe clean in both themes; check and e2e pass.

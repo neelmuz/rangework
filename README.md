@@ -29,6 +29,8 @@ When an update is ready, the app shows "Update ready" with a Reload button. It n
 - With both tracks on, stretch goes on lift days first.
 - Lift start screen: Swap shows similar exercises. "Work a different muscle" lets you trade, for example, a triceps slot for a shoulder one. A swap affects that session only.
 - Settings > Goals has presets and room for goals of your own.
+- Settings > Units has "Same weight for every set". It is on by default. One weight box per exercise sets every set that is not done. Warm-ups keep their own weights. Turn it off to set each set alone.
+- If a screen stays on "Loading", a startup panel appears after 4 seconds. Settings > About > Startup check shows the last startup timings.
 
 ## Back up your data
 

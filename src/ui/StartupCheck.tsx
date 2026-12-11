@@ -16,16 +16,31 @@ function probeIndexedDb(): Promise<string> {
     const took = () => `${Math.round(performance.now() - start)} ms`;
     try {
       const req = indexedDB.open('rangework');
+      let missing = false;
+      // A database that does not exist yet must not be created here. Dexie creates it.
+      req.onupgradeneeded = () => {
+        missing = true;
+        req.transaction?.abort();
+      };
       req.onsuccess = () => {
         req.result.close();
         resolve(`opened in ${took()}`);
       };
-      req.onerror = () => resolve(`failed after ${took()}`);
+      req.onerror = () =>
+        resolve(missing ? `no database yet (${took()})` : `failed after ${took()}`);
       req.onblocked = () => resolve(`blocked after ${took()}`);
     } catch (e) {
       resolve(`threw ${e instanceof Error ? e.message : 'an error'}`);
     }
   });
+}
+
+/** A browser call that may never answer. After 2 s it reports no answer instead. */
+function within2s<T>(p: Promise<T> | undefined): Promise<T | 'no answer'> {
+  return Promise.race([
+    Promise.resolve(p) as Promise<T>,
+    new Promise<'no answer'>((r) => setTimeout(() => r('no answer'), 2000)),
+  ]);
 }
 
 async function gather(): Promise<string[]> {
@@ -34,26 +49,29 @@ async function gather(): Promise<string[]> {
   const nav = navigator as Navigator & NavigatorExtras;
   lines.push(`Database probe: waiting`);
   try {
-    const est = await navigator.storage?.estimate?.();
-    if (est) {
+    const est = await within2s(navigator.storage?.estimate?.());
+    if (est === 'no answer') lines.push('Storage used: no answer');
+    else if (est) {
       lines.push(
         `Storage used: ${Math.round((est.usage ?? 0) / 1024)} KB of ${Math.round((est.quota ?? 0) / 1048576)} MB`,
       );
     }
-    const kept = await navigator.storage?.persisted?.();
+    const kept = await within2s(navigator.storage?.persisted?.());
     lines.push(
-      `Storage kept by browser: ${kept === undefined ? 'unknown' : kept ? 'yes' : 'no'}`,
+      `Storage kept by browser: ${kept === undefined ? 'unknown' : kept === 'no answer' ? kept : kept ? 'yes' : 'no'}`,
     );
   } catch {
     lines.push('Storage details: unavailable');
   }
   try {
-    const reg = await navigator.serviceWorker?.getRegistration?.();
+    const reg = await within2s(navigator.serviceWorker?.getRegistration?.());
     lines.push(
       `Offline worker: ${
-        reg
-          ? `${reg.active ? 'active' : 'not active'}${reg.waiting ? ', update waiting' : ''}${navigator.serviceWorker.controller ? ', in control' : ', not in control'}`
-          : 'none'
+        reg === 'no answer'
+          ? reg
+          : reg
+            ? `${reg.active ? 'active' : 'not active'}${reg.waiting ? ', update waiting' : ''}${navigator.serviceWorker.controller ? ', in control' : ', not in control'}`
+            : 'none'
       }`,
     );
   } catch {
@@ -106,8 +124,8 @@ export function StartupCheck() {
         find the cause.
       </p>
       <ul className={styles.lines}>
-        {all.map((l) => (
-          <li key={l}>{l}</li>
+        {all.map((l, i) => (
+          <li key={i}>{l}</li>
         ))}
       </ul>
       <Button full onClick={() => window.location.reload()}>

@@ -1,23 +1,21 @@
 # Checkpoint
-Updated: 2026-12-10   Spec: docs/SPEC_V2.md, docs/PHASES.md (Phase 10), docs/PROGRESS.md
+Updated: 2026-12-10   Spec: docs/SPEC_V2.md, docs/PHASES.md (Phase 11), docs/PROGRESS.md
 
-Phases 0 to 10 are done and committed on `main`. Phase 10 is **not pushed**, so https://neelmuz.github.io/rangework/ still runs Phase 9.
+Phases 0 to 11 are done and committed on `main`. Phase 10 is pushed (774f881). Phase 11 is **not pushed**.
 
-Done when (Phase 10, from docs/SPEC_V2.md): met in code and tests.
-- Tracks on or off with later setup, hidden tab for an off track: met (10a).
-- Lift orange square, stretch blue circle: met (10b).
-- More goals plus your own: met (10c).
-- Moveable schedule, rest day, combined lift and stretch plan: met (10d, 10e).
-- Tap a day for plan or history, Plan this week sheet: met (10e).
-- Swap similar, then a different muscle: met (10f).
-- Progress speedups: met as code and equivalence tests (10g). Not measured on the owner's phone.
-- Unverified: all of it on the owner's phone and on the live site. The installed-app slowness is not reproduced and not fixed.
+Done when (Phase 11): 
+- Startup panel after 4 s and Settings > About > Startup check: met in code and tests. Loading cause: unmet, unknown.
+- No sideways scroll at 320 to 430 px: met (Playwright).
+- Pool: met per swap group (5+ gym, 4+ home, triceps 11 gym). Not met per single muscle (thin: traps, glute med, adductors, forearms, back extensors).
+- Same weight setting, on by default: met.
+- Soft look with axe clean in both themes: met by axe. Unverified by eye.
+- Reviewer fixes applied: met.
 
-Results: `npm run check` 1250 tests in 63 files pass. `npm run e2e` 10 of 10 pass (offline, axe on the new sheets, week setup).
+Results: `npm run check` 64 files, 1265 tests pass. `npm run e2e` 14 of 14 pass.
 
-Commits since Phase 9: 106373d spec, 598478b 10a, 046ab78 10b and 10c, d8a8908 10d, a52c8b6 10e, b79bf81 10f, 8298ed0 10g, a2b22dc 10h part 1, then the docs commit.
+Commits in Phase 11: c56c86a 11a and 11b, 6c71656 11d, 4336511 11c, 2db8fc3 11e, then the review fixes and docs commit.
 
-Next step: the owner pushes and checks the phone (steps in the final message of the session, repeated in docs/PROGRESS.md "Known issues after Phase 10").
+Next step: the owner pushes with `! git push`, waits for the Actions deploy, clears site data, opens the app, and reports the Startup check numbers if loading is slow.
 
 Dead ends:
 - Pushing from the Claude shell fails with no credentials | the owner pushes with the ! prefix

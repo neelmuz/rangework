@@ -164,7 +164,8 @@ function Logger({
               </p>
             ))}
 
-            {plan.scheme === 'load' && (plan.needsStart || shared) ? (
+            {plan.scheme === 'load' &&
+            (plan.needsStart || (shared && working.some((s) => !s.done))) ? (
               <div className={styles.field}>
                 <span className={layout.fieldLabel}>
                   {plan.needsStart || !shared ? 'Starting load' : 'Weight for all sets'}

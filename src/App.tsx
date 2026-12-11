@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { markOnce, saveStartup } from './ui/startup';
 import { TabBar } from './ui/TabBar';
@@ -75,6 +75,7 @@ export function AppShell() {
 export function App() {
   const meta = useMeta();
   const settings = useSettings();
+  const startupSaved = useRef(false);
   useTheme(settings?.theme, settings?.accent, settings?.textSize);
   // Record when the first read came back and the first paint after it. Settings shows this.
   useEffect(() => {
@@ -82,7 +83,10 @@ export function App() {
     markOnce('meta-loaded');
     const id = requestAnimationFrame(() => {
       markOnce('first-paint');
-      saveStartup();
+      if (!startupSaved.current) {
+        startupSaved.current = true;
+        saveStartup();
+      }
     });
     return () => cancelAnimationFrame(id);
   }, [meta]);

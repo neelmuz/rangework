@@ -1425,7 +1425,7 @@
       "location": "gym",
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
-      "scheme": "reps",
+      "scheme": "load",
       "cues": [
         "Set the pad just below your hip bones.",
         "Lower with a flat back and rise until your body is in a straight line."
@@ -1982,7 +1982,7 @@
       "incrementClass": "lower_compound",
       "location": "both",
       "fromOwnerRoutine": false,
-      "failureSetMode": "true",
+      "failureSetMode": "technical",
       "scheme": "load",
       "cues": [
         "Take a long step and lower your back knee toward the floor.",
@@ -1999,7 +1999,7 @@
       "incrementClass": "lower_compound",
       "location": "both",
       "fromOwnerRoutine": false,
-      "failureSetMode": "true",
+      "failureSetMode": "technical",
       "scheme": "load",
       "cues": [
         "Place your whole foot on the bench.",

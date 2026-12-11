@@ -1,9 +1,26 @@
 # Progress
 
-Next: **no phase is pending.** Phase 10 is built and committed on main. It is not pushed, so the live site still runs Phase 9. The owner pushes (git push) and checks the live site on the phone. Open items are under Known issues after Phase 10 and Phase 9.
+Next: **no phase is pending.** Phase 11 is built and committed on main. It is not pushed. The owner pushes (git push), waits for the deploy, clears site data and checks the phone. The minutes-long loading is not fixed and its cause is unknown. Phase 11 adds a Startup check so the owner can read the numbers. Open items are under Known issues after Phase 11, Phase 10 and Phase 9.
 
 ## Completed phases
 
+### Phase 11: loading diagnostics, Today fit, exercise pool, same weight, new look
+
+- 11a loading: nothing is claimed fixed. `index.html` starts a timeline (`window.__rw`) before the bundle. `openDb()` records open timings, and a blocked or versionchange event is logged and closes the old connection. After 4 s of "Loading" a panel shows elapsed time, the marks, a raw IndexedDB probe, storage numbers, service worker state, and Try again and Copy details buttons. Settings > About has "Startup check" with the last timeline.
+- 11b Today fit: cause was `button { min-width: 48px }` in `global.css` with seven week columns. The strip uses `minmax(0, 1fr)` and day buttons have `min-width: 0`. A Playwright check asserts no sideways scroll at 320, 360, 390, 412 and 430 px on the main screens.
+- 11c exercise pool: 61 to 125 exercises. Every swap group has at least 5 gym and 4 home exercises. Triceps has 11 at the gym. Counts are per swap group. Sources are ExRx.net, the ACE Exercise Library and the ACE triceps study (TRAINING_RULES section 8). Cues are written for this app. Bench dip gets a shoulder caution. `forearm_extensors` joined the Biceps swap group. `seed.test.ts` checks counts per group, ids, equipment keys and home alternatives. Picker tests keep a fixed fixture of the first 61.
+- 11d same weight: setting `sameLoadAllSets`, on by default (Settings > Units, "Logging a lift"). One weight box per load exercise sets every not-done working set. Warm-ups keep their own weights. Done sets never change.
+- 11e look: soft shadows, 20 px cards, tinted lift and stretch cards, filled primary and tinted secondary buttons with a press state, SVG stepper icons, tab bar icons with an active pill, sheet handle and slide-up. Axe is clean in both themes. Sheet fade was removed because axe read mid-fade colors as low contrast.
+- Results: `npm run check` 64 files, 1265 tests pass. `npm run e2e` 14 of 14.
+
+#### Known issues after Phase 11
+
+- Loading on the installed phone app: cause unknown. Read Settings > About > Startup check, or the panel that appears after 4 s, and report the numbers.
+- The 11e look was not checked by eye on a phone or in screenshots. Only axe and tests ran. Expect small spacing fixes.
+- Coverage is per swap group, not per single muscle. Small muscles inside a group are thin: upper traps (2 gym), glute med, adductors, forearm flexors and extensors, back extensors. A swap for these still offers other exercises from the group.
+- Reviewer fixes applied: probe no longer creates the database, startup panel lines time out after 2 s, the shared weight box hides when no set is left, startup is saved once, back extension uses a load scheme, walking lunge and step-up use technical failure. Dexie closes on versionchange by default, so no extra handler was added. `ui/startup.ts` is imported by `data/db.ts`, a layer overlap left as is.
+- New exercises change which exercises the default proposal picks for new sessions. Logged history is unaffected.
+- Home alternatives for new gym exercises were chosen by muscle and equipment, not tested in a real workout.
 ### Phase 10: flexible schedule, tracks, goals, swaps (spec: docs/SPEC_V2.md)
 
 - 10a tracks on or off: `profile.tracks` and `profile.setup` (zod defaults, no Dexie bump). Onboarding step 1 and Settings > Tracks have the switches, and the last track cannot be turned off. An off track has no tab, no route, no Today card, no stepper, no plan, nothing in Progress and no check-in banner. Settings > Tracks has "Finish flexibility setup" and "Finish lifting setup" for a track set up later.

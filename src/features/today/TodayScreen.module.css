@@ -43,7 +43,7 @@
   border-radius: 999px;
 }
 
-/* Today is an outline, not a tint. The track colors are checked against the card, not the tint. */
+/* Today is an outline, not a tint. The track colors were checked against the card. Axe checks the tinted cards and the active tab. */
 .today {
   background: var(--fill-soft);
   box-shadow: inset 0 0 0 2px var(--green);

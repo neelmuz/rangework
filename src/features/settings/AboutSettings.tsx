@@ -38,8 +38,8 @@ export function AboutSettings() {
               since the page began loading.
             </p>
             <ul className={layout.list}>
-              {formatMarks(startup.marks).map((l) => (
-                <li key={l}>{l}</li>
+              {formatMarks(startup.marks).map((l, i) => (
+                <li key={i}>{l}</li>
               ))}
             </ul>
           </>
