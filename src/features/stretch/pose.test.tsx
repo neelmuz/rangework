@@ -94,7 +94,7 @@ describe('PoseGuide', () => {
     expect(svg).toHaveAttribute('viewBox', '0 0 460 245');
     // Two figures: two groups with a transform that hold the drawing.
     expect(svg.querySelectorAll('g[transform]')).toHaveLength(2);
-    expect(svg.querySelectorAll('polyline').length).toBeGreaterThanOrEqual(2 * 2 * 3);
+    expect(svg.querySelectorAll('g[data-limb]').length).toBeGreaterThanOrEqual(2 * 5);
     unmount();
   });
 
@@ -128,10 +128,10 @@ describe('PoseGuide', () => {
 
   it('draws a spine curve only for the cat-cow poses', () => {
     const cat = render(<PoseGuide id="catcow" name="x" kind="Dynamic" />);
-    expect(cat.container.querySelectorAll('path[stroke="#8faa8b"]')).toHaveLength(2);
+    expect(cat.container.querySelectorAll('path[data-spine]')).toHaveLength(2);
     cat.unmount();
     const lunge = render(<PoseGuide id="lunge" name="x" kind="Hold" />);
-    expect(lunge.container.querySelectorAll('path[stroke="#8faa8b"]')).toHaveLength(0);
+    expect(lunge.container.querySelectorAll('path[data-spine]')).toHaveLength(0);
   });
 
   it('makes no network request: no image, link or href inside the art', () => {

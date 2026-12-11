@@ -50,3 +50,7 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+a {
+  color: var(--green);
+}

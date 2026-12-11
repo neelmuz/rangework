@@ -4,13 +4,12 @@
   gap: var(--space-1);
 }
 
-/* The art has fixed colors, so it sits on a light card in both themes. */
 .svg {
   width: 100%;
   height: auto;
   display: block;
   padding: var(--space-1);
-  background: #f5f6f0;
+  background: var(--fill-soft);
   border-radius: var(--radius-md);
 }
 

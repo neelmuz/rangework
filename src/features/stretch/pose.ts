@@ -2,16 +2,8 @@
 // (h), shoulder (s), pelvis (p), two arms and two legs, so joint placement can be reviewed.
 // Every stretch has a setup pose (a) and a stretch pose (b).
 
-export type Pt = [number, number];
-
-export interface Pose {
-  h: Pt;
-  s: Pt;
-  p: Pt;
-  arms: Pt[][];
-  legs: Pt[][];
-  spine?: 'round' | 'arch';
-}
+export type { Pt, Pose } from '../../ui/figure/types';
+import type { Pt, Pose } from '../../ui/figure/types';
 
 export interface PosePair {
   a: Pose;
