@@ -1,6 +1,7 @@
 import { exportBackup, markBackedUp } from './backup';
 import { liftSetsToCsv } from './csv';
 import { allStrengthExercises } from './seed';
+import { loadAllSets } from './compact';
 import { db } from './db';
 
 // Browser-only file helpers. Nothing here uses the network.
@@ -37,7 +38,7 @@ export async function exportBackupFile(now: Date = new Date()): Promise<string> 
 export async function exportLiftCsvFile(now: Date = new Date()): Promise<string> {
   const [sessions, sets, exercises] = await Promise.all([
     db.liftSessions.toArray(),
-    db.liftSets.toArray(),
+    loadAllSets(),
     allStrengthExercises(),
   ]);
   const names = Object.fromEntries(exercises.map((e) => [e.id, e.name]));

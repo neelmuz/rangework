@@ -55,7 +55,7 @@ export class RangeworkDB extends Dexie {
     // Version 2 only adds tables, so no upgrade step is needed.
     this.version(2).stores({
       injuries: 'id, kind',
-      liftSummaries: 'id, exerciseId, date',
+      liftSummaries: 'id, sessionId, exerciseId, date',
     });
   }
 }

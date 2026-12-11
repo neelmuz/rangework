@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { compactOldSets } from './data/compact';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { markOnce, saveStartup } from './lib/diag';
 import { TabBar } from './ui/TabBar';
@@ -90,6 +91,19 @@ export function App() {
     });
     return () => cancelAnimationFrame(id);
   }, [meta]);
+
+  // Once the app is set up and the screen is idle, roll sets older than a year into summaries.
+  const ready = Boolean(meta?.onboardedAt);
+  useEffect(() => {
+    if (!ready) return;
+    const run = () => void compactOldSets().catch(() => undefined);
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(run, { timeout: 10_000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 3000);
+    return () => clearTimeout(id);
+  }, [ready]);
 
   // The provider registers the service worker. It wraps every state so the first visit is
   // cached even if onboarding is not finished.

@@ -1,5 +1,6 @@
 import { BODYWEIGHT } from '../config/program';
 import { todayISO } from '../domain/dates';
+import { loadAllSets } from './compact';
 import { countsAsWork, detectPRs, type PR, type SetLog } from '../domain/strength/e1rm';
 import type { PickExercise, Focus } from '../domain/strength/picker';
 import {
@@ -71,7 +72,7 @@ export async function loadLiftData(): Promise<LiftData> {
     getMeta(),
     db.exerciseState.toArray(),
     db.liftSessions.toArray(),
-    db.liftSets.toArray(),
+    loadAllSets(),
     db.strengthExercises.toArray(),
     db.injuries.toArray(),
   ]);
@@ -511,6 +512,7 @@ export async function deleteLiftSession(
     'rw',
     db.liftSessions,
     db.liftSets,
+    db.liftSummaries,
     db.exerciseState,
     db.meta,
     async () => {
@@ -553,6 +555,7 @@ export async function deleteLiftSession(
         }
       }
       await db.liftSets.where('sessionId').equals(sessionId).delete();
+      await db.liftSummaries.where('sessionId').equals(sessionId).delete();
       await db.liftSessions.delete(sessionId);
       const meta = await db.meta.get('app');
       if (others.length === 0 && meta?.liftStartDate) {
