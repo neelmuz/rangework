@@ -3,6 +3,7 @@ import layout from '../../ui/layout.module.css';
 import { AboutSettings } from './AboutSettings';
 import { DataSettings } from './DataSettings';
 import { ExercisesSettings } from './ExercisesSettings';
+import { InjurySettings } from './InjurySettings';
 import { ProgramSettings } from './ProgramSettings';
 import { TracksSettings } from './TracksSettings';
 import {
@@ -21,6 +22,7 @@ const SECTIONS = [
   { to: 'stretch', label: 'Stretch' },
   { to: 'program', label: 'Program' },
   { to: 'exercises', label: 'Exercises' },
+  { to: 'injuries', label: 'Injuries' },
   { to: 'equipment', label: 'Home equipment' },
   { to: 'data', label: 'Data and backup' },
   { to: 'about', label: 'About' },
@@ -57,6 +59,7 @@ export function SettingsRoutes() {
       <Route path="units" element={<UnitsSettings />} />
       <Route path="goals" element={<GoalsSettings />} />
       <Route path="stretch" element={<StretchSettings />} />
+      <Route path="injuries" element={<InjurySettings />} />
       <Route path="program" element={<ProgramSettings />} />
       <Route path="exercises/*" element={<ExercisesSettings />} />
       <Route path="equipment" element={<EquipmentSettings />} />

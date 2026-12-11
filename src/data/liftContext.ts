@@ -8,6 +8,7 @@ import { LADDERS, STRENGTH_EXERCISES } from './seed';
 import {
   exerciseStateSchema,
   type ExerciseState,
+  type Injury,
   type LiftSession,
   type LiftSet,
   type Meta,
@@ -25,6 +26,8 @@ export interface LiftData {
   sessions: LiftSession[];
   sets: LiftSet[];
   custom: StrengthExercise[];
+  /** Injury flags. Missing counts as none. */
+  injuries?: Injury[];
 }
 
 const asPick = (e: StrengthExercise): PickExercise => ({

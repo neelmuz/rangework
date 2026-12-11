@@ -12,7 +12,8 @@ import { Section } from '../../ui/Section';
 import { Sheet } from '../../ui/Sheet';
 import layout from '../../ui/layout.module.css';
 import { useStretchContext } from './hooks';
-import { buildPlan, hasPairedLift, todaysRegion } from './plan';
+import { buildPlan, hasPairedLift, stretchDetails, todaysRegion } from './plan';
+import { STRETCH_SCALED_NOTE } from '../../domain/injury';
 import styles from './StretchScreen.module.css';
 import { Loading } from '../../ui/Loading';
 
@@ -126,6 +127,11 @@ export function StretchScreen() {
                 {plan.exercises[row.id]?.name ?? row.id}
               </span>
               <span className={styles.rowMeta}>{rowText(row)}</span>
+              {ctx.injured?.has(row.id) ? (
+                <span className={styles.rowMeta}>
+                  {`${STRETCH_SCALED_NOTE} ${stretchDetails(row.id, ctx.custom)?.easy ?? ''}`.trim()}
+                </span>
+              ) : null}
             </li>
           ))}
         </ol>

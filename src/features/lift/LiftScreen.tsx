@@ -9,6 +9,7 @@ import {
   suggestedFocus,
 } from '../../data/liftContext';
 import { todayISO } from '../../domain/dates';
+import { LIFT_SCALED_NOTE, scaledLoad } from '../../domain/injury';
 import type { Focus } from '../../domain/strength/picker';
 import {
   SUBGROUPS,
@@ -28,7 +29,13 @@ import { useLiftData } from './hooks';
 import { WeekTarget } from '../today/WeekTarget';
 import { PickSheet } from './PickSheet';
 import { SwapSheet } from './SwapSheet';
-import { candidateExercises, planExercises, proposeExercises, swapPool } from './plan';
+import {
+  candidateExercises,
+  injuredLifts,
+  planExercises,
+  proposeExercises,
+  swapPool,
+} from './plan';
 import styles from './LiftScreen.module.css';
 import { Loading } from '../../ui/Loading';
 
@@ -88,6 +95,7 @@ export function LiftScreen() {
         ? []
         : proposeExercises(data, focus, location, customGroups, withFinisher);
   const planned = planExercises(data, exercises, today);
+  const injured = injuredLifts(data);
   const ids = planned.map((p) => p.exercise.id);
 
   const setList = (next: string[]) => setEdit({ key, ids: next });
@@ -270,6 +278,12 @@ export function LiftScreen() {
                     {muscleLine(p.exercise.primaryMuscles)}
                   </span>
                   <span className={styles.line}>{text.line}</span>
+                  {injured.has(p.exercise.id) ? (
+                    <span className={styles.meta}>
+                      {LIFT_SCALED_NOTE}
+                      {p.prescription.load ? ` About ${scaledLoad(p.prescription.load, p.prescription.increment ?? 1)} ${p.prescription.unit} is half.` : ''}
+                    </span>
+                  ) : null}
                   {text.notes.map((n) => (
                     <span key={n} className={styles.meta}>
                       {n}

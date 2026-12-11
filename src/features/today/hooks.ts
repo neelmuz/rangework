@@ -18,7 +18,7 @@ export interface TodayData {
 /** Live read of everything the Today tab needs. Undefined while it first loads. */
 export function useTodayData(today: string): TodayData | undefined {
   return useLiveQuery(async () => {
-    const [lift, settings, feedback, routines, sessions, custom, checkIns] =
+    const [lift, settings, feedback, routines, sessions, custom, checkIns, hurt] =
       await Promise.all([
         loadLiftData(),
         getSettings(),
@@ -27,6 +27,7 @@ export function useTodayData(today: string): TodayData | undefined {
         db.stretchSessions.toArray(),
         db.stretchExercises.toArray(),
         db.checkIns.toArray(),
+        db.injuries.where('kind').equals('stretch').toArray(),
       ]);
     const week = await db.weekPlans.get(weekStartOf(today, settings.weekStart));
     const stretch: StretchContext = {
@@ -38,6 +39,7 @@ export function useTodayData(today: string): TodayData | undefined {
       routines,
       sessions,
       custom,
+      injured: new Set(hurt.map((i) => i.itemId)),
     };
     return { lift, stretch, checkInDates: checkIns.map((c) => c.date), week };
   }, [today]);

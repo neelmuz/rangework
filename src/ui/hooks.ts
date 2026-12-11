@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Accent, TextSize } from '../config/app';
+import { db } from '../data/db';
 import { getMeta, getProfile, getSettings } from '../data/repos';
 
 // Live reads. Each returns undefined for the first render, then the saved row (or a default).
@@ -8,6 +9,8 @@ import { getMeta, getProfile, getSettings } from '../data/repos';
 export const useSettings = () => useLiveQuery(() => getSettings(), []);
 export const useProfile = () => useLiveQuery(() => getProfile(), []);
 export const useMeta = () => useLiveQuery(() => getMeta(), []);
+/** Every injury flag. Undefined until it has loaded. */
+export const useInjuries = () => useLiveQuery(() => db.injuries.toArray(), []);
 /** Which tracks are on. Undefined until the profile has loaded. */
 export const useTracks = () => useLiveQuery(async () => (await getProfile()).tracks, []);
 

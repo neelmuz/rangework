@@ -27,6 +27,10 @@ export interface PlannedExercise {
 
 const MAX_PICKS = 999;
 
+/** Ids of the exercises the user flagged as an injury. */
+export const injuredLifts = (data: LiftData): ReadonlySet<string> =>
+  new Set((data.injuries ?? []).filter((i) => i.kind === 'lift').map((i) => i.itemId));
+
 function pickInput(
   data: LiftData,
   focus: Focus,
@@ -44,6 +48,7 @@ function pickInput(
     lastDone: lastDoneByExercise(data.sessions, data.sets),
     favorites: new Set(data.settings.favoriteExercises),
     hidden: new Set(data.settings.hiddenExercises),
+    injured: injuredLifts(data),
   };
 }
 

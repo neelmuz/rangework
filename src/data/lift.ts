@@ -65,7 +65,7 @@ const newSetId = () =>
 const KIND_RANK: Record<SetKind, number> = { warmup: 0, working: 1, failure: 2 };
 
 export async function loadLiftData(): Promise<LiftData> {
-  const [settings, profile, meta, states, sessions, sets, custom] = await Promise.all([
+  const [settings, profile, meta, states, sessions, sets, custom, injuries] = await Promise.all([
     getSettings(),
     getProfile(),
     getMeta(),
@@ -73,8 +73,9 @@ export async function loadLiftData(): Promise<LiftData> {
     db.liftSessions.toArray(),
     db.liftSets.toArray(),
     db.strengthExercises.toArray(),
+    db.injuries.toArray(),
   ]);
-  return { settings, profile, meta, states, sessions, sets, custom };
+  return { settings, profile, meta, states, sessions, sets, custom, injuries };
 }
 
 /**

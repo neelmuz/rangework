@@ -9,7 +9,7 @@ import type { StretchContext } from './plan';
 /** Live read of everything the stretch screens need. Undefined while it first loads. */
 export function useStretchContext(): StretchContext | undefined {
   return useLiveQuery(async () => {
-    const [settings, profile, meta, feedback, checkIns, routines, sessions, custom, lifts, catalog] =
+    const [settings, profile, meta, feedback, checkIns, routines, sessions, custom, lifts, catalog, hurt] =
       await Promise.all([
         getSettings(),
         getProfile(),
@@ -21,6 +21,7 @@ export function useStretchContext(): StretchContext | undefined {
         db.stretchExercises.toArray(),
         db.liftSessions.where('date').equals(todayISO()).and((s) => s.status === 'done').toArray(),
         allStrengthExercises(),
+        db.injuries.where('kind').equals('stretch').toArray(),
       ]);
     // The muscle groups of today's finished lifts, from every primary muscle of every exercise.
     const byId = new Map(catalog.map((e) => [e.id, e]));
@@ -32,6 +33,6 @@ export function useStretchContext(): StretchContext | undefined {
           .filter((g): g is NonNullable<typeof g> => g !== undefined),
       ),
     ];
-    return { settings, profile, meta, feedback, checkIns, routines, sessions, custom, liftGroups };
+    return { settings, profile, meta, feedback, checkIns, routines, sessions, custom, liftGroups, injured: new Set(hurt.map((i) => i.itemId)) };
   }, []);
 }

@@ -118,6 +118,7 @@ describe('settings', () => {
       'Stretch',
       'Program',
       'Exercises',
+      'Injuries',
       'Home equipment',
       'Data and backup',
       'About',

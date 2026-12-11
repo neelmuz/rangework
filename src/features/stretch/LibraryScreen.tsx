@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { deleteCustomStretch } from '../../data/stretch';
 import { Button } from '../../ui/Button';
+import { InjuryCheck } from '../../ui/InjuryCheck';
 import { Sheet } from '../../ui/Sheet';
 import layout from '../../ui/layout.module.css';
 import { useStretchContext } from './hooks';
@@ -115,6 +116,7 @@ export function LibraryScreen() {
         onClose={() => setOpen(null)}
       >
         {current ? <StretchDetailsBody item={current} /> : null}
+        {current ? <InjuryCheck kind="stretch" itemId={current.id} name={current.name} /> : null}
         {problem ? (
           <p className={layout.error} role="alert">
             {problem}

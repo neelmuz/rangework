@@ -11,6 +11,7 @@ import { STRENGTH_EXERCISES } from '../../data/seed';
 import type { StrengthExercise } from '../../data/schemas';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Section';
+import { InjuryCheck } from '../../ui/InjuryCheck';
 import { Sheet } from '../../ui/Sheet';
 import { useSettings } from '../../ui/hooks';
 import layout from '../../ui/layout.module.css';
@@ -96,6 +97,7 @@ function List() {
                     >
                       {hidden.has(e.id) ? 'Hidden' : 'Hide'}
                     </Button>
+                    <InjuryCheck kind="lift" itemId={e.id} name={e.name} />
                     {e.custom ? (
                       <>
                         <Link to={e.id} className={styles.link}>

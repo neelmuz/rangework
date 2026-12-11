@@ -36,6 +36,8 @@ export interface StretchContext {
   custom: StretchExercise[];
   /** Muscle group keys of today's lift sessions. Empty or missing when there was no lift today. */
   liftGroups?: string[];
+  /** Flagged stretch ids. Missing counts as none. */
+  injured?: ReadonlySet<string>;
 }
 
 export interface Plan {
@@ -186,6 +188,7 @@ export function suggestedRows(
     warmupSec: ctx.settings.stretchWarmupSec,
     pools: POOLS[region],
     exercises: lookupFrom(ctx.custom),
+    injured: ctx.injured,
   });
 }
 
@@ -206,6 +209,7 @@ export function buildPlan(
       candidates: PAIR_CANDIDATES,
       bandOf: (r) => bandForRegion(ctx, r, week, today),
       exercises,
+      injured: ctx.injured,
     });
     return {
       region,
@@ -226,6 +230,7 @@ export function buildPlan(
       pools: POOLS,
       bandOf: (r) => bandForRegion(ctx, r, week, today),
       exercises,
+      injured: ctx.injured,
     });
     return {
       region,

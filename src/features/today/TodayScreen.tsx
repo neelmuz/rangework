@@ -29,6 +29,7 @@ import { useToday } from './useToday';
 import { WeekTarget } from './WeekTarget';
 import { DaySheet } from './DaySheet';
 import { WeekSetupSheet } from './WeekSetupSheet';
+import { InjuryCheckIn } from './InjuryCheckIn';
 import styles from './TodayScreen.module.css';
 
 const DOT = { done: 'Done', planned: 'Planned' } as const;
@@ -165,6 +166,8 @@ export function TodayScreen() {
           <Link to="/progress/check-in">Open</Link>
         </div>
       ) : null}
+
+      <InjuryCheckIn injuries={lift.injuries ?? []} today={today} />
 
       {week && !week.setUpAt && banner === null ? (
         <div className={styles.banner} role="status">
