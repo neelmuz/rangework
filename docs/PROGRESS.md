@@ -1,6 +1,47 @@
 # Progress
 
-Next: **no phase is pending.** Phase 13 is built and committed (see its section). Phase 12 is built and committed on main. It is not pushed. The owner pushes (git push), waits for the deploy, and checks the phone. Session taps now show at once and save in the background. The owner's startup numbers (Phase 11) showed a fast start, so the slowdown is after writes. Its cause is still not proven. Settings > About > Speed check measures it. Open items are under Known issues after Phase 12, 11, 10 and 9.
+Read this first when picking the project back up. Last updated 2026-12-11. The phase log and decisions below are history. This top part is the current state.
+
+## Where things stand
+
+- Rangework is an offline PWA for flexibility and lifting, one user, phone first. Live: https://neelmuz.github.io/rangework/ (GitHub Pages, repo `neelmuz/rangework`).
+- Phases 0 to 14 are built and pushed. `main` is at 0dafa9e, "Phase 14g: reviewer fixes and close out".
+- Last results: `npm run check` 1529 tests pass. `npm run e2e` 52 of 52 (the offline spec failed once under load and passed on rerun).
+- The owner said speed feels fine after Phase 13.
+
+## Running and deploying
+
+- Project path: `C:\Users\Neel Muzumdar\Documents\Apps_in_Dev\Rangework`.
+- `npm run dev`, `npm run check` (typecheck, lint, unit tests), `npm run build`, `npm run icons`.
+- e2e: `node_modules/.bin/playwright test` (the `npm run e2e -- args` form breaks on the space in the path).
+- Preset CSS: after editing `src/styles/presets.ts`, run `node --experimental-strip-types scripts/make-preset-css.mjs`.
+- Deploy: push to `main` runs `.github/workflows/deploy.yml`. Claude cannot push (no credentials). The owner runs `! git push`.
+- Working rules: plan mode for multi-file work, reviewer agent after each sub-phase, apply its fixes in a second commit, never push, commit messages end with the Co-Authored-By line.
+
+## Where to look in the code
+
+- `src/domain/`: pure logic (schedule, strength, stretch, injury). `src/data/`: Dexie, zod schemas, backup, compaction (`compact.ts`).
+- `src/features/lift/`: lift screens. `liftPose.ts` holds the figure patterns and the id-to-pattern rules. `HowTo.tsx` and `LiftLibraryScreen.tsx` are the how-to views.
+- `src/ui/figure/`: shared body renderer for lift and stretch pictures.
+- `src/styles/presets.ts` and `tokens.css`: color presets. `useBackToExit.ts`: back twice to exit.
+- `seed/`: 253 lifts, 153 stretches.
+
+## Dead ends
+
+- Pushing from the Claude shell fails with no credentials.
+- Long node heredocs fail on Windows. Write a script file with the Write tool.
+- axe `label-content-name-mismatch`: an aria-label must contain the visible text.
+- Stroking each limb piece drew rings at the joints. Limbs are drawn twice as one group (edge, then fill).
+
+## Not yet tested
+
+- On the phone: full-page presets, Exercise library and How to, new figures, back twice to exit (only unit-tested with simulated events).
+- Several lift figures share a pattern (leg press, dip variants, nordic curl). Not every lift picture was checked by eye.
+- Startup speed was fine at 866 kB. Lazy-loading the seeds is the fallback if that changes.
+
+## Next step
+
+The owner checks Phase 14 on the phone and names figures that look wrong. Fix them in `src/features/lift/liftPose.ts` (`MOVES` and `RULES`).
 
 ## Completed phases
 
