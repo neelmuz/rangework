@@ -348,21 +348,30 @@ export const injurySchema = z.object({
  * Only working and failure sets that were done are kept, with the fields that records, e1RM and
  * charts read, so those results are the same before and after.
  */
-export const liftSummarySchema = z.object({
-  /** "<sessionId>:<exerciseId>". */
-  id: z.string().min(1),
-  sessionId: z.string().min(1),
-  exerciseId: z.string().min(1),
-  /** The session date. */
-  date: isoDate,
-  sets: z.array(
-    z.object({
-      kind: z.enum(['working', 'failure']),
-      reps: z.number().int().min(0),
-      loadKg: z.number().min(0),
-    }),
-  ),
-});
+export const liftSummarySchema = z
+  .object({
+    /** "<sessionId>:<exerciseId>". */
+    id: z.string().min(1),
+    sessionId: z.string().min(1),
+    exerciseId: z.string().min(1),
+    /** The session date. */
+    date: isoDate,
+    /** When the session started. History cut-offs and same-day order use it. */
+    startedAt: isoDateTime,
+    /** The ladder level of a ladder exercise, which records are keyed on. */
+    ladderLevel: z.number().int().min(1).optional(),
+    sets: z.array(
+      z.object({
+        kind: z.enum(['working', 'failure']),
+        reps: z.number().int().min(0),
+        loadKg: z.number().min(0),
+      }),
+    ),
+  })
+  .refine((s) => s.id === `${s.sessionId}:${s.exerciseId}`, {
+    message: 'id must be sessionId:exerciseId',
+    path: ['id'],
+  });
 
 /** One entry per Dexie table. The key is the table name used in the backup file. */
 export const TABLE_SCHEMAS = {

@@ -47,6 +47,8 @@ export async function seedDemoData(
       db.stretchFeedback,
       db.weekPlans,
       db.checkIns,
+      db.injuries,
+      db.liftSummaries,
     ].map((t) => t.clear()),
   );
 

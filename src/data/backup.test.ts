@@ -8,7 +8,7 @@ import {
   previewImport,
 } from './backup';
 import { BackupError } from './backupError';
-import { SCHEMA_VERSION, TABLE_NAMES, type Backup } from './schemas';
+import { SCHEMA_VERSION, TABLE_NAMES, injurySchema, liftSummarySchema, type Backup } from './schemas';
 import { getMeta, getSettings, repos, saveSettings, setMeta } from './repos';
 
 async function clearAll() {
@@ -134,6 +134,7 @@ async function seedOneRowEverywhere() {
     sessionId: 'ls1',
     exerciseId: 'bench_press',
     date: '2025-01-08',
+    startedAt: '2025-01-08T10:00:00.000Z',
     sets: [{ kind: 'working', reps: 8, loadKg: 60 }],
   });
   await repos.checkIns.put({
@@ -178,17 +179,56 @@ describe('schema version 2', () => {
       exerciseState: 'exerciseId', liftSessions: 'id, date, status', liftSets: 'id, sessionId, exerciseId',
       weekPlans: 'weekStart', checkIns: 'id, date',
     });
+    await v1.table('liftSets').put({ id: 'x1', sessionId: 's1', exerciseId: 'e1', order: 0, kind: 'working', reps: 5, load: 100, unit: 'lb', loadKg: 45.36, done: true });
     await v1.table('checkIns').put({ id: 'c1', date: '2026-12-08', bands: [1, 1, 1, 1, 1, 1, 1], measurements: { unit: 'in' } });
     v1.close();
 
     const upgraded = new RangeworkDB(name);
     await upgraded.open();
     expect(await upgraded.checkIns.count()).toBe(1);
+    expect(await upgraded.liftSets.where('sessionId').equals('s1').count()).toBe(1);
     expect(await upgraded.injuries.count()).toBe(0);
-    await upgraded.liftSummaries.put({ id: 'a:b', sessionId: 'a', exerciseId: 'b', date: '2025-01-01', sets: [] });
+    await upgraded.liftSummaries.put({ id: 'a:b', sessionId: 'a', exerciseId: 'b', date: '2025-01-01', startedAt: '2025-01-01T10:00:00.000Z', sets: [] });
     expect(await upgraded.liftSummaries.count()).toBe(1);
     upgraded.close();
     await Dexie.delete(name);
+  });
+});
+
+describe('schema version 2 edge cases', () => {
+  it('rejects a version 2 file that lacks the injuries table', async () => {
+    await seedOneRowEverywhere();
+    const file = JSON.parse(JSON.stringify(await exportBackup())) as { data: Record<string, unknown> };
+    delete file.data.injuries;
+    expect(() => parseBackup(file)).toThrow(BackupError);
+  });
+
+  it('keeps injuries that a version 1 file already carries', async () => {
+    await seedOneRowEverywhere();
+    const file = JSON.parse(JSON.stringify(await exportBackup())) as { schemaVersion: number; data: Record<string, unknown[]> };
+    file.schemaVersion = 1;
+    expect(parseBackup(file).data.injuries).toHaveLength(1);
+  });
+
+  it('leaves local injuries and summaries alone when a version 1 file is merged', async () => {
+    await seedOneRowEverywhere();
+    const file = JSON.parse(JSON.stringify(await exportBackup())) as { schemaVersion: number; data: Record<string, unknown> };
+    delete file.data.injuries;
+    delete file.data.liftSummaries;
+    file.schemaVersion = 1;
+    await applyImport(parseBackup(file), 'merge');
+    expect(await db.injuries.count()).toBe(1);
+    expect(await db.liftSummaries.count()).toBe(1);
+  });
+
+  it('rejects bad injury and summary rows', () => {
+    expect(injurySchema.safeParse({ id: 'arm:x', kind: 'lift', itemId: 'x', flaggedOn: '2026-12-08' }).success).toBe(false);
+    expect(injurySchema.safeParse({ id: 'lift:x', kind: 'lift', itemId: 'x', flaggedOn: 'soon' }).success).toBe(false);
+    const ok = { id: 's:e', sessionId: 's', exerciseId: 'e', date: '2025-01-01', startedAt: '2025-01-01T10:00:00.000Z', sets: [{ kind: 'working', reps: 5, loadKg: 50 }] };
+    expect(liftSummarySchema.safeParse(ok).success).toBe(true);
+    expect(liftSummarySchema.safeParse({ ...ok, id: 's:other' }).success).toBe(false);
+    expect(liftSummarySchema.safeParse({ ...ok, sets: [{ kind: 'warmup', reps: 5, loadKg: 50 }] }).success).toBe(false);
+    expect(liftSummarySchema.safeParse({ ...ok, sets: [{ kind: 'working', reps: -1, loadKg: 50 }] }).success).toBe(false);
   });
 });
 
