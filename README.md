@@ -28,6 +28,11 @@ When an update is ready, the app shows "Update ready" with a Reload button. It n
 - "Plan this week" sets how many sessions and which days. "Edit week" opens it again any time. Pick days or use the suggestion.
 - With both tracks on, stretch goes on lift days first.
 - Lift start screen: Swap shows similar exercises. "Work a different muscle" lets you trade, for example, a triceps slot for a shoulder one. A swap affects that session only.
+- Lift start screen: muscle chips pick which muscles to work, and a switch adds a core finisher. Start loads move in 5 lb or 2.5 kg steps and can be typed. In a running session, Swap replaces an exercise until it has a done set.
+- Settings > Appearance has six color presets in light and dark.
+- Stretch has a "Match today’s lift" region that picks stretches for the muscles you lifted. Stretch-only days then suggest regions the pairing has not covered that week.
+- Tick "Injury: can’t do this" on an exercise (Settings > Exercises) or a stretch. Plans swap it out, or keep it with an easier note. Settings > Injuries lists flags with a review date. Today asks how it feels once the date passes.
+- Lift sets older than a year are rolled into one summary per exercise per session when the app is idle. Records and charts do not change. An old CSV export holds working sets only, in kg.
 - Settings > Goals has presets and room for goals of your own.
 - "Same weight for every set" is a switch at the top of a lift session and in Settings > Units and lift logging. It is on by default. One weight box per exercise sets every set that is not done. Warm-ups keep their own weights. Turn it off to set each set alone.
 - Progress > Log lists every finished lift and stretch session. Open a lift session to see its summary or delete it. Deleting your latest session for an exercise puts its next weight back.

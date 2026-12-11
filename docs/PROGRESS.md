@@ -1,8 +1,22 @@
 # Progress
 
-Next: **no phase is pending.** Phase 12 is built and committed on main. It is not pushed. The owner pushes (git push), waits for the deploy, and checks the phone. Session taps now show at once and save in the background. The owner's startup numbers (Phase 11) showed a fast start, so the slowdown is after writes. Its cause is still not proven. Settings > About > Speed check measures it. Open items are under Known issues after Phase 12, 11, 10 and 9.
+Next: **no phase is pending.** Phase 13 is built and committed (see its section). Phase 12 is built and committed on main. It is not pushed. The owner pushes (git push), waits for the deploy, and checks the phone. Session taps now show at once and save in the background. The owner's startup numbers (Phase 11) showed a fast start, so the slowdown is after writes. Its cause is still not proven. Settings > About > Speed check measures it. Open items are under Known issues after Phase 12, 11, 10 and 9.
 
 ## Completed phases
+
+### Phase 13: bigger library, presets, paired stretch, injuries, compaction
+
+Spec: `docs/SPEC_V3.md`. Sub-phases 13a to 13p, each committed with a reviewer-fix commit.
+
+- Library: 253 lifts with muscle groups, 153 stretches with muscles. Seed tests enforce counts and ids.
+- Lift screen: muscle chips, core finisher, typeable start loads, in-session Swap.
+- Look: bee icon, six color presets with a contrast and color-blind palette test.
+- Stretch: paired session matched to today's lift, week rebalance by coverage.
+- Injuries: Dexie v2 tables `injuries` and `liftSummaries` (additive, v1 backups still import). Flags swap items out of plans, else show an easier note.
+- Compaction: `src/data/compact.ts`. Sessions over 365 days old, one small transaction each. Readers expand summaries, so PRs and charts are the same. Warm-up and not-done sets are dropped.
+- Close-out: `npm run check` and `npm run e2e` results are in CHECKPOINT.md. New e2e: `chips.spec.ts`, injury axe in `a11y.spec.ts`.
+- Deferred: the main JS chunk is about 866 kB (244 kB gzip). It loads once and is precached. The Speed check measures saves, not startup, so no before and after number exists for the bigger seed. Check it on the phone. Lazy-loading the seeds is the next step if startup is slow.
+- Not pushed. The owner pushes.
 
 ### Phase 12: responsive session, session log, delete, findable same-weight switch
 

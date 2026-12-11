@@ -15,7 +15,7 @@ Done when (SPEC_V3):
 - Paired stretch: met (13j, domain and component tests). Week rebalance: met (13k, queue.test.ts, paired.test.tsx)
 - Injury flags: met (13l storage, 13m logic, 13n UI with component tests)
 - Compaction after 12 months: met (13o, compact.test.ts equivalence tests)
-- check and e2e pass, axe per preset: unverified (13p)
+- check and e2e pass, axe per preset: met (13p: check 72 files 1473 tests, e2e 50 of 50)
 
 This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance (+ fixes a0656e9), 13l storage v2 (+ fixes 9c962dd), 13m injury logic (+ fixes eb11b97), 13n injury UI. 13n fixes (5773f39), 13o compaction. Check 1469 tests pass.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
@@ -55,5 +55,5 @@ Dead ends:
 
 Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
 
-Next step: 13p close out (e2e for chips, swap, presets, injuries; README; PROGRESS; full npm run check and npm run e2e; speed check).
+Next step: owner runs `! git push`, then checks startup speed on the phone. Reviewer on 13p pending.
 Open questions: none.
