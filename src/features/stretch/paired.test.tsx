@@ -112,3 +112,24 @@ describe('paired stretch', () => {
     expect(stretchSessionLabel(row)).toBe('Matched to lift');
   });
 });
+
+describe('week rebalance', () => {
+  it('moves a stretch-only day past regions a paired cool-down already covered', async () => {
+    // A paired session this week worked a hip stretch (region 0) and a hamstring stretch (region 1).
+    await recordSession({
+      date: todayISO(),
+      region: 0,
+      quick: true,
+      paired: true,
+      rows: [
+        { id: 'lunge', secs: 30, rest: 0, rounds: 2, sides: ['Left', 'Right'] },
+        { id: 'ham', secs: 30, rest: 0, rounds: 2, sides: ['Left', 'Right'] },
+      ],
+      durationSec: 600,
+    });
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Shoulders, chest & arms' }),
+    ).toBeInTheDocument();
+  });
+});

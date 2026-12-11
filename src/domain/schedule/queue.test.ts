@@ -1,4 +1,11 @@
-import { LIFT_QUEUE, MAX_CYCLE, buildStretchQueue, nextInQueue, upcoming } from './queue';
+import {
+  LIFT_QUEUE,
+  MAX_CYCLE,
+  buildStretchQueue,
+  nextInQueue,
+  nextUncovered,
+  upcoming,
+} from './queue';
 
 const adjacentTwins = (q: number[]) => q.some((v, i) => v === q[(i + 1) % q.length]);
 
@@ -143,5 +150,27 @@ describe('upcoming', () => {
     expect(upcoming(LIFT_QUEUE, ['push'], 4)).toEqual(['legs', 'pull', 'push', 'legs']);
     expect(upcoming(buildStretchQueue([]), [5], 3)).toEqual([6, 0, 1]);
     expect(upcoming(LIFT_QUEUE, [], 0)).toEqual([]);
+  });
+});
+
+describe('nextUncovered', () => {
+  const queue = buildStretchQueue([]);
+
+  it('is the plain next item when nothing is covered', () => {
+    expect(nextUncovered(queue, [], new Set())).toBe(nextInQueue(queue, []));
+    expect(nextUncovered(queue, [0, 1], new Set())).toBe(2);
+  });
+
+  it('skips regions that three lift days of paired cool-downs covered', () => {
+    // Hips (0), posterior legs (1) and ankles (6) were worked after three leg-heavy lifts.
+    const covered = new Set([0, 1, 6]);
+    expect(nextUncovered(queue, [], covered)).toBe(2);
+    expect(nextUncovered(queue, [2], covered)).toBe(3);
+    expect(nextUncovered(queue, [5], covered)).toBe(2);
+  });
+
+  it('wraps around the queue and falls back when every item is covered', () => {
+    expect(nextUncovered(queue, [4], new Set([5, 6, 0, 1]))).toBe(2);
+    expect(nextUncovered(queue, [1], new Set(queue))).toBe(2);
   });
 });

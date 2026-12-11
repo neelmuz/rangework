@@ -57,6 +57,26 @@ export function nextInQueue<T>(queue: readonly T[], done: readonly T[]): T {
   return queue[(position + 1) % queue.length];
 }
 
+/**
+ * The next item in a rotation that is not in `covered`. It starts where `nextInQueue` points and
+ * moves on through the queue to the first item that is not covered. When every item is covered
+ * it gives the plain next item. Used for stretch-only days, so regions that a paired cool-down
+ * already worked this week come later.
+ */
+export function nextUncovered<T>(
+  queue: readonly T[],
+  done: readonly T[],
+  covered: ReadonlySet<T>,
+): T {
+  const next = nextInQueue(queue, done);
+  const start = queue.indexOf(next);
+  for (let step = 0; step < queue.length; step++) {
+    const item = queue[(start + step) % queue.length];
+    if (!covered.has(item)) return item;
+  }
+  return next;
+}
+
 /** The next `count` items, as the rotation would hand them out. */
 export function upcoming<T>(queue: readonly T[], done: readonly T[], count: number): T[] {
   const out: T[] = [];

@@ -12,12 +12,12 @@ Done when (SPEC_V3):
 - In-session Swap: met (component + e2e)
 - Bee icon: met (13g, files and manifest unchanged)
 - 6 color presets with palette test: met (presets.test.ts, axe e2e 28 of 28 across presets and themes)
-- Paired stretch: met (13j, domain and component tests). Week rebalance: unmet (13k)
+- Paired stretch: met (13j, domain and component tests). Week rebalance: met (13k, queue.test.ts, paired.test.tsx)
 - Injury flags: unmet (13l storage, 13m logic, 13n UI)
 - Compaction after 12 months: unmet (13o)
 - check and e2e pass, axe per preset: unverified (13p)
 
-This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch. Check 1411 tests pass.
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance. Check 1417 tests pass.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
 - picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
 - LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
@@ -38,6 +38,8 @@ Decisions not in SPEC.md:
 
 - Paired session is a virtual region 'paired', stored as region 0, quick true, paired true | it must not move the rotation or ask for feedback, and logs label it Matched to lift. Pairing uses today's lift sessions (done or active), not the plan.
 
+- Rebalance lives in queue.ts nextUncovered, not week.ts | the day count is unchanged, only which region a stretch-only day suggests. Coverage is regions of stretches in paired sessions of the same calendar week.
+
 Dead ends:
 - Pushing from the Claude shell fails with no credentials | owner pushes with `! git push`
 - PowerShell alias R and literal `\n` | use node scripts or the Edit tool
@@ -45,5 +47,5 @@ Dead ends:
 
 Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
 
-Next step: 13k week rebalance (week.ts, queue.ts).
+Next step: 13l storage v2 (Dexie v2, injuries and liftSummaries, migration, SCHEMA_VERSION 2).
 Open questions: none.

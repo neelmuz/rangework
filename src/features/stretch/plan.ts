@@ -1,4 +1,4 @@
-import { weekIndex } from '../../domain/dates';
+import { sameCalendarWeek, todayISO, weekIndex } from '../../domain/dates';
 import { checkInOn } from '../../domain/progress';
 import { bandInWeek, feedbackByWeek } from '../../domain/stretch/bands';
 import {
@@ -11,7 +11,7 @@ import {
   type RoutineRow,
 } from '../../domain/stretch/routine';
 import type { SessionRegion } from '../../domain/stretch/session';
-import { buildStretchQueue, nextInQueue } from '../../domain/schedule/queue';
+import { buildStretchQueue, nextUncovered } from '../../domain/schedule/queue';
 import { BANDS, STRETCH_REGIONS, STRETCH_SOURCES, seedStretches } from '../../data/seed';
 import type {
   CheckIn,
@@ -131,13 +131,30 @@ export function regionsDone(sessions: StretchSession[]): number[] {
 /**
  * The next region in the rotation: the 7 regions in order, each goal region twice. It follows
  * what was done, so a missed day never skips a region and a region picked by hand moves the
- * rotation on from there.
+ * rotation on from there. Regions that a paired cool-down worked this week come later.
  */
-export function todaysRegion(ctx: StretchContext): number {
-  return nextInQueue(
+export function todaysRegion(ctx: StretchContext, today: string = todayISO()): number {
+  return nextUncovered(
     buildStretchQueue(ctx.profile.goalRegions),
     regionsDone(ctx.sessions),
+    regionsCoveredByPairing(ctx, today),
   );
+}
+
+const REGION_OF = new Map(PAIR_CANDIDATES.map((c) => [c.id, c.region]));
+
+/** Regions that a paired cool-down already worked in the calendar week of `today`. */
+export function regionsCoveredByPairing(ctx: StretchContext, today: string): Set<number> {
+  const weekStart = ctx.settings.weekStart;
+  const covered = new Set<number>();
+  for (const s of ctx.sessions) {
+    if (!s.paired || !s.completed || !sameCalendarWeek(s.date, today, weekStart)) continue;
+    for (const row of s.rows) {
+      const region = REGION_OF.get(row.id);
+      if (region !== undefined) covered.add(region);
+    }
+  }
+  return covered;
 }
 
 /** The stored edit for a region, or undefined when the suggested routine applies. */
