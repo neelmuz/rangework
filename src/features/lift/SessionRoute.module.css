@@ -104,7 +104,7 @@
 
 .done[aria-pressed='true'] {
   background: var(--green);
-  color: #fff;
+  color: var(--on-green);
   border-color: var(--green);
 }
 
@@ -139,7 +139,7 @@
     calc(var(--space-2) + env(safe-area-inset-bottom));
   background: var(--paper);
   border-top: 1px solid var(--line);
-  box-shadow: 0 -4px 18px rgb(0 0 0 / 0.08);
+  box-shadow: 0 -4px 18px rgb(var(--shadow-rgb) / 0.08);
   z-index: 10;
 }
 

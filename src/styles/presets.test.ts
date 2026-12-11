@@ -50,6 +50,14 @@ function deltaE(a: string, b: string, kind: keyof typeof SIM | 'none'): number {
 
 const MIN_DELTA_E = 20;
 
+/** The fraction p of a over b, in sRGB, like color-mix(in srgb). */
+function mix(a: string, b: string, p: number): string {
+  const ca = rgb(a);
+  const cb = rgb(b);
+  const hex = ca.map((v, i) => Math.round((v * p + cb[i]! * (1 - p)) * 255).toString(16).padStart(2, '0'));
+  return `#${hex.join('')}`;
+}
+
 describe.each(PRESET_IDS)('preset %s', (id) => {
   describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
     const t: PresetTokens = PRESETS[id][theme];
@@ -78,6 +86,14 @@ describe.each(PRESET_IDS)('preset %s', (id) => {
     it('draws lift and stretch at 3:1 against the card', () => {
       expect(contrast(t.seriesLift, s.card)).toBeGreaterThanOrEqual(3);
       expect(contrast(t.seriesStretch, s.card)).toBeGreaterThanOrEqual(3);
+    });
+
+    it('keeps text readable on the lift and stretch washes', () => {
+      for (const series of [t.seriesLift, t.seriesStretch]) {
+        const wash = mix(series, t.card, 0.1);
+        expect(contrast(t.ink, wash)).toBeGreaterThanOrEqual(7);
+        expect(contrast(t.muted, wash)).toBeGreaterThanOrEqual(4.5);
+      }
     });
 
     it.each(['none', 'protan', 'deutan', 'tritan'] as const)(

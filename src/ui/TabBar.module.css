@@ -9,7 +9,7 @@
   grid-template-columns: repeat(5, 1fr);
   background: var(--card);
   border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
-  box-shadow: 0 -6px 20px rgb(0 0 0 / 0.06);
+  box-shadow: 0 -6px 20px rgb(var(--shadow-rgb) / 0.06);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);

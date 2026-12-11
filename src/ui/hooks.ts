@@ -29,5 +29,12 @@ export function useTheme(
     else root.setAttribute('data-accent', accent);
     if (textSize === 'default') root.removeAttribute('data-text');
     else root.setAttribute('data-text', textSize);
+    // Browser chrome follows the page color.
+    const paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+    if (paper) {
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((m) => m.setAttribute('content', paper));
+    }
   }, [theme, accent, textSize]);
 }

@@ -31,9 +31,10 @@
   --shadow-rgb: 32 54 43;
   --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.06), 0 4px 14px rgb(var(--shadow-rgb) / 0.07);
   --shadow-2: 0 2px 4px rgb(var(--shadow-rgb) / 0.1), 0 10px 28px rgb(var(--shadow-rgb) / 0.14);
-  --tint-lift: #fdf0e8;
-  --tint-stretch: #eaf2fc;
   --fill-soft: #e9efe4;
+  /* Soft washes of the chart colors on the card, so they follow the preset. */
+  --tint-lift: color-mix(in srgb, var(--series-lift) 10%, var(--card));
+  --tint-stretch: color-mix(in srgb, var(--series-stretch) 10%, var(--card));
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur: 160ms;
 
@@ -59,8 +60,6 @@
     --shadow-rgb: 0 0 0;
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
     --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.4);
-    --tint-lift: #2a2118;
-    --tint-stretch: #172334;
     --fill-soft: #243229;
     color-scheme: dark;
   }
@@ -81,8 +80,6 @@
   --shadow-rgb: 0 0 0;
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
   --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.4);
-  --tint-lift: #2a2118;
-  --tint-stretch: #172334;
   --fill-soft: #243229;
   color-scheme: dark;
 }
@@ -175,7 +172,7 @@
     --muted: #c4aab1;
     --fill-soft: #33232a;
     --shadow-rgb: 0 0 0;
-}
+  }
   :root:not([data-theme='light'])[data-accent='blue'] {
     --green: #9db8e8;
     --lime: #2a3d63;
@@ -189,7 +186,7 @@
     --muted: #a6b3cc;
     --fill-soft: #232d44;
     --shadow-rgb: 0 0 0;
-}
+  }
   :root:not([data-theme='light'])[data-accent='terracotta'] {
     --green: #f0a688;
     --lime: #5a3220;
@@ -203,7 +200,7 @@
     --muted: #c9b3a2;
     --fill-soft: #33261d;
     --shadow-rgb: 0 0 0;
-}
+  }
   :root:not([data-theme='light'])[data-accent='plum'] {
     --green: #d9a3d9;
     --lime: #512e51;
@@ -217,7 +214,7 @@
     --muted: #c3aac3;
     --fill-soft: #322232;
     --shadow-rgb: 0 0 0;
-}
+  }
   :root:not([data-theme='light'])[data-accent='charcoal'] {
     --green: #a9bccf;
     --lime: #34424f;
@@ -231,7 +228,7 @@
     --muted: #a7b0ba;
     --fill-soft: #242a31;
     --shadow-rgb: 0 0 0;
-}
+  }
 }
 
 :root[data-theme='dark'][data-accent='rose'] {

@@ -9,7 +9,7 @@ const VARS = {
   ink: '--ink', muted: '--muted', fillSoft: '--fill-soft', shadow: '--shadow-rgb',
 };
 const body = (t, pad) => Object.entries(VARS).map(([k, v]) => `${pad}${v}: ${t[k]};`).join('\n');
-const block = (sel, t, pad = '  ') => `${sel} {\n${body(t, pad)}\n}`;
+const block = (sel, t, pad = '  ') => `${sel} {\n${body(t, pad)}\n${pad.slice(2)}}`;
 
 const rest = PRESET_IDS.filter((id) => id !== 'sage');
 const light = rest.map((id) => block(`:root[data-accent='${id}']`, PRESETS[id].light)).join('\n');
