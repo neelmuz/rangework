@@ -47,7 +47,7 @@ export function StretchScreen() {
 
   const today = todayISO();
   // After a lift today, the suggestion matches that lift. The user can swap to the regular routine.
-  const pairedAvailable = hasPairedLift(ctx);
+  const pairedAvailable = hasPairedLift(ctx, today);
   const region: SessionRegion =
     picked === 'paired' && !pairedAvailable
       ? todaysRegion(ctx)

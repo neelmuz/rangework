@@ -155,7 +155,7 @@ export interface PairedInput {
  * A cool-down for the muscles a lift worked. Picks stretches one at a time. Each pick covers
  * the most lift groups that are still uncovered, then the most lift groups overall, then the
  * level closest to the user's band for that stretch's region, then the id. Once every group is
- * covered, the next picks repeat the groups with the most stretches left. Dynamic stretches
+ * covered, the next picks take the stretches that hit the most lift groups. Dynamic stretches
  * are left out. Holds follow the band, then are trimmed to the session length.
  */
 export function generatePairedRoutine(input: PairedInput): RoutineRow[] {

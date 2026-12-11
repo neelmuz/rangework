@@ -19,15 +19,15 @@ export function useStretchContext(): StretchContext | undefined {
         db.stretchRoutines.toArray(),
         db.stretchSessions.toArray(),
         db.stretchExercises.toArray(),
-        db.liftSessions.where('date').equals(todayISO()).toArray(),
+        db.liftSessions.where('date').equals(todayISO()).and((s) => s.status === 'done').toArray(),
         allStrengthExercises(),
       ]);
-    // The muscle groups of today's lift, from every exercise in today's sessions.
+    // The muscle groups of today's finished lifts, from every primary muscle of every exercise.
     const byId = new Map(catalog.map((e) => [e.id, e]));
     const liftGroups = [
       ...new Set(
         lifts
-          .flatMap((s) => s.exercises.map((x) => byId.get(x.exerciseId)?.primaryMuscles[0]))
+          .flatMap((s) => s.exercises.flatMap((x) => byId.get(x.exerciseId)?.primaryMuscles ?? []))
           .map(groupOfMuscle)
           .filter((g): g is NonNullable<typeof g> => g !== undefined),
       ),

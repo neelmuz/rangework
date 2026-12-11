@@ -17,7 +17,7 @@ function renderAt(path = '/stretch') {
   );
 }
 
-async function liftToday(exerciseIds: string[]) {
+async function liftToday(exerciseIds: string[], status: 'done' | 'active' = 'done') {
   await db.liftSessions.put({
     id: 'lift-1',
     date: todayISO(),
@@ -25,7 +25,7 @@ async function liftToday(exerciseIds: string[]) {
     focus: 'legs',
     startedAt: new Date().toISOString(),
     endedAt: new Date().toISOString(),
-    status: 'done',
+    status,
     exercises: exerciseIds.map((exerciseId) => ({ exerciseId })),
   });
 }
@@ -55,10 +55,15 @@ describe('paired stretch', () => {
     expect(
       await screen.findByRole('heading', { name: 'Matched to today’s lift' }),
     ).toBeInTheDocument();
-    // Squat and leg extension are quads. The routine is quad and hip stretches, no upper body.
-    const shown = routineNames().map((t) => seedStretches().find((x) => t.startsWith(x.name)));
+    // A leg day gives lower-body stretches only. Longest name wins, so "Butterfly hip hinge" is not "Butterfly".
+    const legs = ['quads', 'hamstrings', 'glutes', 'adductors', 'calves'];
+    const shown = routineNames().map((t) =>
+      seedStretches()
+        .filter((x) => t.startsWith(x.name))
+        .sort((p, q) => q.name.length - p.name.length)[0],
+    );
     expect(shown.length).toBeGreaterThan(0);
-    for (const x of shown) expect(x?.muscles, x?.id).toContain('quads');
+    for (const x of shown) expect(x?.muscles.some((m) => legs.includes(m)), x?.id).toBe(true);
     expect(screen.getByRole('radio', { name: 'Match today’s lift' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -74,6 +79,24 @@ describe('paired stretch', () => {
     expect(
       await screen.findByRole('heading', { name: 'Matched to today’s lift' }),
     ).toBeInTheDocument();
+  });
+
+  it('waits for the lift to finish', async () => {
+    await liftToday(['squat'], 'active');
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Front of hips & quads' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Match today’s lift' })).not.toBeInTheDocument();
+  });
+
+  it('uses the regular routine when no stretch matches the lifted muscles', async () => {
+    await liftToday(['forearm_unknown_id']);
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Front of hips & quads' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Match today’s lift' })).not.toBeInTheDocument();
   });
 
   it('records a paired session without moving the rotation', async () => {

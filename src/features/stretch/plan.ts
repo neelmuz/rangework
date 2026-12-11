@@ -63,8 +63,9 @@ const PAIR_CANDIDATES: PairCandidate[] = (() => {
     .map((s) => ({ id: s.id, muscles: s.muscles, level: s.level, region: regionOf.get(s.id)! }));
 })();
 
-/** True when there was a lift today that a paired cool-down can follow. */
-export const hasPairedLift = (ctx: StretchContext): boolean => (ctx.liftGroups?.length ?? 0) > 0;
+/** True when a lift finished today and a stretch matches its muscles. Custom stretches are not paired. */
+export const hasPairedLift = (ctx: StretchContext, today: string): boolean =>
+  (ctx.liftGroups?.length ?? 0) > 0 && buildPlan(ctx, 'paired', today).rows.length > 0;
 
 /** The name shown in logs for a stretch session. */
 export function stretchSessionLabel(s: { quick?: boolean; paired?: boolean; region: number }): string {
