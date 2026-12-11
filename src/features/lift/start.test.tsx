@@ -181,6 +181,28 @@ describe('changing the list', () => {
     ]);
   });
 
+  it('filters the add list with the search box and clears it when closed', async () => {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    fireEvent.click(button('Add an exercise'));
+    let dialog = await screen.findByRole('dialog', { name: 'Add an exercise' });
+    const total = within(dialog).getAllByRole('button', { name: /Compound|Isolation/ }).length;
+    fireEvent.change(within(dialog).getByRole('searchbox', { name: 'Search exercises' }), {
+      target: { value: 'DIPS' },
+    });
+    expect(within(dialog).getByRole('button', { name: /^Dips/ })).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('button', { name: /Compound|Isolation/ }).length).toBeLessThan(total);
+    fireEvent.change(within(dialog).getByRole('searchbox', { name: 'Search exercises' }), {
+      target: { value: 'zzzz' },
+    });
+    expect(within(dialog).getByText('No exercises match.')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    fireEvent.click(button('Add an exercise'));
+    dialog = await screen.findByRole('dialog', { name: 'Add an exercise' });
+    expect(within(dialog).getByRole('searchbox', { name: 'Search exercises' })).toHaveValue('');
+  });
+
   it('adds an exercise from a list that leaves out the ones already chosen', async () => {
     renderAt();
     await waitFor(() => expect(names()).toHaveLength(4));

@@ -12,6 +12,8 @@ import {
   type MuscleGroupKey,
   type SwapItem,
 } from '../../domain/strength/swap';
+import { matchesQuery } from '../../ui/matchesQuery';
+import { SearchField } from '../../ui/SearchField';
 import styles from './LiftScreen.module.css';
 
 export interface SwapOption extends SwapItem {
@@ -36,14 +38,17 @@ interface Props {
 export function SwapSheet({ open, current, pool, onPick, onClose }: Props) {
   const [group, setGroup] = useState<MuscleGroupKey | 'choose' | null>(null);
   const [all, setAll] = useState(false);
+  const [query, setQuery] = useState('');
   const close = () => {
     setGroup(null);
     setAll(false);
+    setQuery('');
     onClose();
   };
   const pick = (id: string) => {
     setGroup(null);
     setAll(false);
+    setQuery('');
     onPick(id);
   };
   const same = groupOf(current);
@@ -85,15 +90,18 @@ export function SwapSheet({ open, current, pool, onPick, onClose }: Props) {
       </>
     );
   } else if (group) {
-    const list = inGroup(pool, group);
-    const shown = all ? list : list.slice(0, GROUP_LIMIT);
+    const list = inGroup(pool, group).filter((o) => matchesQuery(query, o.name));
+    const searching = query.trim() !== '';
+    const shown = all || searching ? list : list.slice(0, GROUP_LIMIT);
     body = (
       <>
         <p className={layout.hint}>{groupLabel(group)} exercises</p>
+        <SearchField label="Search exercises" value={query} onChange={setQuery} />
+        {searching && list.length === 0 ? <p role="status">No exercises match.</p> : null}
         <ul className={layout.list} aria-label="Exercises">
           {shown.map((o) => row(o, o.kind === 'compound' ? 'Compound' : 'Isolation'))}
         </ul>
-        {!all && list.length > GROUP_LIMIT ? (
+        {!all && !searching && list.length > GROUP_LIMIT ? (
           <Button variant="secondary" onClick={() => setAll(true)}>
             Show more
           </Button>
