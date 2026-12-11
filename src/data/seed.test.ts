@@ -18,7 +18,7 @@ beforeEach(async () => {
 
 describe('seeds', () => {
   it('parse with the expected counts', () => {
-    expect(seedStretches()).toHaveLength(152);
+    expect(seedStretches().length).toBeGreaterThanOrEqual(150);
     expect(STRETCH_REGIONS).toHaveLength(7);
     expect(BANDS).toHaveLength(4);
     expect(STRENGTH_EXERCISES).toHaveLength(253);
@@ -62,7 +62,7 @@ describe('seeds', () => {
       pose: 'custom',
     });
     const all = await allStretches();
-    expect(all).toHaveLength(153);
+    expect(all).toHaveLength(seedStretches().length + 1);
     expect(all.at(-1)?.custom).toBe(true);
     expect(await allStrengthExercises()).toHaveLength(STRENGTH_EXERCISES.length);
   });
@@ -90,6 +90,18 @@ describe('stretch library coverage', () => {
         expect(new Set(pool).size).toBe(pool.length);
         for (const id of pool) expect(ids.has(id), `${r.title}: ${id}`).toBe(true);
       }
+    }
+  });
+
+  it('gives every stretch a unique name', () => {
+    const names = seedStretches().map((s) => s.name.toLowerCase());
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('puts every hold stretch in a region pool', () => {
+    const pooled = new Set(STRETCH_REGIONS.flatMap((r) => r.pools.flat()));
+    for (const s of seedStretches().filter((x) => x.kind === 'Hold')) {
+      expect(pooled.has(s.id), s.id).toBe(true);
     }
   });
 

@@ -6,7 +6,10 @@ import { completeOnboarding } from '../../data/onboarding';
 import { saveSettings } from '../../data/repos';
 import { saveCustomStretch, saveManualRoutine } from '../../data/stretch';
 import { defaultDraft } from '../../domain/onboarding';
+import { seedStretches } from '../../data/seed';
 import { libraryItems, searchLibrary, stretchDetails } from './plan';
+
+const SEED_COUNT = seedStretches().length;
 
 function renderAt(path: string) {
   return render(
@@ -47,15 +50,15 @@ beforeEach(async () => {
 describe('search helpers', () => {
   const items = libraryItems([]);
 
-  it('lists the 152 seed stretches', () => {
-    expect(items).toHaveLength(152);
-    expect(new Set(items.map((i) => i.id)).size).toBe(152);
+  it('lists every seed stretch', () => {
+    expect(items).toHaveLength(SEED_COUNT);
+    expect(new Set(items.map((i) => i.id)).size).toBe(SEED_COUNT);
     expect(items.every((i) => !i.custom && i.cues.length > 0)).toBe(true);
   });
 
   it('matches name or target, ignoring case and spaces at the ends', () => {
-    expect(searchLibrary(items, '').length).toBe(152);
-    expect(searchLibrary(items, '   ').length).toBe(152);
+    expect(searchLibrary(items, '').length).toBe(SEED_COUNT);
+    expect(searchLibrary(items, '   ').length).toBe(SEED_COUNT);
     const byName = searchLibrary(items, '  HAMSTRING ');
     expect(byName.map((i) => i.id)).toContain('ham');
     const target = stretchDetails('quad', [])!.target;
@@ -67,7 +70,7 @@ describe('search helpers', () => {
     const result = await saveCustomStretch(customInput);
     if (!result.ok) throw new Error('setup');
     const all = libraryItems([result.value]);
-    expect(all).toHaveLength(153);
+    expect(all).toHaveLength(SEED_COUNT + 1);
     expect(all.at(-1)).toMatchObject({ name: 'Neck roll', custom: true, source: null });
   });
 });
@@ -76,17 +79,17 @@ describe('library screen', () => {
   it('lists every stretch and filters as you type', async () => {
     renderAt('/stretch/library');
     expect(
-      await screen.findByText('152 stretches. Tap one for cues and notes.'),
+      await screen.findByText(`${SEED_COUNT} stretches. Tap one for cues and notes.`),
     ).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Stretches' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(152);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(SEED_COUNT);
 
     type('Search stretches', 'hamstring');
     const shown = within(screen.getByRole('list', { name: 'Stretches' })).getAllByRole(
       'listitem',
     );
     expect(shown.length).toBeGreaterThan(0);
-    expect(shown.length).toBeLessThan(152);
+    expect(shown.length).toBeLessThan(SEED_COUNT);
     expect(
       within(screen.getByRole('list', { name: 'Stretches' })).getByText(
         'Supine hamstring',
@@ -201,7 +204,7 @@ describe('custom stretch form', () => {
       await screen.findByRole('heading', { name: 'Stretch library' }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText('153 stretches. Tap one for cues and notes.'),
+      await screen.findByText(`${SEED_COUNT + 1} stretches. Tap one for cues and notes.`),
     ).toBeInTheDocument();
 
     const [row] = await db.stretchExercises.toArray();
@@ -261,7 +264,7 @@ describe('custom stretch form', () => {
     ).toBeInTheDocument();
     // The pose list offers a plain figure first, then one drawing per built-in stretch.
     const options = within(screen.getByLabelText('Pose picture')).getAllByRole('option');
-    expect(options).toHaveLength(153);
+    expect(options).toHaveLength(SEED_COUNT + 1);
     expect(options[0]).toHaveTextContent('Plain standing figure');
   });
 
@@ -329,7 +332,7 @@ describe('deleting a custom stretch', () => {
     expect(await db.stretchExercises.count()).toBe(0);
     expect((await db.stretchRoutines.get(1))?.rows.map((r) => r.id)).toEqual(['ham']);
     expect(
-      await screen.findByText('152 stretches. Tap one for cues and notes.'),
+      await screen.findByText(`${SEED_COUNT} stretches. Tap one for cues and notes.`),
     ).toBeInTheDocument();
   });
 });

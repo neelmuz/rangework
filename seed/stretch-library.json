@@ -1366,78 +1366,6 @@
     "quads"
    ]
   },
-  "kneel_lean": {
-   "name": "Kneeling heel sit with lean back",
-   "target": "Front of thigh",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Kneel and sit the hips back toward the heels.",
-    "Place the hands behind you and lean back slightly.",
-    "Lift the hips a little to deepen the stretch."
-   ],
-   "feel": "Front of both thighs.",
-   "easy": "Place a pillow between the calves and thighs.",
-   "avoid": "Do not use this with sharp knee or ankle pain.",
-   "source": null,
-   "pose": "quad",
-   "level": 2,
-   "muscles": [
-    "quads"
-   ]
-  },
-  "flexor_stand": {
-   "name": "Split-stance hip flexor",
-   "target": "Front of hip",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Left",
-    "Right"
-   ],
-   "cues": [
-    "Stand in a short split stance.",
-    "Tuck the tailbone and squeeze the back glute.",
-    "Shift the hips forward a small amount."
-   ],
-   "feel": "Front of the hip on the back leg.",
-   "easy": "Use a shorter stance and hold a chair.",
-   "avoid": "Do not lean back or lock the front knee.",
-   "source": null,
-   "pose": "lunge",
-   "level": 0,
-   "muscles": [
-    "quads"
-   ]
-  },
-  "lunge_pulse": {
-   "name": "Lunge pulses",
-   "target": "Hip flexors",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Left",
-    "Right"
-   ],
-   "cues": [
-    "Start in a half-kneeling lunge.",
-    "Shift forward and back in a small range.",
-    "Move slowly and keep the ribs stacked."
-   ],
-   "feel": "Front of the hip.",
-   "easy": "Use a smaller range.",
-   "avoid": "Do not bounce.",
-   "source": null,
-   "pose": "lunge",
-   "level": 0,
-   "muscles": [
-    "quads",
-    "glutes"
-   ]
-  },
   "lunge_sweep": {
    "name": "Lunge with arm sweep",
    "target": "Hips and shoulders",
@@ -1486,30 +1414,6 @@
    "muscles": [
     "quads",
     "glutes"
-   ]
-  },
-  "edge_flexor": {
-   "name": "Edge-of-bed hip flexor",
-   "target": "Front of hip",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Left",
-    "Right"
-   ],
-   "cues": [
-    "Lie on the edge of a bed with one leg hanging.",
-    "Hug the other knee to the chest.",
-    "Let the hanging leg relax toward the floor."
-   ],
-   "feel": "Front of the hip on the hanging leg.",
-   "easy": "Bend the hanging knee slightly.",
-   "avoid": "Do not let the low back arch off the bed.",
-   "source": null,
-   "pose": "quad",
-   "level": 0,
-   "muscles": [
-    "quads"
    ]
   },
   "ham_towel": {
@@ -1684,7 +1588,7 @@
    ]
   },
   "ham_figure4": {
-   "name": "Seated figure-four fold",
+   "name": "Strap figure-four, lying down",
    "target": "Glutes and hamstrings",
    "kind": "Hold",
    "secs": 30,
@@ -1693,16 +1597,16 @@
     "Right"
    ],
    "cues": [
-    "Sit with one leg long and the other ankle on the opposite thigh.",
-    "Fold forward with a long back.",
-    "Keep the bent knee relaxed."
+    "Lie on your back and cross one ankle over the opposite knee.",
+    "Loop a strap behind the lower thigh and draw it toward you.",
+    "Keep the head and shoulders relaxed on the floor."
    ],
    "feel": "Back of the hip and thigh.",
-   "easy": "Fold less or sit on a cushion.",
-   "avoid": "Do not force the bent knee down.",
+   "easy": "Keep the foot of the lower leg on the floor.",
+   "avoid": "Do not force the crossed knee away.",
    "source": null,
-   "pose": "seatedfold",
-   "level": 2,
+   "pose": "figure",
+   "level": 1,
    "muscles": [
     "glutes",
     "hamstrings"
@@ -1846,7 +1750,7 @@
    "easy": "Pull with less force.",
    "avoid": "Do not pull into pain behind the knee.",
    "source": null,
-   "pose": "ham",
+   "pose": "seatedfold",
    "level": 0,
    "muscles": [
     "calves"
@@ -1996,31 +1900,6 @@
     "shoulders",
     "chest",
     "back"
-   ]
-  },
-  "shoulder_sleeper": {
-   "name": "Sleeper-style rear shoulder",
-   "target": "Back of shoulder",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Left",
-    "Right"
-   ],
-   "cues": [
-    "Lie on your side with the bottom arm bent in front.",
-    "Use the top hand to ease the forearm toward the floor.",
-    "Keep the pressure light."
-   ],
-   "feel": "Back of the lower shoulder.",
-   "easy": "Use less pressure.",
-   "avoid": "Do not push into sharp pain.",
-   "source": null,
-   "pose": "shoulder",
-   "level": 1,
-   "muscles": [
-    "rear_delts",
-    "shoulders"
    ]
   },
   "shoulder_hug": {
@@ -2479,29 +2358,6 @@
     "adductors"
    ]
   },
-  "adductor_rock": {
-   "name": "Frog rock",
-   "target": "Inner thighs",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Start on hands and knees with the knees wide.",
-    "Rock the hips slowly back toward the heels.",
-    "Keep the spine long."
-   ],
-   "feel": "Inner thighs.",
-   "easy": "Bring the knees closer together.",
-   "avoid": "Do not push into knee pain.",
-   "source": null,
-   "pose": "frog",
-   "level": 2,
-   "muscles": [
-    "adductors"
-   ]
-  },
   "adductor_side_lunge": {
    "name": "Side lunge sway",
    "target": "Inner thighs",
@@ -2549,77 +2405,6 @@
    "muscles": [
     "adductors",
     "hamstrings"
-   ]
-  },
-  "adductor_cossack_assist": {
-   "name": "Hands-free Cossack hold",
-   "target": "Inner thighs and ankle",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Left",
-    "Right"
-   ],
-   "cues": [
-    "Stand with the feet wide.",
-    "Shift into a deep side lunge with the other leg straight.",
-    "Keep the heel of the bent leg down."
-   ],
-   "feel": "Inner thigh on the straight leg.",
-   "easy": "Hold a chair or post.",
-   "avoid": "Do not let the heel lift.",
-   "source": null,
-   "pose": "cossack",
-   "level": 2,
-   "muscles": [
-    "adductors",
-    "calves"
-   ]
-  },
-  "adductor_bound": {
-   "name": "Bound angle hold with blocks",
-   "target": "Inner thighs",
-   "kind": "Hold",
-   "secs": 45,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Sit with the soles of the feet together.",
-    "Place a block or pillow under each knee.",
-    "Sit tall and relax the hips."
-   ],
-   "feel": "Inner thighs.",
-   "easy": "Raise the supports.",
-   "avoid": "Do not press the knees down by hand.",
-   "source": null,
-   "pose": "butterfly",
-   "level": 0,
-   "muscles": [
-    "adductors"
-   ]
-  },
-  "adductor_reclined": {
-   "name": "Reclined butterfly",
-   "target": "Inner thighs",
-   "kind": "Hold",
-   "secs": 45,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Lie on your back with the soles together.",
-    "Let the knees fall to the sides.",
-    "Rest the arms at your sides."
-   ],
-   "feel": "Inner thighs.",
-   "easy": "Place pillows under the knees.",
-   "avoid": "Do not force the knees toward the floor.",
-   "source": null,
-   "pose": "butterfly",
-   "level": 0,
-   "muscles": [
-    "adductors"
    ]
   },
   "adductor_squat": {
@@ -2694,33 +2479,9 @@
     "hamstrings"
    ]
   },
-  "adductor_slide": {
-   "name": "Floor slide split",
-   "target": "Inner thighs",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Lie on your back with the feet on the floor.",
-    "Slide one foot out wide and return.",
-    "Alternate sides."
-   ],
-   "feel": "Inner thighs.",
-   "easy": "Use a smooth floor and a small range.",
-   "avoid": "Do not force the leg outward.",
-   "source": null,
-   "pose": "lateral",
-   "level": 2,
-   "muscles": [
-    "adductors",
-    "glutes"
-   ]
-  },
   "adductor_gate": {
    "name": "Kneeling gate stretch",
-   "target": "Inner thighs",
+   "target": "Inner thigh on the extended leg",
    "kind": "Hold",
    "secs": 30,
    "sides": [
@@ -2764,30 +2525,6 @@
    "muscles": [
     "abs",
     "chest"
-   ]
-  },
-  "sphinx": {
-   "name": "Sphinx pose",
-   "target": "Abs and front torso",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Lie face down on the forearms.",
-    "Lift the chest and keep the elbows under the shoulders.",
-    "Breathe into the belly."
-   ],
-   "feel": "Front of the belly.",
-   "easy": "Lie lower on the forearms.",
-   "avoid": "Do not squeeze the low back.",
-   "source": null,
-   "pose": "catcow",
-   "level": 0,
-   "muscles": [
-    "abs",
-    "lower_back"
    ]
   },
   "abs_standing_reach": {
@@ -2835,30 +2572,6 @@
    "level": 1,
    "muscles": [
     "abs"
-   ]
-  },
-  "abs_updog": {
-   "name": "Upward-facing dog",
-   "target": "Abs and front torso",
-   "kind": "Hold",
-   "secs": 20,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Press the hands into the floor and lift the chest and thighs.",
-    "Roll the shoulders down the back.",
-    "Look slightly forward."
-   ],
-   "feel": "Front of the belly and chest.",
-   "easy": "Use a cobra instead.",
-   "avoid": "Do not crunch the neck or low back.",
-   "source": null,
-   "pose": "catcow",
-   "level": 2,
-   "muscles": [
-    "abs",
-    "chest"
    ]
   },
   "oblique_reach": {
@@ -2962,8 +2675,8 @@
    ]
   },
   "oblique_ramp": {
-   "name": "Reach through side lunge",
-   "target": "Obliques and lats",
+   "name": "Kneeling side reach",
+   "target": "Side of trunk and lats",
    "kind": "Hold",
    "secs": 30,
    "sides": [
@@ -2971,9 +2684,9 @@
     "Right"
    ],
    "cues": [
-    "Kneel with one leg out to the side.",
-    "Reach the arm on the bent-knee side overhead.",
-    "Lean toward the straight leg."
+    "Kneel upright with the hips over the knees.",
+    "Reach one arm overhead and lean to the opposite side.",
+    "Keep both knees on the floor and the chest open."
    ],
    "feel": "Side of the trunk.",
    "easy": "Lean less.",
@@ -3010,77 +2723,6 @@
     "abs"
    ]
   },
-  "lb_double_knee": {
-   "name": "Double knee to chest",
-   "target": "Lower back",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Lie on your back and hug both knees.",
-    "Pull them gently toward the chest.",
-    "Keep the head down."
-   ],
-   "feel": "Low back.",
-   "easy": "Hold behind the thighs.",
-   "avoid": "Do not pull into pain.",
-   "source": null,
-   "pose": "knee",
-   "level": 0,
-   "muscles": [
-    "lower_back",
-    "glutes"
-   ]
-  },
-  "lb_childs": {
-   "name": "Child’s pose",
-   "target": "Lower back and lats",
-   "kind": "Hold",
-   "secs": 40,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Kneel and sit the hips toward the heels.",
-    "Reach the arms forward.",
-    "Rest the forehead on the floor."
-   ],
-   "feel": "Low back and sides of the back.",
-   "easy": "Place a pillow between the heels and hips.",
-   "avoid": "Do not sit into knee pain.",
-   "source": null,
-   "pose": "child",
-   "level": 0,
-   "muscles": [
-    "lower_back",
-    "back"
-   ]
-  },
-  "lb_rock": {
-   "name": "Knees-to-chest rock",
-   "target": "Lower back",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Hug both knees to the chest.",
-    "Rock gently side to side.",
-    "Keep the movement small."
-   ],
-   "feel": "Low back.",
-   "easy": "Rock less.",
-   "avoid": "Do not roll onto the neck.",
-   "source": null,
-   "pose": "knee",
-   "level": 0,
-   "muscles": [
-    "lower_back"
-   ]
-  },
   "lb_sup_twist": {
    "name": "Supine twist, straight leg",
    "target": "Lower back and hips",
@@ -3105,30 +2747,6 @@
     "lower_back",
     "glutes",
     "obliques"
-   ]
-  },
-  "lb_sphinx_press": {
-   "name": "Prone press-up",
-   "target": "Lower back",
-   "kind": "Dynamic",
-   "secs": 30,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Lie face down with the hands under the shoulders.",
-    "Press the chest up in a small range.",
-    "Lower with control."
-   ],
-   "feel": "Low back and belly.",
-   "easy": "Press less.",
-   "avoid": "Do not feel sharp pain in the back.",
-   "source": null,
-   "pose": "catcow",
-   "level": 1,
-   "muscles": [
-    "lower_back",
-    "abs"
    ]
   },
   "back_thoracic_ext": {
@@ -3350,7 +2968,7 @@
    ]
   },
   "glute_hug_knee_ankle": {
-   "name": "Knee and ankle hug",
+   "name": "Ankle-and-knee hold, lying down",
    "target": "Glutes and outer hip",
    "kind": "Hold",
    "secs": 30,
@@ -3396,30 +3014,6 @@
    "muscles": [
     "glutes",
     "obliques"
-   ]
-  },
-  "glute_bridge_hold": {
-   "name": "Glute bridge hold",
-   "target": "Glutes and hip flexors",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Lie on your back with the knees bent.",
-    "Lift the hips and squeeze the glutes.",
-    "Keep the ribs down."
-   ],
-   "feel": "Front of the hips and glutes working.",
-   "easy": "Lift lower.",
-   "avoid": "Do not arch the low back.",
-   "source": null,
-   "pose": "knee",
-   "level": 1,
-   "muscles": [
-    "glutes",
-    "quads"
    ]
   },
   "glute_90_lean": {
@@ -3571,55 +3165,6 @@
     "quads"
    ]
   },
-  "glute_deep_squat_pry": {
-   "name": "Deep squat pry",
-   "target": "Hips and ankles",
-   "kind": "Hold",
-   "secs": 30,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Sink into a deep squat with the feet turned out.",
-    "Press the elbows against the knees.",
-    "Shift gently from side to side."
-   ],
-   "feel": "Hips and inner thighs.",
-   "easy": "Hold a post.",
-   "avoid": "Do not let the knees cave inward.",
-   "source": null,
-   "pose": "deep_ankle",
-   "level": 2,
-   "muscles": [
-    "glutes",
-    "adductors",
-    "calves"
-   ]
-  },
-  "glute_side_lying_clam": {
-   "name": "Clam opener",
-   "target": "Hip rotators",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Left",
-    "Right"
-   ],
-   "cues": [
-    "Lie on your side with the knees bent.",
-    "Open the top knee while the feet stay together.",
-    "Lower with control."
-   ],
-   "feel": "Outer hip.",
-   "easy": "Open less.",
-   "avoid": "Do not roll the hips back.",
-   "source": null,
-   "pose": "open",
-   "level": 0,
-   "muscles": [
-    "glutes"
-   ]
-  },
   "ankle_alphabet": {
    "name": "Ankle alphabet",
    "target": "Ankles",
@@ -3668,52 +3213,6 @@
     "calves"
    ]
   },
-  "ankle_tib_raise": {
-   "name": "Toe lifts",
-   "target": "Front of shin",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Stand with the heels on the floor.",
-    "Lift the toes as high as you can.",
-    "Lower slowly."
-   ],
-   "feel": "Front of the shins.",
-   "easy": "Hold a wall.",
-   "avoid": "Do not lean back.",
-   "source": null,
-   "pose": "ankle",
-   "level": 0,
-   "muscles": [
-    "calves"
-   ]
-  },
-  "ankle_heel_walk": {
-   "name": "Heel walk",
-   "target": "Front of shin",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Stand tall.",
-    "Walk on the heels with the toes up.",
-    "Take short steps."
-   ],
-   "feel": "Front of the shins.",
-   "easy": "Hold a wall.",
-   "avoid": "Do not lean back.",
-   "source": null,
-   "pose": "march",
-   "level": 1,
-   "muscles": [
-    "calves"
-   ]
-  },
   "ankle_plantar": {
    "name": "Toe-flexed plantar stretch",
    "target": "Foot arch",
@@ -3738,9 +3237,378 @@
     "calves"
    ]
   },
-  "ankle_roll_ball": {
-   "name": "Foot ball roll",
-   "target": "Foot arch",
+  "fold_clasp": {
+   "name": "Standing fold with clasped hands",
+   "target": "Hamstrings and chest",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Stand with the feet hip width apart and clasp the hands behind the back.",
+    "Hinge forward and let the hands float overhead.",
+    "Soften the knees and relax the neck."
+   ],
+   "feel": "Back of the legs and the front of the shoulders.",
+   "easy": "Hold a strap between the hands.",
+   "avoid": "Do not lock the knees or round the back hard.",
+   "source": null,
+   "pose": "hinge",
+   "level": 1,
+   "muscles": [
+    "hamstrings",
+    "chest",
+    "shoulders"
+   ]
+  },
+  "levator": {
+   "name": "Neck diagonal tilt",
+   "target": "Side and back of neck",
+   "kind": "Hold",
+   "secs": 20,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Sit tall and turn the nose toward one armpit.",
+    "Rest one hand lightly on the back of the head.",
+    "Let the weight of the hand ease the head down."
+   ],
+   "feel": "Back and side of the neck.",
+   "easy": "Use the head weight only.",
+   "avoid": "Do not pull with the hand or shrug.",
+   "source": null,
+   "pose": "neck",
+   "level": 0,
+   "muscles": [
+    "traps"
+   ]
+  },
+  "neck_diag": {
+   "name": "Neck forward tilt with shoulder drop",
+   "target": "Neck and top of shoulder",
+   "kind": "Hold",
+   "secs": 20,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Sit tall with one hand holding the seat.",
+    "Tilt the head forward and slightly away from the hand.",
+    "Let the opposite shoulder drop."
+   ],
+   "feel": "Side and back of the neck.",
+   "easy": "Tilt less.",
+   "avoid": "Do not jerk the head or press the shoulder up.",
+   "source": null,
+   "pose": "neck",
+   "level": 1,
+   "muscles": [
+    "traps",
+    "shoulders"
+   ]
+  },
+  "eagle": {
+   "name": "Eagle arms",
+   "target": "Upper back and rear shoulder",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Cross one elbow over the other and wrap the forearms.",
+    "Lift the elbows to chest height.",
+    "Reach the fingers up and spread the shoulder blades."
+   ],
+   "feel": "Between the shoulder blades and the back of the shoulder.",
+   "easy": "Hug yourself with the arms instead.",
+   "avoid": "Do not shrug the shoulders.",
+   "source": null,
+   "pose": "shoulder",
+   "level": 1,
+   "muscles": [
+    "rear_delts",
+    "back",
+    "shoulders"
+   ]
+  },
+  "cow_arms": {
+   "name": "Cow-face arms with towel",
+   "target": "Triceps and shoulder",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Hold a towel in one hand over the shoulder.",
+    "Reach the other hand up the back and grip the towel.",
+    "Walk the hands closer slowly."
+   ],
+   "feel": "Back of the upper arm and the front of the shoulder.",
+   "easy": "Use a longer towel.",
+   "avoid": "Do not pull the towel with force.",
+   "source": null,
+   "pose": "triceps",
+   "level": 2,
+   "muscles": [
+    "triceps",
+    "shoulders",
+    "chest"
+   ]
+  },
+  "post_lat": {
+   "name": "Post lat stretch",
+   "target": "Lats and side torso",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Hold a post or door frame with one hand at shoulder height.",
+    "Sit the hips back and away.",
+    "Turn the chest slightly away from the hand."
+   ],
+   "feel": "Side of the back under the arm.",
+   "easy": "Stand closer to the post.",
+   "avoid": "Do not arch the low back.",
+   "source": null,
+   "pose": "child_side",
+   "level": 0,
+   "muscles": [
+    "back",
+    "obliques"
+   ]
+  },
+  "cross_seat_fold": {
+   "name": "Cross-legged forward fold",
+   "target": "Hips and lower back",
+   "kind": "Hold",
+   "secs": 40,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Sit cross-legged on a cushion.",
+    "Walk the hands forward with a long spine.",
+    "Switch the cross of the legs halfway."
+   ],
+   "feel": "Outer hips and the low back.",
+   "easy": "Sit higher on a cushion.",
+   "avoid": "Do not round the neck.",
+   "source": null,
+   "pose": "butterfly_hinge",
+   "level": 1,
+   "muscles": [
+    "glutes",
+    "lower_back"
+   ]
+  },
+  "lunge_strap": {
+   "name": "Half-kneeling hip flexor with strap",
+   "target": "Front of hip and thigh",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Kneel in a lunge with a strap around the back ankle.",
+    "Pull the heel toward the glute with the strap.",
+    "Tuck the tailbone and keep the ribs stacked."
+   ],
+   "feel": "Front of the back thigh and hip.",
+   "easy": "Use a pad under the knee and pull less.",
+   "avoid": "Do not arch the low back.",
+   "source": null,
+   "pose": "lunge",
+   "level": 1,
+   "muscles": [
+    "quads"
+   ]
+  },
+  "windshield": {
+   "name": "Knee windshield wipers",
+   "target": "Hips and lower back",
+   "kind": "Dynamic",
+   "secs": 40,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Lie on your back with the knees bent and feet wide.",
+    "Let both knees fall slowly to one side, then the other.",
+    "Keep the shoulders on the floor."
+   ],
+   "feel": "Hips and low back.",
+   "easy": "Move through a smaller range.",
+   "avoid": "Do not force the knees to the floor.",
+   "source": null,
+   "pose": "ninety_switch",
+   "level": 0,
+   "muscles": [
+    "glutes",
+    "adductors",
+    "lower_back"
+   ]
+  },
+  "wall_inner_press": {
+   "name": "Wall-assisted frog",
+   "target": "Inner thighs",
+   "kind": "Hold",
+   "secs": 40,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Stand beside a wall with the feet wide.",
+    "Lean the weight into the wall while sinking the hips.",
+    "Keep the knees tracking over the toes."
+   ],
+   "feel": "Inner thighs.",
+   "easy": "Stand closer to the wall.",
+   "avoid": "Do not let the knees collapse inward.",
+   "source": null,
+   "pose": "frog",
+   "level": 1,
+   "muscles": [
+    "adductors"
+   ]
+  },
+  "soleus_step": {
+   "name": "Step soleus drop",
+   "target": "Lower calf",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Stand with the ball of one foot on a step and the knee bent.",
+    "Lower the heel slowly.",
+    "Hold a rail for balance."
+   ],
+   "feel": "Lower calf above the heel.",
+   "easy": "Use a lower edge.",
+   "avoid": "Do not bounce.",
+   "source": null,
+   "pose": "soleus",
+   "level": 1,
+   "muscles": [
+    "calves"
+   ]
+  },
+  "ham_cross": {
+   "name": "Lying hamstring crossover",
+   "target": "Hamstring and outer hip",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Lie on your back and raise one leg with a strap.",
+    "Guide the leg across the body toward the opposite shoulder.",
+    "Keep the hips level."
+   ],
+   "feel": "Back and outer side of the thigh.",
+   "easy": "Bend the knee slightly.",
+   "avoid": "Do not let the hips roll up.",
+   "source": null,
+   "pose": "ham",
+   "level": 1,
+   "muscles": [
+    "hamstrings",
+    "glutes"
+   ]
+  },
+  "roll_down": {
+   "name": "Standing roll-down",
+   "target": "Spine and hamstrings",
+   "kind": "Dynamic",
+   "secs": 40,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Stand tall and nod the chin to the chest.",
+    "Roll down one vertebra at a time.",
+    "Roll back up slowly with soft knees."
+   ],
+   "feel": "Along the spine and the back of the legs.",
+   "easy": "Bend the knees more.",
+   "avoid": "Do not bounce at the bottom.",
+   "source": null,
+   "pose": "hinge",
+   "level": 0,
+   "muscles": [
+    "lower_back",
+    "hamstrings"
+   ]
+  },
+  "wide_twist": {
+   "name": "Wide-leg seated twist",
+   "target": "Obliques and inner thighs",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Sit with the legs wide.",
+    "Turn the chest toward one leg and place the hands on the floor.",
+    "Keep both sit bones down."
+   ],
+   "feel": "Side of the trunk and inner thigh.",
+   "easy": "Sit on a cushion.",
+   "avoid": "Do not twist from a rounded back.",
+   "source": null,
+   "pose": "twist",
+   "level": 1,
+   "muscles": [
+    "obliques",
+    "adductors"
+   ]
+  },
+  "towel_lat": {
+   "name": "Lying lat stretch with towel",
+   "target": "Lats",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Lie on your back with the knees bent.",
+    "Hold a towel overhead and reach the arms back toward the floor.",
+    "Keep the ribs down."
+   ],
+   "feel": "Sides of the back and the shoulders.",
+   "easy": "Hold the towel wider.",
+   "avoid": "Do not let the ribs flare.",
+   "source": null,
+   "pose": "child_side",
+   "level": 1,
+   "muscles": [
+    "back",
+    "shoulders"
+   ]
+  },
+  "hip_circles": {
+   "name": "Standing hip circles",
+   "target": "Hips",
    "kind": "Dynamic",
    "secs": 40,
    "sides": [
@@ -3748,66 +3616,238 @@
     "Right"
    ],
    "cues": [
-    "Stand or sit with a small ball under the foot.",
-    "Roll slowly from heel to toe.",
-    "Pause on tight spots."
+    "Stand holding a wall.",
+    "Lift one knee and draw a slow circle with it.",
+    "Switch directions halfway."
    ],
-   "feel": "Arch of the foot.",
-   "easy": "Use a softer ball.",
-   "avoid": "Do not roll over bruised areas.",
+   "feel": "Hips.",
+   "easy": "Use a smaller circle.",
+   "avoid": "Do not lean away from the wall.",
    "source": null,
-   "pose": "ankle",
+   "pose": "swing",
    "level": 0,
    "muscles": [
-    "calves"
-   ]
-  },
-  "ankle_squat_rock": {
-   "name": "Squat rock",
-   "target": "Ankles",
-   "kind": "Dynamic",
-   "secs": 40,
-   "sides": [
-    "Both"
-   ],
-   "cues": [
-    "Sink into a deep squat.",
-    "Rock the knees forward over the toes.",
-    "Keep the heels down."
-   ],
-   "feel": "Ankles.",
-   "easy": "Hold a post.",
-   "avoid": "Do not lift the heels.",
-   "source": null,
-   "pose": "deep_ankle",
-   "level": 2,
-   "muscles": [
-    "calves",
+    "glutes",
     "adductors"
    ]
   },
-  "ankle_down_dog_pedal": {
-   "name": "Pedal down-dog hold",
-   "target": "Calves and ankles",
+  "swing_side": {
+   "name": "Side leg swings",
+   "target": "Inner and outer thigh",
+   "kind": "Dynamic",
+   "secs": 40,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Stand holding a wall with the side to it.",
+    "Swing the outer leg across the body and out to the side.",
+    "Keep the torso upright."
+   ],
+   "feel": "Inner and outer thigh.",
+   "easy": "Swing lower.",
+   "avoid": "Do not swing with force.",
+   "source": null,
+   "pose": "swing",
+   "level": 0,
+   "muscles": [
+    "adductors",
+    "glutes"
+   ]
+  },
+  "swing_front": {
+   "name": "Front leg swings",
+   "target": "Hamstrings and hip flexors",
+   "kind": "Dynamic",
+   "secs": 40,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Stand holding a wall facing it.",
+    "Swing one leg forward and back in a smooth arc.",
+    "Keep the standing knee soft."
+   ],
+   "feel": "Back of the thigh and front of the hip.",
+   "easy": "Swing lower.",
+   "avoid": "Do not arch the back at the top.",
+   "source": null,
+   "pose": "swing",
+   "level": 0,
+   "muscles": [
+    "hamstrings",
+    "quads"
+   ]
+  },
+  "knee_hug_walk": {
+   "name": "Walking knee hugs",
+   "target": "Glutes and hamstrings",
    "kind": "Dynamic",
    "secs": 40,
    "sides": [
     "Both"
    ],
    "cues": [
-    "Start in a downward dog.",
-    "Bend one knee and press the other heel down.",
-    "Alternate sides."
+    "Stand tall and step forward.",
+    "Pull one knee to the chest with both hands.",
+    "Step through and repeat on the other side."
    ],
-   "feel": "Calves.",
-   "easy": "Bend both knees slightly.",
-   "avoid": "Do not force the heels down.",
+   "feel": "Glutes and the back of the thigh.",
+   "easy": "Hold the shin instead of the knee.",
+   "avoid": "Do not lean back.",
    "source": null,
-   "pose": "dog_pedal",
+   "pose": "march",
+   "level": 0,
+   "muscles": [
+    "glutes",
+    "hamstrings"
+   ]
+  },
+  "cossack_shift": {
+   "name": "Side-to-side Cossack shifts",
+   "target": "Inner thighs and ankles",
+   "kind": "Dynamic",
+   "secs": 40,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Stand with the feet wide.",
+    "Shift the weight to one side into a deep lunge.",
+    "Return through the middle and shift to the other side."
+   ],
+   "feel": "Inner thigh on the straight leg.",
+   "easy": "Hold a chair or post.",
+   "avoid": "Do not let the heel of the bent leg lift.",
+   "source": null,
+   "pose": "cossack",
    "level": 2,
    "muscles": [
-    "calves",
-    "hamstrings"
+    "adductors",
+    "calves"
+   ]
+  },
+  "bench_lat": {
+   "name": "Bench lat stretch",
+   "target": "Lats and shoulders",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Kneel facing a bench and place the forearms on it.",
+    "Sit the hips back toward the heels.",
+    "Let the chest drop between the arms."
+   ],
+   "feel": "Sides of the back and the shoulders.",
+   "easy": "Use a higher surface.",
+   "avoid": "Do not collapse the low back.",
+   "source": null,
+   "pose": "child_side",
+   "level": 1,
+   "muscles": [
+    "back",
+    "shoulders"
+   ]
+  },
+  "torso_rotate": {
+   "name": "Standing torso rotations",
+   "target": "Trunk and mid-back",
+   "kind": "Dynamic",
+   "secs": 40,
+   "sides": [
+    "Both"
+   ],
+   "cues": [
+    "Stand with the feet hip width apart.",
+    "Rotate the trunk and arms gently to one side, then the other.",
+    "Keep the hips facing forward."
+   ],
+   "feel": "Trunk and mid-back.",
+   "easy": "Rotate less.",
+   "avoid": "Do not swing the arms hard.",
+   "source": null,
+   "pose": "step",
+   "level": 0,
+   "muscles": [
+    "obliques",
+    "lower_back",
+    "back"
+   ]
+  },
+  "wall_figure4": {
+   "name": "Wall figure-four",
+   "target": "Glutes",
+   "kind": "Hold",
+   "secs": 40,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Lie on your back with the feet on a wall.",
+    "Cross one ankle over the opposite knee.",
+    "Slide the foot down the wall until you feel the stretch."
+   ],
+   "feel": "Outer hip and glute.",
+   "easy": "Move the foot higher up the wall.",
+   "avoid": "Do not force the knee.",
+   "source": null,
+   "pose": "figure",
+   "level": 1,
+   "muscles": [
+    "glutes"
+   ]
+  },
+  "stand_figure4": {
+   "name": "Standing figure-four",
+   "target": "Glutes",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Stand holding a wall and cross one ankle over the opposite knee.",
+    "Sit the hips back as if sitting in a chair.",
+    "Keep the chest tall."
+   ],
+   "feel": "Outer hip and glute of the crossed leg.",
+   "easy": "Hold a sturdier support or use a chair.",
+   "avoid": "Do not let the standing knee cave in.",
+   "source": null,
+   "pose": "figure",
+   "level": 1,
+   "muscles": [
+    "glutes"
+   ]
+  },
+  "wrist_fist": {
+   "name": "Fist wrist flexion stretch",
+   "target": "Forearm extensors",
+   "kind": "Hold",
+   "secs": 30,
+   "sides": [
+    "Left",
+    "Right"
+   ],
+   "cues": [
+    "Extend one arm with the fingers curled into a loose fist.",
+    "Press the back of the hand gently down with the other hand.",
+    "Keep the elbow straight."
+   ],
+   "feel": "Top of the forearm.",
+   "easy": "Press lightly.",
+   "avoid": "Do not push the wrist into sharp pain.",
+   "source": null,
+   "pose": "wristback",
+   "level": 1,
+   "muscles": [
+    "forearms"
    ]
   }
  },
@@ -3834,10 +3874,7 @@
      "quad",
      "figure",
      "butterfly",
-     "stand_quad",
-     "flexor_stand",
-     "lunge_pulse",
-     "edge_flexor"
+     "stand_quad"
     ],
     [
      "lunge_reach",
@@ -3847,7 +3884,8 @@
      "prone_quad",
      "lunge_twist",
      "lunge_side",
-     "lunge_sweep"
+     "lunge_sweep",
+     "lunge_strap"
     ],
     [
      "high_lunge",
@@ -3855,7 +3893,6 @@
      "quad",
      "halfsplit",
      "wall_quad",
-     "kneel_lean",
      "low_lunge"
     ],
     [
@@ -3893,7 +3930,8 @@
      "ham_chair",
      "calf_wall",
      "calf_bent_wall",
-     "calf_seated_strap"
+     "calf_seated_strap",
+     "swing_front"
     ],
     [
      "halfsplit",
@@ -3905,7 +3943,10 @@
      "ham_scoop",
      "ham_sit_reach",
      "calf_step",
-     "ham_runner"
+     "ham_runner",
+     "ham_figure4",
+     "fold_clasp",
+     "ham_cross"
     ],
     [
      "seatedfold",
@@ -3913,7 +3954,6 @@
      "down_dog",
      "soleus",
      "ham_bridge_walk",
-     "ham_figure4",
      "ham_rdl_reach"
     ],
     [
@@ -3957,7 +3997,8 @@
      "forearm_prayer",
      "finger_spread",
      "forearm_wrist_circle",
-     "trap_shrug"
+     "trap_shrug",
+     "post_lat"
     ],
     [
      "shoulder",
@@ -3968,14 +4009,17 @@
      "chest_clasp",
      "chest_floor_t",
      "wall_slide",
-     "shoulder_sleeper",
      "shoulder_overhead",
      "tri_towel",
      "tri_lat",
      "bicep_table",
      "forearm_reverse",
      "forearm_kneel",
-     "trap_pull"
+     "trap_pull",
+     "eagle",
+     "towel_lat",
+     "bench_lat",
+     "wrist_fist"
     ],
     [
      "thread",
@@ -3986,7 +4030,8 @@
      "shoulder_ext",
      "shoulder_rotation",
      "shoulder_pass",
-     "bicep_floor"
+     "bicep_floor",
+     "cow_arms"
     ],
     [
      "down_dog",
@@ -4020,8 +4065,7 @@
      "figure",
      "ham",
      "adductor_wall",
-     "adductor_bound",
-     "adductor_reclined"
+     "swing_side"
     ],
     [
      "butterfly_hinge",
@@ -4031,18 +4075,17 @@
      "adductor_side_lunge",
      "adductor_seat",
      "adductor_lying_wide",
-     "adductor_gate"
+     "adductor_gate",
+     "wall_inner_press"
     ],
     [
      "frog",
      "straddle",
      "lateral",
      "ninety_hinge",
-     "adductor_rock",
-     "adductor_cossack_assist",
      "adductor_squat",
      "adductor_side_split_fold",
-     "adductor_slide"
+     "cossack_shift"
     ],
     [
      "pancake",
@@ -4075,19 +4118,18 @@
      "knee",
      "neck",
      "cobra",
-     "sphinx",
      "abs_standing_reach",
      "oblique_reach",
      "oblique_seated_side",
      "oblique_floor_twist",
      "oblique_chair_twist",
      "lb_pelvic_tilt",
-     "lb_double_knee",
-     "lb_childs",
-     "lb_rock",
      "back_cat",
      "trap_neck_look",
-     "trap_neck_flex"
+     "trap_neck_flex",
+     "levator",
+     "roll_down",
+     "torso_rotate"
     ],
     [
      "catcow",
@@ -4097,17 +4139,17 @@
      "abs_swiss_arch",
      "oblique_ramp",
      "lb_sup_twist",
-     "lb_sphinx_press",
      "back_thoracic_ext",
      "back_open_book",
-     "back_wall_hang"
+     "back_wall_hang",
+     "neck_diag",
+     "wide_twist"
     ],
     [
      "catcow",
      "thread",
      "child_side",
-     "twist",
-     "abs_updog"
+     "twist"
     ],
     [
      "catcow",
@@ -4143,7 +4185,9 @@
      "glute_supine_cross",
      "glute_cradle",
      "glute_walk_hip_open",
-     "glute_side_lying_clam"
+     "windshield",
+     "hip_circles",
+     "knee_hug_walk"
     ],
     [
      "ninety",
@@ -4152,9 +4196,11 @@
      "butterfly_hinge",
      "glute_hug_knee_ankle",
      "glute_seated_twist",
-     "glute_bridge_hold",
      "glute_90_lean",
-     "glute_psoas_glute"
+     "glute_psoas_glute",
+     "cross_seat_fold",
+     "wall_figure4",
+     "stand_figure4"
     ],
     [
      "ninety_hinge",
@@ -4163,8 +4209,7 @@
      "lunge_reach",
      "glute_pigeon",
      "glute_90_rotate",
-     "glute_lizard",
-     "glute_deep_squat_pry"
+     "glute_lizard"
     ],
     [
      "ninety_switch",
@@ -4197,9 +4242,7 @@
      "ankle",
      "ham",
      "ankle_alphabet",
-     "ankle_tib_raise",
-     "ankle_plantar",
-     "ankle_roll_ball"
+     "ankle_plantar"
     ],
     [
      "calf",
@@ -4207,15 +4250,13 @@
      "ankle",
      "halfsplit",
      "ankle_wall_knee",
-     "ankle_heel_walk"
+     "soleus_step"
     ],
     [
      "dog_pedal",
      "soleus",
      "down_dog",
-     "ankle",
-     "ankle_squat_rock",
-     "ankle_down_dog_pedal"
+     "ankle"
     ],
     [
      "deep_ankle",

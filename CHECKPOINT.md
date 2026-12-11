@@ -6,7 +6,7 @@ Owner said: auto-approve the plan, run the reviewer and fix, stop only when inpu
 Done when (SPEC_V3):
 - Muscle group and subgroup per lift: met (seed test)
 - 250 to 300 lifts, face_pull, preacher_curl, 8+ gym / 4+ home per group: met (253)
-- 150+ stretches with muscles: met (152, seed tests)
+- 150+ stretches with muscles: met (153, seed tests, reviewer fixes applied)
 - Lift screen chips and core finisher: met (component tests)
 - Start load steps 5, typeable, bar note: met (component tests)
 - In-session Swap: met (component + e2e)
@@ -17,7 +17,7 @@ Done when (SPEC_V3):
 - Compaction after 12 months: unmet (13o)
 - check and e2e pass, axe per preset: unverified (13p)
 
-This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (152, no new poses). Check 1403 tests pass.
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). Check 1405 tests pass.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
 - picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
 - LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
