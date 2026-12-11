@@ -49,6 +49,8 @@ export const repos = {
   liftSets: tableRepo('liftSets'),
   weekPlans: tableRepo('weekPlans'),
   checkIns: tableRepo('checkIns'),
+  injuries: tableRepo('injuries'),
+  liftSummaries: tableRepo('liftSummaries'),
 };
 
 export async function getSettings(): Promise<SettingsRow> {

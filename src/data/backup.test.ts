@@ -1,4 +1,5 @@
-import { db } from './db';
+import Dexie from 'dexie';
+import { RangeworkDB, db } from './db';
 import {
   applyImport,
   exportBackup,
@@ -121,6 +122,20 @@ async function seedOneRowEverywhere() {
     pinned: [],
     blocked: [],
   });
+  await repos.injuries.put({
+    id: 'lift:bench_press',
+    kind: 'lift',
+    itemId: 'bench_press',
+    flaggedOn: '2026-12-08',
+    reviewOn: '2026-12-22',
+  });
+  await repos.liftSummaries.put({
+    id: 'ls1:bench_press',
+    sessionId: 'ls1',
+    exerciseId: 'bench_press',
+    date: '2025-01-08',
+    sets: [{ kind: 'working', reps: 8, loadKg: 60 }],
+  });
   await repos.checkIns.put({
     id: 'c1',
     date: '2026-12-08',
@@ -130,6 +145,52 @@ async function seedOneRowEverywhere() {
 }
 
 beforeEach(clearAll);
+
+describe('schema version 2', () => {
+  it('reads a version 1 file by adding empty injuries and summaries', async () => {
+    await seedOneRowEverywhere();
+    const exported = JSON.parse(JSON.stringify(await exportBackup())) as {
+      schemaVersion: number;
+      data: Record<string, unknown>;
+    };
+    delete exported.data.injuries;
+    delete exported.data.liftSummaries;
+    exported.schemaVersion = 1;
+
+    const parsed = parseBackup(exported);
+    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.data.injuries).toEqual([]);
+    expect(parsed.data.liftSummaries).toEqual([]);
+    expect(parsed.data.profile).toHaveLength(1);
+
+    await clearAll();
+    await applyImport(parsed, 'replace');
+    expect(await db.profile.count()).toBe(1);
+    expect(await db.injuries.count()).toBe(0);
+  });
+
+  it('upgrades a version 1 database in place and keeps its rows', async () => {
+    const name = 'rangework-upgrade-test';
+    const v1 = new Dexie(name);
+    v1.version(1).stores({
+      profile: 'id', settings: 'id', meta: 'id', stretchExercises: 'id', stretchRoutines: 'region',
+      stretchSessions: 'id, date, region', stretchFeedback: 'id, week, region', strengthExercises: 'id',
+      exerciseState: 'exerciseId', liftSessions: 'id, date, status', liftSets: 'id, sessionId, exerciseId',
+      weekPlans: 'weekStart', checkIns: 'id, date',
+    });
+    await v1.table('checkIns').put({ id: 'c1', date: '2026-12-08', bands: [1, 1, 1, 1, 1, 1, 1], measurements: { unit: 'in' } });
+    v1.close();
+
+    const upgraded = new RangeworkDB(name);
+    await upgraded.open();
+    expect(await upgraded.checkIns.count()).toBe(1);
+    expect(await upgraded.injuries.count()).toBe(0);
+    await upgraded.liftSummaries.put({ id: 'a:b', sessionId: 'a', exerciseId: 'b', date: '2025-01-01', sets: [] });
+    expect(await upgraded.liftSummaries.count()).toBe(1);
+    upgraded.close();
+    await Dexie.delete(name);
+  });
+});
 
 describe('backup round trip', () => {
   it('exports every table and imports it back unchanged', async () => {

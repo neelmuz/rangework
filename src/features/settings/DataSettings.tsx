@@ -34,6 +34,8 @@ const TABLE_LABELS: Record<string, string> = {
   liftSets: 'logged sets',
   weekPlans: 'week plans',
   checkIns: 'check-ins',
+  injuries: 'injury flags',
+  liftSummaries: 'older lift summaries',
 };
 
 const RESET_WORD = 'reset';

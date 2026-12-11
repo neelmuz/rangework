@@ -3,8 +3,10 @@ import { mark, recordOp } from '../lib/diag';
 import type {
   CheckIn,
   ExerciseState,
+  Injury,
   LiftSession,
   LiftSet,
+  LiftSummary,
   Meta,
   Profile,
   SettingsRow,
@@ -30,6 +32,8 @@ export class RangeworkDB extends Dexie {
   liftSets!: EntityTable<LiftSet, 'id'>;
   weekPlans!: EntityTable<WeekPlan, 'weekStart'>;
   checkIns!: EntityTable<CheckIn, 'id'>;
+  injuries!: EntityTable<Injury, 'id'>;
+  liftSummaries!: EntityTable<LiftSummary, 'id'>;
 
   constructor(name = 'rangework') {
     super(name);
@@ -47,6 +51,11 @@ export class RangeworkDB extends Dexie {
       liftSets: 'id, sessionId, exerciseId',
       weekPlans: 'weekStart',
       checkIns: 'id, date',
+    });
+    // Version 2 only adds tables, so no upgrade step is needed.
+    this.version(2).stores({
+      injuries: 'id, kind',
+      liftSummaries: 'id, exerciseId, date',
     });
   }
 }

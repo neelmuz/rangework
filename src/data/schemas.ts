@@ -5,7 +5,8 @@ import { LEGACY_ACCENTS } from '../styles/presets';
 import { BAR_KINDS, DEFAULT_PROGRAM } from '../config/program';
 import { DEFAULT_INCREMENTS, INCREMENT_CLASSES, KG_PER_LB } from '../domain/units';
 
-export const SCHEMA_VERSION = 1;
+/** 2 adds the injuries and liftSummaries tables. Version 1 files still import. */
+export const SCHEMA_VERSION = 2;
 export const APP_ID = 'Rangework';
 
 const isoDate = z.string().refine(isISODate, 'expected a real date as YYYY-MM-DD');
@@ -330,6 +331,39 @@ export const checkInSchema = z.object({
   }),
 });
 
+/** An exercise or stretch the user cannot do. It lasts until cleared. */
+export const injurySchema = z.object({
+  /** "lift:<id>" or "stretch:<id>", so one item has one flag. */
+  id: z.string().regex(/^(lift|stretch):.+$/),
+  kind: z.enum(['lift', 'stretch']),
+  itemId: z.string().min(1),
+  flaggedOn: isoDate,
+  /** When to ask how it feels. Missing means no check-in. */
+  reviewOn: isoDate.optional(),
+  note: text(300).optional(),
+});
+
+/**
+ * The counted sets of one exercise in one session, kept after the per-set rows are removed.
+ * Only working and failure sets that were done are kept, with the fields that records, e1RM and
+ * charts read, so those results are the same before and after.
+ */
+export const liftSummarySchema = z.object({
+  /** "<sessionId>:<exerciseId>". */
+  id: z.string().min(1),
+  sessionId: z.string().min(1),
+  exerciseId: z.string().min(1),
+  /** The session date. */
+  date: isoDate,
+  sets: z.array(
+    z.object({
+      kind: z.enum(['working', 'failure']),
+      reps: z.number().int().min(0),
+      loadKg: z.number().min(0),
+    }),
+  ),
+});
+
 /** One entry per Dexie table. The key is the table name used in the backup file. */
 export const TABLE_SCHEMAS = {
   profile: profileSchema,
@@ -345,6 +379,8 @@ export const TABLE_SCHEMAS = {
   liftSets: liftSetSchema,
   weekPlans: weekPlanSchema,
   checkIns: checkInSchema,
+  injuries: injurySchema,
+  liftSummaries: liftSummarySchema,
 } as const;
 
 export type TableName = keyof typeof TABLE_SCHEMAS;
@@ -364,6 +400,8 @@ export type SessionPlan = z.infer<typeof sessionPlanSchema>;
 export type LiftSet = z.infer<typeof liftSetSchema>;
 export type WeekPlan = z.infer<typeof weekPlanSchema>;
 export type CheckIn = z.infer<typeof checkInSchema>;
+export type Injury = z.infer<typeof injurySchema>;
+export type LiftSummary = z.infer<typeof liftSummarySchema>;
 
 export type BackupData = { [K in TableName]: z.infer<(typeof TABLE_SCHEMAS)[K]>[] };
 
