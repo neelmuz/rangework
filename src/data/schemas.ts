@@ -114,7 +114,7 @@ export const settingsSchema = z.object({
   theme: z.enum(['system', 'light', 'dark']),
   // Older rows hold the retired ids green, teal, rust and slate. They map to the nearest preset.
   accent: z
-    .preprocess((v) => (typeof v === 'string' ? (LEGACY_ACCENTS[v] ?? v) : v), z.enum(ACCENTS))
+    .preprocess((v) => (typeof v === 'string' ? (Object.hasOwn(LEGACY_ACCENTS, v) ? LEGACY_ACCENTS[v] : v) : v), z.enum(ACCENTS))
     .default('sage'),
   textSize: z.enum(['small', 'default', 'large']).default('default'),
   units: weightUnit,

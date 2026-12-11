@@ -5,8 +5,8 @@ import { PRESETS, PRESET_IDS, type PresetTokens } from './presets';
 
 // Surfaces shared by every preset. They match tokens.css.
 const SURFACES = {
-  light: { ink: '#20362b', paper: '#f5f6f0', card: '#ffffff' },
-  dark: { ink: '#e8efe6', paper: '#121a15', card: '#1a251e' },
+  light: { ink: '#20362b', muted: '#55665a', paper: '#f5f6f0', card: '#ffffff' },
+  dark: { ink: '#e8efe6', muted: '#a9b8ac', paper: '#121a15', card: '#1a251e' },
 } as const;
 
 const rgb = (hex: string): [number, number, number] => [
@@ -15,7 +15,6 @@ const rgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(5, 7), 16) / 255,
 ];
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const toSrgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
 
 function luminance(hex: string): number {
   const [r, g, b] = rgb(hex).map(toLinear);
@@ -46,7 +45,7 @@ function simulated(hex: string, kind: keyof typeof SIM | 'none'): [number, numbe
   if (kind === 'none') return lab(lin);
   const m = SIM[kind];
   const out = m.map((row) => Math.min(1, Math.max(0, row[0]! * lin[0]! + row[1]! * lin[1]! + row[2]! * lin[2]!)));
-  return lab(out.map((c) => toLinear(toSrgb(c))));
+  return lab(out);
 }
 function deltaE(a: string, b: string, kind: keyof typeof SIM | 'none'): number {
   const [l1, a1, b1] = simulated(a, kind);
@@ -66,6 +65,11 @@ describe.each(PRESET_IDS)('preset %s', (id) => {
       expect(contrast(t.green, s.paper)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.green, s.card)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(s.ink, t.lime)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('keeps muted text readable at 4.5:1 on the paper and card', () => {
+      expect(contrast(s.muted, s.paper)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(s.muted, s.card)).toBeGreaterThanOrEqual(4.5);
     });
 
     it('draws lift and stretch at 3:1 against the card', () => {
@@ -93,6 +97,15 @@ describe('tokens.css', () => {
     expect(at, `selector ${selector}`).toBeGreaterThan(-1);
     return css.slice(at, css.indexOf('}', at));
   }
+
+  it('holds the shared surfaces used by the contrast checks', () => {
+    for (const [theme, s] of Object.entries(SURFACES)) {
+      const body = theme === 'light' ? block(':root') : block(":root[data-theme='dark']");
+      for (const [name, value] of Object.entries(s)) {
+        expect(body, `${theme} --${name}`).toContain(`--${name}: ${value};`);
+      }
+    }
+  });
 
   it.each(PRESET_IDS)('matches presets.ts for %s', (id) => {
     const selectors = {
