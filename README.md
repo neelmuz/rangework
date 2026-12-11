@@ -1,4 +1,4 @@
-# Rangework
+# NMJAMSFit
 
 Flexibility and strength training that works offline. Rebuilt from Kick Range 1.2.0. All data stays on your device. There is no account and no server.
 

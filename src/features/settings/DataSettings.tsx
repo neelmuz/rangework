@@ -138,7 +138,7 @@ export function DataSettings() {
 
       <Section title="Import">
         <p className={layout.hint}>
-          Choose a Rangework backup or a Kick Range 1.2 backup. You see what is inside
+          Choose an NMJAMSFit backup or a Kick Range 1.2 backup. You see what is inside
           before anything changes.
         </p>
         <label htmlFor={fileId} className={layout.fieldLabel}>
@@ -198,7 +198,7 @@ export function DataSettings() {
         <p>
           {isLegacy
             ? 'This is a Kick Range 1.2 backup. Only stretch routines, custom stretches and ratings are imported. Your lift log and profile stay as they are.'
-            : 'This is a Rangework backup.'}
+            : 'This is an NMJAMSFit backup.'}
         </p>
         <ul className={layout.list}>
           {preview.length === 0 ? <li>The file has no rows.</li> : null}

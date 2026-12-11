@@ -1,6 +1,6 @@
 # Project rules
 
-Working name: **Rangework** (set once in `src/config/app.ts`; the owner may rename it). This is a rebuild of the owner's Kick Range 1.2.0 flexibility app, now with a strength training track. One user, on a phone, often offline at the gym.
+App name: **NMJAMSFit** (display name, set in `src/config/app.ts`, `vite.config.ts` and `index.html`). The database name, backup file ID and repo are still `rangework` on purpose, so data and backups keep working. This is a rebuild of the owner's Kick Range 1.2.0 flexibility app, now with a strength training track. One user, on a phone, often offline at the gym.
 
 ## Read before any work
 

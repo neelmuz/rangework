@@ -2,8 +2,8 @@ import { DEFAULT_INCREMENTS, type Increments } from '../domain/units';
 import type { PresetId } from '../styles/presets';
 import { DEFAULT_PROGRAM, type BarKind, type ProgramConfig } from './program';
 
-export const APP_NAME = 'Rangework';
-export const APP_SHORT_NAME = 'Rangework';
+export const APP_NAME = 'NMJAMSFit';
+export const APP_SHORT_NAME = 'NMJAMSFit';
 
 export type ThemeSetting = 'system' | 'light' | 'dark';
 export { PRESET_IDS as ACCENTS } from '../styles/presets';

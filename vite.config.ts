@@ -15,8 +15,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,json,webmanifest}'],
       },
       manifest: {
-        name: 'Rangework',
-        short_name: 'Rangework',
+        name: 'NMJAMSFit',
+        short_name: 'NMJAMSFit',
         description: 'Flexibility and strength training that works offline.',
         display: 'standalone',
         start_url: '.',
