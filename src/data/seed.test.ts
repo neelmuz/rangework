@@ -68,6 +68,18 @@ describe('seeds', () => {
   });
 });
 
+describe('lift how-to text', () => {
+  it('gives every lift at least two short cues', () => {
+    for (const e of STRENGTH_EXERCISES) {
+      expect(e.cues.length, e.id).toBeGreaterThanOrEqual(2);
+      for (const c of e.cues) {
+        expect(c.length, `${e.id}: ${c}`).toBeLessThanOrEqual(130);
+        expect(c, e.id).not.toMatch(/[—–]/);
+      }
+    }
+  });
+});
+
 describe('stretch library coverage', () => {
   it('has 150 or more stretches, each with muscle groups', () => {
     const all = seedStretches();

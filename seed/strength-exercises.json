@@ -413,7 +413,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Lie on the bench with a dumbbell in each hand over your chest.",
+        "Lower until your elbows are just below the bench, then press up."
+      ],
       "homeAlternatives": []
     },
     {
@@ -428,7 +431,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Lie on the floor with your knees bent and a dumbbell in each hand.",
+        "Lower until your upper arms touch the floor, pause, then press up."
+      ],
       "homeAlternatives": []
     },
     {
@@ -443,7 +449,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Hold the dumbbells at shoulder height with your ribs down.",
+        "Press straight up until your arms are long, then lower with control."
+      ],
       "homeAlternatives": []
     },
     {
@@ -458,7 +467,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": [],
+      "cues": [
+        "Start in a push-up position with your hips high, so your body makes an upside-down V.",
+        "Bend your elbows to lower the top of your head toward the floor, then press back up."
+      ],
       "homeAlternatives": []
     },
     {
@@ -473,7 +485,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Anchor the band above you and keep your elbows at your sides.",
+        "Press the band down until your arms are straight, then let it rise slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -488,7 +503,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Hold one dumbbell overhead with both hands and keep your elbows pointing forward.",
+        "Lower it behind your head, then straighten your arms."
+      ],
       "homeAlternatives": []
     },
     {
@@ -503,7 +521,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Stand on one end of the band and hold the other behind your head.",
+        "Keep your elbows close to your ears as you straighten your arms."
+      ],
       "homeAlternatives": []
     },
     {
@@ -518,7 +539,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Stand tall with a dumbbell in each hand at your sides.",
+        "Lift your shoulders straight up toward your ears, pause, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -533,7 +557,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Stand with a light dumbbell in each hand and a small bend in your elbows.",
+        "Raise your arms out to the side to shoulder height, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -548,7 +575,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Stand on the band and hold the ends at your sides.",
+        "Raise your arms out to the side to shoulder height without shrugging."
+      ],
       "homeAlternatives": []
     },
     {
@@ -581,7 +611,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Hold one dumbbell against your chest with both hands.",
+        "Sit down between your knees with your chest up, then stand."
+      ],
       "homeAlternatives": []
     },
     {
@@ -596,7 +629,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Rest your back foot on the bench and hold a dumbbell in each hand.",
+        "Lower straight down until your front thigh is level, then push through the front heel."
+      ],
       "homeAlternatives": []
     },
     {
@@ -611,7 +647,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Loop the band behind your knee and sit with your foot off the floor.",
+        "Straighten your knee against the band, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -626,7 +665,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Anchor the band behind your knees and lean back against its pull.",
+        "Sit down with your shins upright and your weight in your heels, then stand."
+      ],
       "homeAlternatives": []
     },
     {
@@ -641,7 +683,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Anchor the band low and loop it around your ankle.",
+        "Bend your knee to bring your heel toward your glute, then return slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -656,7 +701,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": [],
+      "cues": [
+        "Lie on your back with your heels on sliders and lift your hips.",
+        "Slide your heels out, then pull them back in while your hips stay up."
+      ],
       "homeAlternatives": []
     },
     {
@@ -671,7 +719,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Stand with a dumbbell in each hand and soft knees.",
+        "Push your hips back and slide the weights down your thighs, then stand tall."
+      ],
       "homeAlternatives": []
     },
     {
@@ -686,7 +737,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Stand over the kettlebell with your feet shoulder width apart.",
+        "Push your hips back, grip the handle, and stand up with a flat back."
+      ],
       "homeAlternatives": []
     },
     {
@@ -701,7 +755,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": [],
+      "cues": [
+        "Stand on one foot with a light hand on a wall for balance.",
+        "Rise onto your toes, pause at the top, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -716,7 +773,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Put the band around your thighs or ankles and bend your knees slightly.",
+        "Step to the side, keep tension on the band, and keep your toes forward."
+      ],
       "homeAlternatives": []
     },
     {
@@ -731,7 +791,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": [],
+      "cues": [
+        "Lie on your side with your hips stacked and your legs straight.",
+        "Lift your top leg up without rolling backward, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -746,7 +809,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "reps",
-      "cues": [],
+      "cues": [
+        "Lie on your side with your top leg resting on the bench and your elbow under your shoulder.",
+        "Lift your hips so your body is straight, hold, then lower."
+      ],
       "homeAlternatives": []
     },
     {
@@ -761,7 +827,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Anchor the band to the side and loop it around your inner ankle.",
+        "Pull your leg across in front of the other, then return slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -776,7 +845,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Put one hand and one knee on the bench and hold a dumbbell with the other hand.",
+        "Pull the dumbbell toward your hip, keep your back flat, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -791,7 +863,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Hinge forward with a dumbbell in each hand and your back flat.",
+        "Pull with your elbows out wide toward your upper back, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -806,7 +881,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Anchor the band at chest height and sit or stand facing it.",
+        "Pull your elbows back and squeeze your shoulder blades, then return slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -821,7 +899,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Anchor the band at chest height and hold the ends with your palms down.",
+        "Pull your elbows out wide and back, then return slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -836,7 +917,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Anchor the band overhead and kneel or stand facing it.",
+        "Pull your elbows down toward your ribs, then let your arms rise slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -851,7 +935,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Stand with a dumbbell in each hand and your elbows at your sides.",
+        "Curl the weights up, then lower slowly without swinging."
+      ],
       "homeAlternatives": []
     },
     {
@@ -866,7 +953,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "band_level",
-      "cues": [],
+      "cues": [
+        "Stand on the band and hold the ends with your palms up.",
+        "Curl your hands toward your shoulders while your elbows stay still."
+      ],
       "homeAlternatives": []
     },
     {
@@ -881,7 +971,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Stand with a dumbbell in each hand and your palms facing your body.",
+        "Curl one across your body toward the opposite shoulder, then lower slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -896,7 +989,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "true",
       "scheme": "load",
-      "cues": [],
+      "cues": [
+        "Rest your forearm on your thigh with your palm up and a dumbbell in your hand.",
+        "Curl your wrist up, then lower it slowly."
+      ],
       "homeAlternatives": []
     },
     {
@@ -911,7 +1007,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "technical",
       "scheme": "ladder",
-      "cues": [],
+      "cues": [
+        "Hang from the bar with your shoulders pulled down and away from your ears.",
+        "Pull your chest toward the bar, then lower fully under control."
+      ],
       "ladder": "pullup",
       "homeAlternatives": []
     },
@@ -927,7 +1026,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "technical",
       "scheme": "ladder",
-      "cues": [],
+      "cues": [
+        "Stand with your feet about shoulder width apart.",
+        "Sit back and down with your chest up, then stand. Use the version you can control."
+      ],
       "ladder": "squat",
       "homeAlternatives": []
     },
@@ -943,7 +1045,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "technical",
       "scheme": "ladder",
-      "cues": [],
+      "cues": [
+        "Support yourself on the bars with your shoulders down.",
+        "Lower until your upper arms are about level, then press up. Use the version you can control."
+      ],
       "ladder": "dip",
       "homeAlternatives": []
     },
@@ -959,7 +1064,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "technical",
       "scheme": "ladder",
-      "cues": [],
+      "cues": [
+        "Stand tall with a soft bend in your knees.",
+        "Push your hips back with a flat back, then squeeze your glutes to stand. Use the version you can control."
+      ],
       "ladder": "hinge",
       "homeAlternatives": []
     },
@@ -975,7 +1083,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "technical",
       "scheme": "ladder",
-      "cues": [],
+      "cues": [
+        "Hold the rings with your body in a straight line, leaning back.",
+        "Pull your chest to your hands, then lower slowly. Walk your feet in to make it easier."
+      ],
       "ladder": "row",
       "homeAlternatives": []
     },
@@ -991,7 +1102,10 @@
       "fromOwnerRoutine": false,
       "failureSetMode": "technical",
       "scheme": "ladder",
-      "cues": [],
+      "cues": [
+        "Place your hands under your shoulders with your body in a straight line.",
+        "Lower your chest to the floor, then press up. Use the version you can control."
+      ],
       "ladder": "pushup",
       "homeAlternatives": []
     },
