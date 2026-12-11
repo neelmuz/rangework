@@ -8,12 +8,23 @@
   width: var(--tap);
   height: var(--tap);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: var(--card);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--fill-soft);
   color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 600;
   cursor: pointer;
+  transition: transform var(--dur) var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.button svg {
+  width: 20px;
+  height: 20px;
 }
 
 .button:disabled {
@@ -29,14 +40,16 @@
 .value {
   min-width: 72px;
   text-align: center;
-  font-size: var(--text-lg);
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
 }
 
 /* The value as a button, when tapping it opens a typing sheet. */
 .entry {
   min-height: var(--tap);
-  border: 1px dashed var(--line);
+  border: 0;
+  border-bottom: 2px dotted var(--muted);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);

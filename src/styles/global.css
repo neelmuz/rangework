@@ -21,9 +21,11 @@ body {
 }
 
 h1 {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 4px;
   font-size: var(--text-xl);
-  line-height: 1.15;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 p {
@@ -32,6 +34,7 @@ p {
 }
 
 button {
+  -webkit-tap-highlight-color: transparent;
   font: inherit;
   min-height: var(--tap);
   min-width: var(--tap);
