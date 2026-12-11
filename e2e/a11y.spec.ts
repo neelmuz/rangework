@@ -107,3 +107,21 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('no serious accessibility findings on the injury screens', async ({ page }) => {
+  await completeOnboarding(page);
+  await tab(page, 'Settings').click();
+  await page.getByRole('link', { name: 'Exercises' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await scan(page, 'Exercises with injury checkboxes');
+  // Center the box first, so the fixed tab bar is not on top of it.
+  const box = page.getByRole('checkbox', { name: /^Injury: can’t do this/ }).first();
+  await box.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  // The box is controlled by the saved flag, so it turns on after the write.
+  await box.click();
+  await expect(box).toBeChecked();
+  await page.getByRole('link', { name: 'Back to settings' }).click();
+  await page.getByRole('link', { name: 'Injuries' }).click();
+  await expect(page.getByRole('list', { name: 'Flagged items' })).toBeVisible();
+  await scan(page, 'Injuries settings');
+});

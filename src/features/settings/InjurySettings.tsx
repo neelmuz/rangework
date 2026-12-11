@@ -58,7 +58,7 @@ export function InjurySettings() {
                     <span>Review on</span>
                     <input
                       type="date"
-                      aria-label={`Review date for ${name}`}
+                      aria-label={`Review on, ${name}`}
                       value={i.reviewOn ?? ''}
                       onChange={(e) => void setReviewDate(i.id, e.target.value || undefined)}
                     />

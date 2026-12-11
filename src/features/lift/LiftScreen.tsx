@@ -116,7 +116,7 @@ export function LiftScreen() {
   ).map((e) => ({
     id: e.id,
     name: names[e.id]?.name ?? e.id,
-    detail: `${e.kind === 'compound' ? 'Compound' : 'Isolation'}: ${(names[e.id]?.primaryMuscles ?? []).join(', ').replace(/_/g, ' ')}`,
+    detail: `${injured.has(e.id) ? 'Flagged. ' : ''}${e.kind === 'compound' ? 'Compound' : 'Isolation'}: ${(names[e.id]?.primaryMuscles ?? []).join(', ').replace(/_/g, ' ')}`,
   }));
 
   // A swap may reach any focus, so its pool is wider than the add list.
@@ -131,7 +131,7 @@ export function LiftScreen() {
   const swapOptions = swapping
     ? swapPool(data, location, new Set(ids)).map((e) => ({
         id: e.id,
-        name: names[e.id]?.name ?? e.id,
+        name: `${names[e.id]?.name ?? e.id}${injured.has(e.id) ? ' (flagged)' : ''}`,
         kind: e.kind,
         muscles: names[e.id]?.primaryMuscles ?? [],
       }))

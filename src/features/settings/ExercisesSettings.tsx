@@ -11,9 +11,9 @@ import { STRENGTH_EXERCISES } from '../../data/seed';
 import type { StrengthExercise } from '../../data/schemas';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/Section';
-import { InjuryCheck } from '../../ui/InjuryCheck';
+import { InjuryCheckView } from '../../ui/InjuryCheck';
 import { Sheet } from '../../ui/Sheet';
-import { useSettings } from '../../ui/hooks';
+import { useInjuries, useSettings } from '../../ui/hooks';
 import layout from '../../ui/layout.module.css';
 import { CustomStrengthForm } from './CustomStrengthForm';
 import { searchExercises } from './exerciseSearch';
@@ -30,11 +30,13 @@ const FOCUS: { value: StrengthExercise['focus']; label: string }[] = [
 
 function List() {
   const settings = useSettings();
+  const injuries = useInjuries();
   const custom = useLiveQuery(() => db.strengthExercises.toArray(), []);
   const [query, setQuery] = useState('');
   const [removing, setRemoving] = useState<StrengthExercise | null>(null);
   const [status, setStatus] = useState('');
-  if (!settings || !custom) return <Loading />;
+  if (!settings || !custom || !injuries) return <Loading />;
+  const flagged = new Set(injuries.filter((i) => i.kind === 'lift').map((i) => i.itemId));
 
   const favorites = new Set(settings.favoriteExercises);
   const hidden = new Set(settings.hiddenExercises);
@@ -97,7 +99,7 @@ function List() {
                     >
                       {hidden.has(e.id) ? 'Hidden' : 'Hide'}
                     </Button>
-                    <InjuryCheck kind="lift" itemId={e.id} name={e.name} />
+                    <InjuryCheckView kind="lift" itemId={e.id} name={e.name} on={flagged.has(e.id)} />
                     {e.custom ? (
                       <>
                         <Link to={e.id} className={styles.link}>

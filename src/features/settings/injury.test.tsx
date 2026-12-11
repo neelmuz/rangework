@@ -25,7 +25,7 @@ describe('injury flags', () => {
   it('flags an exercise from Settings, with a review date four weeks out', async () => {
     const first = STRENGTH_EXERCISES[0];
     renderApp('/settings/exercises');
-    const box = await screen.findByRole('checkbox', { name: `Injury: can't do this (${first.name})` });
+    const box = await screen.findByRole('checkbox', { name: `Injury: can’t do this (${first.name})` });
     expect(box).not.toBeChecked();
     fireEvent.click(box);
     await waitFor(async () => expect(await db.injuries.get(`lift:${first.id}`)).toBeDefined());
@@ -40,7 +40,7 @@ describe('injury flags', () => {
     renderApp('/stretch/library');
     fireEvent.click(await screen.findByRole('button', { name: /Supine hamstring/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Supine hamstring' });
-    fireEvent.click(within(dialog).getByRole('checkbox', { name: /Injury: can't do this/ }));
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /Injury: can’t do this/ }));
     await waitFor(async () => expect(await db.injuries.get('stretch:ham')).toBeDefined());
   });
 
@@ -51,7 +51,7 @@ describe('injury flags', () => {
     const list = await screen.findByRole('list', { name: 'Flagged items' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
 
-    fireEvent.change(screen.getByLabelText('Review date for Supine hamstring'), {
+    fireEvent.change(screen.getByLabelText('Review on, Supine hamstring'), {
       target: { value: '2027-01-15' },
     });
     await waitFor(async () => expect((await db.injuries.get('stretch:ham'))?.reviewOn).toBe('2027-01-15'));
@@ -59,6 +59,25 @@ describe('injury flags', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear Supine hamstring' }));
     await waitFor(async () => expect(await db.injuries.get('stretch:ham')).toBeUndefined());
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('clears the review date when the field is emptied, and never prompts without one', async () => {
+    await setInjured('stretch', 'ham', true);
+    renderApp('/settings/injuries');
+    fireEvent.change(await screen.findByLabelText('Review on, Supine hamstring'), { target: { value: '' } });
+    await waitFor(async () => expect((await db.injuries.get('stretch:ham'))?.reviewOn).toBeUndefined());
+    expect(await db.injuries.get('stretch:ham')).toBeDefined();
+  });
+
+  it('shows a custom exercise by name', async () => {
+    await db.strengthExercises.put({
+      id: 'custom-sled-abcd', name: 'Sled drag', focus: 'legs', primaryMuscles: ['quads'], equipment: ['bodyweight'],
+      kind: 'compound', incrementClass: 'upper', location: 'both', failureSetMode: 'technical', scheme: 'reps',
+      cues: [], homeAlternatives: [], custom: true,
+    });
+    await setInjured('lift', 'custom-sled-abcd', true);
+    renderApp('/settings/injuries');
+    expect(await screen.findByText('Sled drag')).toBeInTheDocument();
   });
 
   it('says so when nothing is flagged', async () => {
@@ -97,6 +116,21 @@ describe('plans use the flags', () => {
   });
 });
 
+describe('a running session', () => {
+  it('shows the injury note on a flagged lift', async () => {
+    renderApp('/lift');
+    await screen.findByRole('list', { name: 'Exercises for this session' });
+    fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+    const first = (await screen.findAllByRole('region'))[0];
+    const name = first.getAttribute('aria-label') ?? '';
+    const lift = STRENGTH_EXERCISES.find((e) => e.name === name);
+    expect(lift).toBeDefined();
+    expect(within(first).queryByText(/Flagged\. Use about half/)).not.toBeInTheDocument();
+    await setInjured('lift', lift!.id, true);
+    expect(await within(first).findByText(/Flagged\. Use about half/)).toBeInTheDocument();
+  });
+});
+
 describe('Today check-in', () => {
   it('asks about a flag whose review date has come, then moves or clears it', async () => {
     await setInjured('stretch', 'ham', true, addDays(todayISO(), -30));
@@ -112,6 +146,16 @@ describe('Today check-in', () => {
     await db.injuries.update('stretch:ham', { reviewOn: addDays(todayISO(), -1) });
     fireEvent.click(await screen.findByRole('button', { name: 'Clear flag' }));
     await waitFor(async () => expect(await db.injuries.count()).toBe(0));
+  });
+
+  it('shows a flag whose review date is today, and counts how many are due', async () => {
+    await setInjured('stretch', 'ham', true);
+    await setInjured('stretch', 'lunge', true);
+    await db.injuries.update('stretch:ham', { reviewOn: todayISO() });
+    await db.injuries.update('stretch:lunge', { reviewOn: addDays(todayISO(), -3) });
+    renderApp('/');
+    expect(await screen.findByText('Check-in: how is Half-kneeling hip flexor?')).toBeInTheDocument();
+    expect(screen.getByText('2 are due.')).toBeInTheDocument();
   });
 
   it('shows nothing before the review date', async () => {

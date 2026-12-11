@@ -85,7 +85,7 @@ export async function loadLiftData(): Promise<LiftData> {
 export async function loadSessionData(
   id: string,
 ): Promise<{ data: LiftData; sets: LiftSet[] }> {
-  const [settings, profile, meta, found, sets, custom] = await Promise.all([
+  const [settings, profile, meta, found, sets, custom, injuries] = await Promise.all([
     getSettings(),
     getProfile(),
     getMeta(),
@@ -99,6 +99,7 @@ export async function loadSessionData(
     })),
     getSessionSets(id),
     db.strengthExercises.toArray(),
+    db.injuries.toArray(),
   ]);
   const { session, states } = found;
   return {
@@ -110,6 +111,7 @@ export async function loadSessionData(
       sessions: session ? [session] : [],
       sets: [],
       custom,
+      injuries,
     },
     sets,
   };

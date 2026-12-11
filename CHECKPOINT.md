@@ -17,7 +17,7 @@ Done when (SPEC_V3):
 - Compaction after 12 months: unmet (13o)
 - check and e2e pass, axe per preset: unverified (13p)
 
-This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance (+ fixes a0656e9), 13l storage v2 (+ fixes 9c962dd), 13m injury logic (+ fixes eb11b97), 13n injury UI. Check 1456 tests pass.
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (153, no new poses). 13j paired stretch (+ fixes a53a996), 13k week rebalance (+ fixes a0656e9), 13l storage v2 (+ fixes 9c962dd), 13m injury logic (+ fixes eb11b97), 13n injury UI. 13n fixes. Check 1460 tests pass, e2e axe 30 of 30.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
 - picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
 - LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
@@ -43,7 +43,7 @@ Decisions not in SPEC.md:
 - liftSummaries keep only done working and failure sets as {kind, reps, loadKg} per exercise per session | records, e1RM and charts read only those, so 13o can expand a summary back to set logs and get identical results.
 - Injury id is "lift:<id>" or "stretch:<id>" | one flag per item, and the key is natural.
 
-- A kept flagged lift shows LIFT_SCALED_NOTE and a half-load hint, but the prescription load is not changed | the session plan feeds progression, so scaling it would lower the stored load.
+- A kept flagged lift shows LIFT_SCALED_NOTE and a half-load hint on the Lift screen and the session card, but the prescription load is not changed | the session plan feeds progression, so scaling it would lower the stored load.
 - Injury checkbox lives in Settings > Exercises rows and the stretch library sheet | there is no separate lift detail screen.
 
 Dead ends:

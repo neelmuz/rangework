@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
+import { loadStretchFlags } from '../../data/injury';
 import { loadLiftData } from '../../data/lift';
 import type { LiftData } from '../../data/liftContext';
 import type { WeekPlan } from '../../data/schemas';
@@ -27,7 +28,7 @@ export function useTodayData(today: string): TodayData | undefined {
         db.stretchSessions.toArray(),
         db.stretchExercises.toArray(),
         db.checkIns.toArray(),
-        db.injuries.where('kind').equals('stretch').toArray(),
+        loadStretchFlags(),
       ]);
     const week = await db.weekPlans.get(weekStartOf(today, settings.weekStart));
     const stretch: StretchContext = {
@@ -39,7 +40,7 @@ export function useTodayData(today: string): TodayData | undefined {
       routines,
       sessions,
       custom,
-      injured: new Set(hurt.map((i) => i.itemId)),
+      injured: hurt,
     };
     return { lift, stretch, checkInDates: checkIns.map((c) => c.date), week };
   }, [today]);

@@ -17,6 +17,7 @@ import { swapPool } from './plan';
 import { catalogOf, detailsOf, engineContext } from '../../data/liftContext';
 import { LADDERS } from '../../data/seed';
 import type { LiftSet, LiftSession } from '../../data/schemas';
+import { LIFT_SCALED_NOTE, scaledLoad } from '../../domain/injury';
 import { barWeight, exerciseIncrement } from '../../domain/strength/increments';
 import { START_STEP } from '../../config/program';
 import { Button } from '../../ui/Button';
@@ -68,6 +69,9 @@ function Logger({
   const catalog = catalogOf(data.custom);
   const details = detailsOf(data.custom);
   const ctx = engineContext(data);
+  const flaggedLifts = new Set(
+    (data.injuries ?? []).filter((i) => i.kind === 'lift').map((i) => i.itemId),
+  );
   const notes = new Map(data.states.map((r) => [r.exerciseId, r.notes]));
   const { settings } = data;
 
@@ -203,6 +207,12 @@ function Logger({
           >
             <h2>{details[entry.exerciseId]?.name ?? entry.exerciseId}</h2>
             <p className={styles.plan}>{text.line}</p>
+            {flaggedLifts.has(entry.exerciseId) ? (
+              <p className={styles.meta}>
+                {LIFT_SCALED_NOTE}
+                {plan.load ? ` About ${scaledLoad(plan.load, increment)} ${plan.unit} is half.` : ''}
+              </p>
+            ) : null}
             <Button
               variant="secondary"
               aria-label={`Swap ${details[entry.exerciseId]?.name ?? entry.exerciseId}`}

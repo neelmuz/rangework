@@ -18,12 +18,14 @@ export function InjuryCheckIn({ injuries, today }: { injuries: Injury[]; today: 
     }),
     [],
   );
-  const due = reviewDue(injuries, today)[0];
+  const all = reviewDue(injuries, today);
+  const due = all[0];
   if (!due || !custom) return null;
   const name = injuryName(due, custom);
   return (
     <div className={styles.banner} role="status">
       <span>{`Check-in: how is ${name}?`}</span>
+      {all.length > 1 ? <span>{`${all.length} are due.`}</span> : null}
       <button type="button" onClick={() => void setReviewDate(due.id, addDays(today, STILL_SORE_DAYS))}>
         Still sore
       </button>

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
+import { loadStretchFlags } from '../../data/injury';
 import { allStrengthExercises } from '../../data/seed';
 import { todayISO } from '../../domain/dates';
 import { groupOfMuscle } from '../../domain/strength/muscles';
@@ -21,7 +22,7 @@ export function useStretchContext(): StretchContext | undefined {
         db.stretchExercises.toArray(),
         db.liftSessions.where('date').equals(todayISO()).and((s) => s.status === 'done').toArray(),
         allStrengthExercises(),
-        db.injuries.where('kind').equals('stretch').toArray(),
+        loadStretchFlags(),
       ]);
     // The muscle groups of today's finished lifts, from every primary muscle of every exercise.
     const byId = new Map(catalog.map((e) => [e.id, e]));
@@ -33,6 +34,6 @@ export function useStretchContext(): StretchContext | undefined {
           .filter((g): g is NonNullable<typeof g> => g !== undefined),
       ),
     ];
-    return { settings, profile, meta, feedback, checkIns, routines, sessions, custom, liftGroups, injured: new Set(hurt.map((i) => i.itemId)) };
+    return { settings, profile, meta, feedback, checkIns, routines, sessions, custom, liftGroups, injured: hurt };
   }, []);
 }

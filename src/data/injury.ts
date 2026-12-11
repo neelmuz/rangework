@@ -64,4 +64,10 @@ export function injuryName(
   );
 }
 
+/** The ids of the flagged stretches, for the stretch plans. */
+export async function loadStretchFlags(): Promise<Set<string>> {
+  const rows = await db.injuries.where('kind').equals('stretch').toArray();
+  return new Set(rows.map((r) => r.itemId));
+}
+
 export const clearInjury = (id: string): Promise<void> => db.injuries.delete(id);
