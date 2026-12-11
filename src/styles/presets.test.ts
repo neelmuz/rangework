@@ -3,11 +3,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PRESETS, PRESET_IDS, type PresetTokens } from './presets';
 
-// Surfaces shared by every preset. They match tokens.css.
-const SURFACES = {
-  light: { ink: '#20362b', muted: '#55665a', paper: '#f5f6f0', card: '#ffffff' },
-  dark: { ink: '#e8efe6', muted: '#a9b8ac', paper: '#121a15', card: '#1a251e' },
-} as const;
 
 const rgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(1, 3), 16) / 255,
@@ -58,13 +53,21 @@ const MIN_DELTA_E = 20;
 describe.each(PRESET_IDS)('preset %s', (id) => {
   describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
     const t: PresetTokens = PRESETS[id][theme];
-    const s = SURFACES[theme];
+    const s = t;
 
     it('keeps accent text and fills readable at 4.5:1', () => {
       expect(contrast(t.onGreen, t.green)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.green, s.paper)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.green, s.card)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(s.ink, t.lime)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('keeps body text readable at 7:1 and quiet fills readable', () => {
+      expect(contrast(s.ink, s.paper)).toBeGreaterThanOrEqual(7);
+      expect(contrast(s.ink, s.card)).toBeGreaterThanOrEqual(7);
+      expect(contrast(s.ink, s.fillSoft)).toBeGreaterThanOrEqual(7);
+      expect(contrast(s.muted, s.fillSoft)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(s.green, s.fillSoft)).toBeGreaterThanOrEqual(4.5);
     });
 
     it('keeps muted text readable at 4.5:1 on the paper and card', () => {
@@ -89,7 +92,7 @@ describe.each(PRESET_IDS)('preset %s', (id) => {
 describe('tokens.css', () => {
   // Vitest blanks CSS imports, so read the file directly.
   const css = readFileSync('src/styles/tokens.css', 'utf8');
-  const VARS = { green: '--green', lime: '--lime', onGreen: '--on-green', seriesLift: '--series-lift', seriesStretch: '--series-stretch' } as const;
+  const VARS = { green: '--green', lime: '--lime', onGreen: '--on-green', seriesLift: '--series-lift', seriesStretch: '--series-stretch', paper: '--paper', card: '--card', line: '--line', ink: '--ink', muted: '--muted', fillSoft: '--fill-soft', shadow: '--shadow-rgb' } as const;
 
   // Finds the declaration block that follows a selector and returns its body.
   function block(selector: string): string {
@@ -97,15 +100,6 @@ describe('tokens.css', () => {
     expect(at, `selector ${selector}`).toBeGreaterThan(-1);
     return css.slice(at, css.indexOf('}', at));
   }
-
-  it('holds the shared surfaces used by the contrast checks', () => {
-    for (const [theme, s] of Object.entries(SURFACES)) {
-      const body = theme === 'light' ? block(':root') : block(":root[data-theme='dark']");
-      for (const [name, value] of Object.entries(s)) {
-        expect(body, `${theme} --${name}`).toContain(`--${name}: ${value};`);
-      }
-    }
-  });
 
   it.each(PRESET_IDS)('matches presets.ts for %s', (id) => {
     const selectors = {

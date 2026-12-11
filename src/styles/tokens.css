@@ -28,8 +28,9 @@
   --radius-md: 20px;
   --radius-lg: 28px;
 
-  --shadow-1: 0 1px 2px rgb(32 54 43 / 0.06), 0 4px 14px rgb(32 54 43 / 0.07);
-  --shadow-2: 0 2px 4px rgb(32 54 43 / 0.1), 0 10px 28px rgb(32 54 43 / 0.14);
+  --shadow-rgb: 32 54 43;
+  --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.06), 0 4px 14px rgb(var(--shadow-rgb) / 0.07);
+  --shadow-2: 0 2px 4px rgb(var(--shadow-rgb) / 0.1), 0 10px 28px rgb(var(--shadow-rgb) / 0.14);
   --tint-lift: #fdf0e8;
   --tint-stretch: #eaf2fc;
   --fill-soft: #e9efe4;
@@ -55,6 +56,7 @@
     --danger: #ff9b8f;
     --series-stretch: #338ced;
     --series-lift: #e76624;
+    --shadow-rgb: 0 0 0;
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
     --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.4);
     --tint-lift: #2a2118;
@@ -76,6 +78,7 @@
   --danger: #ff9b8f;
   --series-stretch: #338ced;
   --series-lift: #e76624;
+  --shadow-rgb: 0 0 0;
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
   --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.4);
   --tint-lift: #2a2118;
@@ -84,15 +87,22 @@
   color-scheme: dark;
 }
 
-/* Color presets. Values come from src/styles/presets.ts, and presets.test.ts checks that they agree.
-   Each preset passes 4.5:1 for --on-green on --green, --green on --paper and --card, and --ink on
-   --lime, and 3:1 for the chart series on --card. Sage is the default and is defined above. */
+/* Color presets. Generated from src/styles/presets.ts by scripts/make-preset-css.mjs, and
+   presets.test.ts checks that they agree. Each preset sets the accent, the page surfaces, the text
+   colors and the chart series. Sage is the default and is defined above. */
 :root[data-accent='rose'] {
   --green: #8a4558;
   --lime: #f3dde3;
   --on-green: #ffffff;
   --series-lift: #d4501f;
   --series-stretch: #2a74c9;
+  --paper: #faf3f4;
+  --card: #ffffff;
+  --line: #ead9dc;
+  --ink: #3a2229;
+  --muted: #6e5259;
+  --fill-soft: #f5e8eb;
+  --shadow-rgb: 58 34 41;
 }
 :root[data-accent='blue'] {
   --green: #3f5a8a;
@@ -100,6 +110,13 @@
   --on-green: #ffffff;
   --series-lift: #e0651a;
   --series-stretch: #1d6fd0;
+  --paper: #f1f4f9;
+  --card: #ffffff;
+  --line: #d6deeb;
+  --ink: #1f2b40;
+  --muted: #4e5d76;
+  --fill-soft: #e4ebf6;
+  --shadow-rgb: 31 43 64;
 }
 :root[data-accent='terracotta'] {
   --green: #a4492a;
@@ -107,6 +124,13 @@
   --on-green: #ffffff;
   --series-lift: #b45309;
   --series-stretch: #2563eb;
+  --paper: #faf4ee;
+  --card: #ffffff;
+  --line: #eadccf;
+  --ink: #3b2519;
+  --muted: #6d5646;
+  --fill-soft: #f4e7db;
+  --shadow-rgb: 59 37 25;
 }
 :root[data-accent='plum'] {
   --green: #7a3f7a;
@@ -114,6 +138,13 @@
   --on-green: #ffffff;
   --series-lift: #e8601c;
   --series-stretch: #1f78d1;
+  --paper: #f8f3f8;
+  --card: #ffffff;
+  --line: #e6d8e6;
+  --ink: #331f33;
+  --muted: #66506a;
+  --fill-soft: #f1e5f1;
+  --shadow-rgb: 51 31 51;
 }
 :root[data-accent='charcoal'] {
   --green: #3f4a54;
@@ -121,6 +152,13 @@
   --on-green: #ffffff;
   --series-lift: #e8601c;
   --series-stretch: #2a7fd4;
+  --paper: #f3f4f6;
+  --card: #ffffff;
+  --line: #dcdfe3;
+  --ink: #1f262d;
+  --muted: #515b66;
+  --fill-soft: #e6e9ed;
+  --shadow-rgb: 31 38 45;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -130,35 +168,70 @@
     --on-green: #2a0f17;
     --series-lift: #ee7a3c;
     --series-stretch: #4a98ee;
-  }
+    --paper: #1c1316;
+    --card: #271b1f;
+    --line: #3a272d;
+    --ink: #f5e9ec;
+    --muted: #c4aab1;
+    --fill-soft: #33232a;
+    --shadow-rgb: 0 0 0;
+}
   :root:not([data-theme='light'])[data-accent='blue'] {
     --green: #9db8e8;
     --lime: #2a3d63;
     --on-green: #0e1624;
     --series-lift: #ee7430;
     --series-stretch: #4a98ee;
-  }
+    --paper: #111620;
+    --card: #1a2130;
+    --line: #27324a;
+    --ink: #e6ecf7;
+    --muted: #a6b3cc;
+    --fill-soft: #232d44;
+    --shadow-rgb: 0 0 0;
+}
   :root:not([data-theme='light'])[data-accent='terracotta'] {
     --green: #f0a688;
     --lime: #5a3220;
     --on-green: #241309;
     --series-lift: #e8923a;
     --series-stretch: #5a9cf0;
-  }
+    --paper: #1b1410;
+    --card: #271d17;
+    --line: #3b2c22;
+    --ink: #f6ebe2;
+    --muted: #c9b3a2;
+    --fill-soft: #33261d;
+    --shadow-rgb: 0 0 0;
+}
   :root:not([data-theme='light'])[data-accent='plum'] {
     --green: #d9a3d9;
     --lime: #512e51;
     --on-green: #1f0f1f;
     --series-lift: #e76624;
     --series-stretch: #3f93ee;
-  }
+    --paper: #1a121a;
+    --card: #261a26;
+    --line: #3a2a3a;
+    --ink: #f3e8f3;
+    --muted: #c3aac3;
+    --fill-soft: #322232;
+    --shadow-rgb: 0 0 0;
+}
   :root:not([data-theme='light'])[data-accent='charcoal'] {
     --green: #a9bccf;
     --lime: #34424f;
     --on-green: #10161c;
     --series-lift: #e76624;
     --series-stretch: #4a98ee;
-  }
+    --paper: #111417;
+    --card: #1a1f24;
+    --line: #2a3037;
+    --ink: #e8ecf0;
+    --muted: #a7b0ba;
+    --fill-soft: #242a31;
+    --shadow-rgb: 0 0 0;
+}
 }
 
 :root[data-theme='dark'][data-accent='rose'] {
@@ -167,6 +240,13 @@
   --on-green: #2a0f17;
   --series-lift: #ee7a3c;
   --series-stretch: #4a98ee;
+  --paper: #1c1316;
+  --card: #271b1f;
+  --line: #3a272d;
+  --ink: #f5e9ec;
+  --muted: #c4aab1;
+  --fill-soft: #33232a;
+  --shadow-rgb: 0 0 0;
 }
 :root[data-theme='dark'][data-accent='blue'] {
   --green: #9db8e8;
@@ -174,6 +254,13 @@
   --on-green: #0e1624;
   --series-lift: #ee7430;
   --series-stretch: #4a98ee;
+  --paper: #111620;
+  --card: #1a2130;
+  --line: #27324a;
+  --ink: #e6ecf7;
+  --muted: #a6b3cc;
+  --fill-soft: #232d44;
+  --shadow-rgb: 0 0 0;
 }
 :root[data-theme='dark'][data-accent='terracotta'] {
   --green: #f0a688;
@@ -181,6 +268,13 @@
   --on-green: #241309;
   --series-lift: #e8923a;
   --series-stretch: #5a9cf0;
+  --paper: #1b1410;
+  --card: #271d17;
+  --line: #3b2c22;
+  --ink: #f6ebe2;
+  --muted: #c9b3a2;
+  --fill-soft: #33261d;
+  --shadow-rgb: 0 0 0;
 }
 :root[data-theme='dark'][data-accent='plum'] {
   --green: #d9a3d9;
@@ -188,6 +282,13 @@
   --on-green: #1f0f1f;
   --series-lift: #e76624;
   --series-stretch: #3f93ee;
+  --paper: #1a121a;
+  --card: #261a26;
+  --line: #3a2a3a;
+  --ink: #f3e8f3;
+  --muted: #c3aac3;
+  --fill-soft: #322232;
+  --shadow-rgb: 0 0 0;
 }
 :root[data-theme='dark'][data-accent='charcoal'] {
   --green: #a9bccf;
@@ -195,6 +296,13 @@
   --on-green: #10161c;
   --series-lift: #e76624;
   --series-stretch: #4a98ee;
+  --paper: #111417;
+  --card: #1a1f24;
+  --line: #2a3037;
+  --ink: #e8ecf0;
+  --muted: #a7b0ba;
+  --fill-soft: #242a31;
+  --shadow-rgb: 0 0 0;
 }
 
 /* Text size scales every rem value. */
