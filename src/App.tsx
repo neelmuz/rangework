@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { markOnce, saveStartup } from './ui/startup';
 import { TabBar } from './ui/TabBar';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 import { UpdateProvider } from './ui/update';
@@ -74,6 +76,16 @@ export function App() {
   const meta = useMeta();
   const settings = useSettings();
   useTheme(settings?.theme, settings?.accent, settings?.textSize);
+  // Record when the first read came back and the first paint after it. Settings shows this.
+  useEffect(() => {
+    if (!meta) return;
+    markOnce('meta-loaded');
+    const id = requestAnimationFrame(() => {
+      markOnce('first-paint');
+      saveStartup();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [meta]);
 
   // The provider registers the service worker. It wraps every state so the first visit is
   // cached even if onboarding is not finished.

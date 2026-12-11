@@ -1,0 +1,12 @@
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.lines li + li {
+  margin-top: 4px;
+}

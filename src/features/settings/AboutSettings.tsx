@@ -2,6 +2,7 @@ import pkg from '../../../package.json';
 import { APP_NAME } from '../../config/app';
 import { STRETCH_SOURCES } from '../../data/seed';
 import { Section } from '../../ui/Section';
+import { formatMarks, loadStartup } from '../../ui/startup';
 import { SettingsPage } from './Page';
 import layout from '../../ui/layout.module.css';
 
@@ -17,6 +18,7 @@ const SAFETY_NOTES = [
 ];
 
 export function AboutSettings() {
+  const startup = loadStartup();
   return (
     <SettingsPage title="About">
       <Section>
@@ -27,6 +29,23 @@ export function AboutSettings() {
           {APP_NAME} gives general fitness guidance. It is not medical advice. It works
           offline and keeps your data on this device.
         </p>
+      </Section>
+      <Section title="Startup check">
+        {startup ? (
+          <>
+            <p className={layout.hint}>
+              Last start: {new Date(startup.at).toLocaleString()}. Times are milliseconds
+              since the page began loading.
+            </p>
+            <ul className={layout.list}>
+              {formatMarks(startup.marks).map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className={layout.hint}>Nothing recorded yet.</p>
+        )}
       </Section>
       <Section title="Safety notes">
         <ul className={layout.list}>

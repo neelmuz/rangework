@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import { mark } from '../ui/startup';
 import type {
   CheckIn,
   ExerciseState,
@@ -51,3 +52,17 @@ export class RangeworkDB extends Dexie {
 }
 
 export const db = new RangeworkDB();
+
+// Another tab or an old worker holding the database open would show up here.
+db.on('blocked', () => mark('db-blocked'));
+
+/** Opens the database now and records how long it took. Errors are recorded, not thrown. */
+export async function openDb(): Promise<void> {
+  mark('db-open-start');
+  try {
+    await db.open();
+    mark('db-open-done');
+  } catch (e) {
+    mark(`db-open-failed: ${e instanceof Error ? e.message : 'unknown'}`);
+  }
+}

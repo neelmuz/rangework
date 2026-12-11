@@ -17,6 +17,11 @@
     <title>Rangework</title>
   </head>
   <body>
+    <script>
+      window.__rw = {
+        marks: [{ name: 'html-parsed', at: Math.round(performance.now()) }],
+      };
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
