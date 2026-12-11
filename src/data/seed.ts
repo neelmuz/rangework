@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import stretchJson from '../../seed/stretch-library.json';
 import strengthJson from '../../seed/strength-exercises.json';
+import { MUSCLE_GROUPS } from '../domain/strength/muscles';
 import { db } from './db';
 import { sidesSchema, strengthExerciseSchema, type StrengthExercise } from './schemas';
 
@@ -19,6 +20,8 @@ const seedStretchSchema = z.object({
   source: z.string().nullable(),
   pose: z.string(),
   level: z.number().int(),
+  /** Muscle group keys the stretch targets. At least one. */
+  muscles: z.array(z.enum(MUSCLE_GROUPS.map((g) => g.key) as [string, ...string[]])).min(1),
 });
 
 const regionSchema = z.object({
@@ -77,7 +80,7 @@ export async function allStretches(): Promise<StretchItem[]> {
   const custom = await db.stretchExercises.toArray();
   return [
     ...seedStretches(),
-    ...custom.map((c) => ({ ...c, source: null, level: 0, custom: true })),
+    ...custom.map((c) => ({ ...c, source: null, level: 0, muscles: [], custom: true })),
   ];
 }
 

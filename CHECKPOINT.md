@@ -6,7 +6,7 @@ Owner said: auto-approve the plan, run the reviewer and fix, stop only when inpu
 Done when (SPEC_V3):
 - Muscle group and subgroup per lift: met (seed test)
 - 250 to 300 lifts, face_pull, preacher_curl, 8+ gym / 4+ home per group: met (253)
-- 150+ stretches with muscles: unmet (13i)
+- 150+ stretches with muscles: met (152, seed tests)
 - Lift screen chips and core finisher: met (component tests)
 - Start load steps 5, typeable, bar note: met (component tests)
 - In-session Swap: met (component + e2e)
@@ -17,7 +17,7 @@ Done when (SPEC_V3):
 - Compaction after 12 months: unmet (13o)
 - check and e2e pass, axe per preset: unverified (13p)
 
-This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets. Check 1385 tests pass.
+This session: commits 94b74d1 (13a+13d), e6bf9a3 (13b+13c), 69fa309 (13e), 5a6ec1e (reviewer fixes), 638bc1f (13f), 13g bee icon (SVG plus make-icons.mjs rasterizer), 13h color presets (+ fixes 87b5336), 13i stretch library (152, no new poses). Check 1403 tests pass.
 - src/domain/strength/muscles.ts: 16 groups in push, pull, legs, core.
 - picker.ts: `groups` option, pickFinisher (abs and obliques, no barbell compounds).
 - LiftScreen.tsx: muscle chips, "Add muscles from other days", core finisher switch, Core focus.
@@ -33,6 +33,9 @@ Decisions not in SPEC.md:
 - 13a and 13d share a commit | the stricter coverage test needs the new lifts.
 - rack_pull and reverse_pec_deck removed | risky and duplicate. Good mornings moved to hamstrings.
 
+- New stretches have source null and reuse the 45 poses | no new drawings, and no invented citations. New ids are appended to the end of region pools at their level, so existing picks do not change.
+- Custom stretches get muscles [] | the library rule applies to seeds only.
+
 Dead ends:
 - Pushing from the Claude shell fails with no credentials | owner pushes with `! git push`
 - PowerShell alias R and literal `\n` | use node scripts or the Edit tool
@@ -40,5 +43,5 @@ Dead ends:
 
 Risks: the main JS chunk is 803 kB after the catalog grew. Check the Speed check numbers at 13p. Lazy-load the seeds if they are slow.
 
-Next step: 13i stretch library growth to 150+ with a muscles field.
+Next step: 13j paired stretch (routine.ts, plan.ts).
 Open questions: none.

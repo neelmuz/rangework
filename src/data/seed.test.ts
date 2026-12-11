@@ -1,5 +1,6 @@
 import { db } from './db';
 import { MUSCLE_GROUPS, groupOf, type MuscleGroupKey } from '../domain/strength/swap';
+import { posePair } from '../features/stretch/pose';
 import { subgroupOf } from '../domain/strength/muscles';
 import {
   BANDS,
@@ -17,7 +18,7 @@ beforeEach(async () => {
 
 describe('seeds', () => {
   it('parse with the expected counts', () => {
-    expect(seedStretches()).toHaveLength(45);
+    expect(seedStretches()).toHaveLength(152);
     expect(STRETCH_REGIONS).toHaveLength(7);
     expect(BANDS).toHaveLength(4);
     expect(STRENGTH_EXERCISES).toHaveLength(253);
@@ -61,9 +62,43 @@ describe('seeds', () => {
       pose: 'custom',
     });
     const all = await allStretches();
-    expect(all).toHaveLength(46);
+    expect(all).toHaveLength(153);
     expect(all.at(-1)?.custom).toBe(true);
     expect(await allStrengthExercises()).toHaveLength(STRENGTH_EXERCISES.length);
+  });
+});
+
+describe('stretch library coverage', () => {
+  it('has 150 or more stretches, each with muscle groups', () => {
+    const all = seedStretches();
+    expect(all.length).toBeGreaterThanOrEqual(150);
+    for (const s of all) expect(s.muscles.length, s.id).toBeGreaterThan(0);
+  });
+
+  it('gives every muscle group at least 3 stretches', () => {
+    const all = seedStretches();
+    for (const g of MUSCLE_GROUPS) {
+      const n = all.filter((s) => (s.muscles as string[]).includes(g.key)).length;
+      expect(n, g.key).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('keeps every region pool id real, with no repeats inside a pool', () => {
+    const ids = new Set(seedStretches().map((s) => s.id));
+    for (const r of STRETCH_REGIONS) {
+      for (const pool of r.pools) {
+        expect(new Set(pool).size).toBe(pool.length);
+        for (const id of pool) expect(ids.has(id), `${r.title}: ${id}`).toBe(true);
+      }
+    }
+  });
+
+  it('resolves every pose key', () => {
+    for (const s of seedStretches()) expect(() => posePair(s.pose), s.id).not.toThrow();
+  });
+
+  it('adds at most 10 poses beyond the original 45', () => {
+    expect(new Set(seedStretches().map((s) => s.pose)).size).toBeLessThanOrEqual(55);
   });
 });
 

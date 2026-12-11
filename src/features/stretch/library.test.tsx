@@ -47,15 +47,15 @@ beforeEach(async () => {
 describe('search helpers', () => {
   const items = libraryItems([]);
 
-  it('lists the 45 seed stretches', () => {
-    expect(items).toHaveLength(45);
-    expect(new Set(items.map((i) => i.id)).size).toBe(45);
+  it('lists the 152 seed stretches', () => {
+    expect(items).toHaveLength(152);
+    expect(new Set(items.map((i) => i.id)).size).toBe(152);
     expect(items.every((i) => !i.custom && i.cues.length > 0)).toBe(true);
   });
 
   it('matches name or target, ignoring case and spaces at the ends', () => {
-    expect(searchLibrary(items, '').length).toBe(45);
-    expect(searchLibrary(items, '   ').length).toBe(45);
+    expect(searchLibrary(items, '').length).toBe(152);
+    expect(searchLibrary(items, '   ').length).toBe(152);
     const byName = searchLibrary(items, '  HAMSTRING ');
     expect(byName.map((i) => i.id)).toContain('ham');
     const target = stretchDetails('quad', [])!.target;
@@ -67,7 +67,7 @@ describe('search helpers', () => {
     const result = await saveCustomStretch(customInput);
     if (!result.ok) throw new Error('setup');
     const all = libraryItems([result.value]);
-    expect(all).toHaveLength(46);
+    expect(all).toHaveLength(153);
     expect(all.at(-1)).toMatchObject({ name: 'Neck roll', custom: true, source: null });
   });
 });
@@ -76,17 +76,17 @@ describe('library screen', () => {
   it('lists every stretch and filters as you type', async () => {
     renderAt('/stretch/library');
     expect(
-      await screen.findByText('45 stretches. Tap one for cues and notes.'),
+      await screen.findByText('152 stretches. Tap one for cues and notes.'),
     ).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Stretches' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(45);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(152);
 
     type('Search stretches', 'hamstring');
     const shown = within(screen.getByRole('list', { name: 'Stretches' })).getAllByRole(
       'listitem',
     );
     expect(shown.length).toBeGreaterThan(0);
-    expect(shown.length).toBeLessThan(45);
+    expect(shown.length).toBeLessThan(152);
     expect(
       within(screen.getByRole('list', { name: 'Stretches' })).getByText(
         'Supine hamstring',
@@ -201,7 +201,7 @@ describe('custom stretch form', () => {
       await screen.findByRole('heading', { name: 'Stretch library' }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText('46 stretches. Tap one for cues and notes.'),
+      await screen.findByText('153 stretches. Tap one for cues and notes.'),
     ).toBeInTheDocument();
 
     const [row] = await db.stretchExercises.toArray();
@@ -261,7 +261,7 @@ describe('custom stretch form', () => {
     ).toBeInTheDocument();
     // The pose list offers a plain figure first, then one drawing per built-in stretch.
     const options = within(screen.getByLabelText('Pose picture')).getAllByRole('option');
-    expect(options).toHaveLength(46);
+    expect(options).toHaveLength(153);
     expect(options[0]).toHaveTextContent('Plain standing figure');
   });
 
@@ -329,7 +329,7 @@ describe('deleting a custom stretch', () => {
     expect(await db.stretchExercises.count()).toBe(0);
     expect((await db.stretchRoutines.get(1))?.rows.map((r) => r.id)).toEqual(['ham']);
     expect(
-      await screen.findByText('45 stretches. Tap one for cues and notes.'),
+      await screen.findByText('152 stretches. Tap one for cues and notes.'),
     ).toBeInTheDocument();
   });
 });
