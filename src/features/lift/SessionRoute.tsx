@@ -1,18 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   addSet,
-  adjustSet,
   FinishError,
   finishSession,
-  getSessionSets,
+  loadSessionData,
   removeSet,
   saveNote,
   setEffort,
   setExerciseLevel,
-  setExerciseLoad,
-  toggleDone,
   WARMUP_REST_SECS,
 } from '../../data/lift';
 import { catalogOf, detailsOf, engineContext } from '../../data/liftContext';
@@ -24,12 +21,14 @@ import { ChoiceChips } from '../../ui/Chips';
 import { Stepper } from '../../ui/Stepper';
 import { formatWeight } from '../../domain/units';
 import layout from '../../ui/layout.module.css';
-import { chime, prepareAudio, vibrate } from '../stretch/signals';
-import { useDeadlineTimer } from '../stretch/useDeadlineTimer';
+import { prepareAudio } from '../stretch/signals';
 import { useWakeLock } from '../stretch/useWakeLock';
 import { BAND_NAMES, describePrescription, planToPrescription } from './format';
-import { useLiftData } from './hooks';
-import { RestDock } from './RestDock';
+import { RestTimer, type RestHandle } from './RestTimer';
+import { useSessionEdits } from './useSessionEdits';
+import { saveSettings } from '../../data/repos';
+import { Switch } from '../../ui/Switch';
+import type { LiftData } from '../../data/liftContext';
 import { SetRow } from './SetRow';
 import styles from './SessionRoute.module.css';
 import { Loading } from '../../ui/Loading';
@@ -43,9 +42,9 @@ const EFFORTS = [
 
 export function SessionRoute() {
   const { id = '' } = useParams();
-  const data = useLiftData();
-  const sets = useLiveQuery(() => getSessionSets(id), [id]);
-  if (!data || !sets) return <Loading />;
+  const view = useLiveQuery(() => loadSessionData(id), [id]);
+  if (!view) return <Loading />;
+  const { data, sets } = view;
   const session = data.sessions.find((s) => s.id === id);
   if (!session) return <Navigate to="/lift" replace />;
   if (session.status === 'done') return <Navigate to={`/lift/summary/${id}`} replace />;
@@ -54,12 +53,12 @@ export function SessionRoute() {
 
 function Logger({
   session,
-  sets,
+  sets: rawSets,
   data,
 }: {
   session: LiftSession;
   sets: LiftSet[];
-  data: NonNullable<ReturnType<typeof useLiftData>>;
+  data: LiftData;
 }) {
   const navigate = useNavigate();
   const catalog = catalogOf(data.custom);
@@ -68,26 +67,13 @@ function Logger({
   const notes = new Map(data.states.map((r) => [r.exerciseId, r.notes]));
   const { settings } = data;
 
-  const [rest, setRest] = useState<{ after: string } | null>(null);
-  const endHandler = useRef<() => void>(() => {});
-  const timer = useDeadlineTimer(() => endHandler.current(), 0);
+  const restRef = useRef<RestHandle>(null);
+  const edits = useSessionEdits(session.id, rawSets);
+  const sets = edits.sets;
   useWakeLock(true);
   const [problem, setProblem] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
   const finishing = useRef(false);
-
-  useEffect(() => {
-    endHandler.current = () => {
-      if (settings.sound) chime();
-      if (settings.vibration) vibrate();
-    };
-  });
-
-  function startRest(secs: number, after: string) {
-    if (secs <= 0) return;
-    setRest({ after });
-    timer.load(secs, true);
-  }
 
   async function finish() {
     if (finishing.current) return;
@@ -95,6 +81,7 @@ function Logger({
     setProblem('');
     setMissing([]);
     try {
+      await edits.flush();
       await finishSession(session.id);
       navigate(`/lift/summary/${session.id}`);
     } catch (e) {
@@ -117,6 +104,12 @@ function Logger({
           Back to lift
         </Link>
       </div>
+
+      <Switch
+        label="Same weight for every set"
+        checked={settings.sameLoadAllSets}
+        onChange={(sameLoadAllSets) => void saveSettings({ sameLoadAllSets })}
+      />
 
       {session.exercises.map((entry) => {
         const exercise = catalog.find((c) => c.id === entry.exerciseId);
@@ -179,8 +172,7 @@ function Logger({
                   format={(v) => formatWeight(v, plan.unit)}
                   entry={{ unit: plan.unit }}
                   onChange={(v) =>
-                    void setExerciseLoad(
-                      session.id,
+                    edits.setLoadAll(
                       entry.exerciseId,
                       v > 0 && v < lightest ? lightest : v,
                     )
@@ -231,18 +223,16 @@ function Logger({
                   requiresLoad={plan.scheme === 'load'}
                   increment={increment}
                   hold={hold}
-                  onAdjust={(d) => void adjustSet(s.id, d)}
+                  onAdjust={(d) => edits.adjust(s.id, d)}
                   onRemove={() => void removeSet(s.id)}
                   onToggleDone={() => {
                     // This tap is the user gesture the browser needs to allow the chime.
                     prepareAudio();
-                    void toggleDone(s.id).then((saved) => {
-                      if (!saved.done) return;
-                      startRest(
-                        s.kind === 'warmup' ? WARMUP_REST_SECS : plan.restSec,
-                        `${details[entry.exerciseId]?.name ?? 'exercise'}, ${name.toLowerCase()}`,
-                      );
-                    });
+                    if (!edits.toggle(s.id)) return;
+                    restRef.current?.start(
+                      s.kind === 'warmup' ? WARMUP_REST_SECS : plan.restSec,
+                      `${details[entry.exerciseId]?.name ?? 'exercise'}, ${name.toLowerCase()}`,
+                    );
                   }}
                 />
               ))}
@@ -280,27 +270,14 @@ function Logger({
         );
       })}
 
-      {problem ? (
+      {problem || edits.problem ? (
         <p className={layout.error} role="alert">
-          {problem}
+          {problem || edits.problem}
         </p>
       ) : null}
 
       <div className={styles.dock}>
-        {rest ? (
-          <RestDock
-            remaining={timer.remaining}
-            after={rest.after}
-            onAddThirty={() => {
-              prepareAudio();
-              timer.load(timer.remaining + 30, true);
-            }}
-            onSkip={() => {
-              timer.load(0, false);
-              setRest(null);
-            }}
-          />
-        ) : null}
+        <RestTimer ref={restRef} sound={settings.sound} vibration={settings.vibration} />
         <Button full onClick={() => void finish()}>
           Finish session
         </Button>

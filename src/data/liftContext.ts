@@ -42,12 +42,27 @@ const asPick = (e: StrengthExercise): PickExercise => ({
 
 /** Seed exercises plus the user's custom ones, in the shape the engine and picker take. */
 export function catalogOf(custom: StrengthExercise[]): PickExercise[] {
-  return [...STRENGTH_EXERCISES, ...custom].map(asPick);
+  return remember('catalog', custom, () =>
+    [...STRENGTH_EXERCISES, ...custom].map(asPick),
+  );
+}
+
+// The catalog is rebuilt on every render of a busy screen. Keep the last one per custom list.
+const cache = new Map<string, { key: string; value: unknown }>();
+function remember<T>(name: string, custom: StrengthExercise[], make: () => T): T {
+  const key = JSON.stringify(custom);
+  const hit = cache.get(name);
+  if (hit && hit.key === key) return hit.value as T;
+  const value = make();
+  cache.set(name, { key, value });
+  return value;
 }
 
 /** Display details for an exercise: name, cues, muscles. */
 export function detailsOf(custom: StrengthExercise[]): Record<string, StrengthExercise> {
-  return Object.fromEntries([...STRENGTH_EXERCISES, ...custom].map((e) => [e.id, e]));
+  return remember('details', custom, () =>
+    Object.fromEntries([...STRENGTH_EXERCISES, ...custom].map((e) => [e.id, e])),
+  );
 }
 
 /**

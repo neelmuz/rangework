@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { markOnce, saveStartup } from './ui/startup';
+import { markOnce, saveStartup } from './lib/diag';
 import { TabBar } from './ui/TabBar';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 import { UpdateProvider } from './ui/update';

@@ -73,6 +73,36 @@ export async function loadLiftData(): Promise<LiftData> {
   return { settings, profile, meta, states, sessions, sets, custom };
 }
 
+/**
+ * What the session screen reads: one session and its sets, not the whole history. A write on this
+ * screen then re-reads a few rows, however many sessions were logged before.
+ */
+export async function loadSessionData(
+  id: string,
+): Promise<{ data: LiftData; sets: LiftSet[] }> {
+  const [settings, profile, meta, states, session, sets, custom] = await Promise.all([
+    getSettings(),
+    getProfile(),
+    getMeta(),
+    db.exerciseState.toArray(),
+    db.liftSessions.get(id),
+    getSessionSets(id),
+    db.strengthExercises.toArray(),
+  ]);
+  return {
+    data: {
+      settings,
+      profile,
+      meta,
+      states,
+      sessions: session ? [session] : [],
+      sets: [],
+      custom,
+    },
+    sets,
+  };
+}
+
 export async function getActiveSession(): Promise<LiftSession | undefined> {
   return db.liftSessions.where('status').equals('active').first();
 }

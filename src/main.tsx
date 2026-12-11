@@ -5,7 +5,7 @@ import { App } from './App';
 import './styles/tokens.css';
 import './styles/global.css';
 import { openDb } from './data/db';
-import { mark } from './ui/startup';
+import { mark } from './lib/diag';
 
 mark('bundle-start');
 // Start opening the database now. React renders at once and the screens wait on their reads.

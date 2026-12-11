@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { formatMarks, getMarks } from './startup';
+import { formatMarks, formatOps, getMarks } from '../lib/diag';
 import { Button } from './Button';
 import layout from './layout.module.css';
 import styles from './StartupCheck.module.css';
@@ -46,6 +46,7 @@ function within2s<T>(p: Promise<T> | undefined): Promise<T | 'no answer'> {
 async function gather(): Promise<string[]> {
   const lines = formatMarks(getMarks());
   lines.push(`Page time now: ${Math.round(performance.now())} ms`);
+  lines.push(...formatOps());
   const nav = navigator as Navigator & NavigatorExtras;
   lines.push(`Database probe: waiting`);
   try {

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { mark } from '../ui/startup';
+import { mark, recordOp } from '../lib/diag';
 import type {
   CheckIn,
   ExerciseState,
@@ -52,6 +52,32 @@ export class RangeworkDB extends Dexie {
 }
 
 export const db = new RangeworkDB();
+
+// Times every operation. Slow ones are listed in the startup panel and in Settings > About.
+db.use({
+  stack: 'dbcore',
+  name: 'timing',
+  create: (down) => ({
+    ...down,
+    table: (name) => {
+      const t = down.table(name);
+      const timed =
+        <A extends unknown[], R>(op: string, fn: (...a: A) => Promise<R>) =>
+        (...a: A): Promise<R> => {
+          const start = performance.now();
+          return fn(...a).finally(() => recordOp(op, name, performance.now() - start));
+        };
+      return {
+        ...t,
+        mutate: timed('write', t.mutate.bind(t)),
+        get: timed('get', t.get.bind(t)),
+        getMany: timed('getMany', t.getMany.bind(t)),
+        query: timed('query', t.query.bind(t)),
+        count: timed('count', t.count.bind(t)),
+      };
+    },
+  }),
+});
 
 // Another tab or an old worker holding the database open would show up here.
 db.on('blocked', () => mark('db-blocked'));

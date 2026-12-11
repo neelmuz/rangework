@@ -8,7 +8,7 @@ import {
   mark,
   markOnce,
   saveStartup,
-} from './startup';
+} from '../lib/diag';
 
 beforeEach(() => {
   window.__rw = { marks: [] };

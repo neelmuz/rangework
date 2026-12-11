@@ -2,7 +2,10 @@ import pkg from '../../../package.json';
 import { APP_NAME } from '../../config/app';
 import { STRETCH_SOURCES } from '../../data/seed';
 import { Section } from '../../ui/Section';
-import { formatMarks, loadStartup } from '../../ui/startup';
+import { useState } from 'react';
+import { formatMarks, formatOps, loadStartup } from '../../lib/diag';
+import { formatSpeed, rowCounts, runSpeedCheck } from '../../data/speedCheck';
+import { Button } from '../../ui/Button';
 import { SettingsPage } from './Page';
 import layout from '../../ui/layout.module.css';
 
@@ -16,6 +19,69 @@ const SAFETY_NOTES = [
   'Kicking also needs strength and technical practice. Do your sport warm-up before hard kicks.',
   'Illustrations are simple position guides and show one example side.',
 ];
+
+function SpeedCheck() {
+  const [lines, setLines] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function run() {
+    setBusy(true);
+    setCopied(false);
+    try {
+      const speed = await runSpeedCheck();
+      const counts = await rowCounts();
+      setLines([
+        ...formatSpeed(speed),
+        ...formatOps(),
+        'Rows: ' +
+          Object.entries(counts)
+            .filter(([, n]) => n > 0)
+            .map(([k, n]) => `${k} ${n}`)
+            .join(', '),
+      ]);
+    } catch (e) {
+      setLines([
+        `Speed check failed: ${e instanceof Error ? e.message : 'unknown error'}`,
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText((lines ?? []).join('\n'));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <Section title="Speed check">
+      <p className={layout.hint}>
+        Times saving and reading on this device, using a scratch database. Your data is
+        not touched. Run it if the app feels slow.
+      </p>
+      <Button variant="secondary" full disabled={busy} onClick={() => void run()}>
+        {busy ? 'Running' : 'Run speed check'}
+      </Button>
+      {lines ? (
+        <>
+          <ul className={layout.list} role="status">
+            {lines.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ul>
+          <Button variant="secondary" full onClick={() => void copy()}>
+            {copied ? 'Copied' : 'Copy details'}
+          </Button>
+        </>
+      ) : null}
+    </Section>
+  );
+}
 
 export function AboutSettings() {
   const startup = loadStartup();
@@ -47,6 +113,7 @@ export function AboutSettings() {
           <p className={layout.hint}>Nothing recorded yet.</p>
         )}
       </Section>
+      <SpeedCheck />
       <Section title="Safety notes">
         <ul className={layout.list}>
           {SAFETY_NOTES.map((note) => (

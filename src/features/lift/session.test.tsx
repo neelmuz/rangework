@@ -150,6 +150,10 @@ describe('resuming', () => {
     );
     fireEvent.click(within(chest).getByRole('button', { name: 'Mark done, Set 1' }));
     const id = (await getActiveSession())!.id;
+    // The tap shows at once and saves in the background. Wait for the save, as a person would.
+    await waitFor(async () =>
+      expect(await db.liftSets.filter((r) => r.done).count()).toBe(1),
+    );
 
     // A fresh mount stands for a reload: everything comes from the database.
     document.body.innerHTML = '';

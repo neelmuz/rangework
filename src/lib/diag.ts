@@ -56,3 +56,47 @@ export function loadStartup(): { at: string; marks: Mark[] } | null {
     return null;
   }
 }
+
+/** One database operation that took long enough to matter. */
+export interface SlowOp {
+  op: string;
+  table: string;
+  ms: number;
+  at: number;
+}
+
+const SLOW_OP_MS = 50;
+const MAX_SLOW = 50;
+const slow: SlowOp[] = [];
+let opCount = 0;
+let opMax = 0;
+
+/** Called by the database layer after each operation. Only slow ones are kept. */
+export function recordOp(op: string, table: string, ms: number): void {
+  opCount += 1;
+  if (ms > opMax) opMax = Math.round(ms);
+  if (ms < SLOW_OP_MS) return;
+  slow.push({ op, table, ms: Math.round(ms), at: Math.round(performance.now()) });
+  if (slow.length > MAX_SLOW) slow.shift();
+}
+
+export const getOpStats = () => ({
+  count: opCount,
+  maxMs: opMax,
+  slow: [...slow],
+});
+
+export const formatOps = (): string[] => {
+  const s = getOpStats();
+  return [
+    `Database operations: ${s.count}, slowest ${s.maxMs} ms`,
+    ...s.slow.map((o) => `Slow ${o.op} on ${o.table}: ${o.ms} ms at ${o.at} ms`),
+  ];
+};
+
+/** For tests. */
+export function resetOps(): void {
+  slow.length = 0;
+  opCount = 0;
+  opMax = 0;
+}
