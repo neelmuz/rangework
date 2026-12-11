@@ -17,6 +17,7 @@ import { swapPool } from './plan';
 import { catalogOf, detailsOf, engineContext } from '../../data/liftContext';
 import { LADDERS } from '../../data/seed';
 import type { LiftSet, LiftSession } from '../../data/schemas';
+import { HowTo } from './HowTo';
 import { LIFT_SCALED_NOTE, scaledLoad } from '../../domain/injury';
 import { barWeight, exerciseIncrement } from '../../domain/strength/increments';
 import { START_STEP } from '../../config/program';
@@ -224,6 +225,7 @@ function Logger({
             {mine.some((s) => s.done) ? null : (
               <p className={styles.meta}>Machine taken? Swap for a similar exercise.</p>
             )}
+            <HowTo id={entry.exerciseId} name={details[entry.exerciseId]?.name ?? entry.exerciseId} />
             {text.notes.map((n) => (
               <p key={n} className={styles.meta}>
                 {n}

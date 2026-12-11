@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { discardSession, startSession } from '../../data/lift';
 import {
   activeSession,
@@ -14,7 +14,6 @@ import type { Focus } from '../../domain/strength/picker';
 import {
   SUBGROUPS,
   groupLabel,
-  groupOfMuscle,
   groupsIn,
   type MuscleGroupKey,
 } from '../../domain/strength/muscles';
@@ -27,6 +26,8 @@ import layout from '../../ui/layout.module.css';
 import { FOCUS_LABELS, describePrescription } from './format';
 import { useLiftData } from './hooks';
 import { WeekTarget } from '../today/WeekTarget';
+import { HowTo } from './HowTo';
+import { muscleLine } from './muscleLine';
 import { PickSheet } from './PickSheet';
 import { SwapSheet } from './SwapSheet';
 import {
@@ -289,6 +290,7 @@ export function LiftScreen() {
                       {n}
                     </span>
                   ))}
+                  <HowTo id={p.exercise.id} name={p.name} />
                 </div>
                 <div className={styles.tools}>
                   <button
@@ -336,6 +338,10 @@ export function LiftScreen() {
           {problem}
         </p>
       ) : null}
+
+      <Link to="/lift/library" className={layout.linkRow}>
+        Exercise library
+      </Link>
 
       <div className={styles.footer}>
         <Button
@@ -385,14 +391,4 @@ export function LiftScreen() {
       </Sheet>
     </div>
   );
-}
-
-/** The muscle groups an exercise works, main one first, without repeats. */
-function muscleLine(muscles: readonly string[]): string {
-  const seen: MuscleGroupKey[] = [];
-  for (const m of muscles) {
-    const g = groupOfMuscle(m);
-    if (g && !seen.includes(g)) seen.push(g);
-  }
-  return seen.map((g) => groupLabel(g)).join(', ');
 }

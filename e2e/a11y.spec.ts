@@ -125,3 +125,18 @@ test('no serious accessibility findings on the injury screens', async ({ page })
   await expect(page.getByRole('list', { name: 'Flagged items' })).toBeVisible();
   await scan(page, 'Injuries settings');
 });
+
+test('no serious accessibility findings on the exercise library and a how-to', async ({ page }) => {
+  await completeOnboarding(page);
+  await page.goto('/#/lift/library');
+  await expect(page.getByRole('heading', { level: 1, name: 'Exercise library' })).toBeVisible();
+  await scan(page, 'Exercise library');
+  await page.getByRole('list', { name: 'Exercises' }).getByRole('button').first().click();
+  await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+  await scan(page, 'Exercise how-to sheet');
+  await page.keyboard.press('Escape');
+  await page.goto('/#/lift');
+  await page.getByRole('button', { name: /^How to: / }).first().click();
+  await expect(page.getByRole('img', { name: /start and finish positions/ })).toBeVisible();
+  await scan(page, 'Lift start with a how-to open');
+});

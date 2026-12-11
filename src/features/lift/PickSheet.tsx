@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '../../ui/Button';
 import { matchesQuery } from '../../ui/matchesQuery';
 import { SearchField } from '../../ui/SearchField';
+import { HowTo } from './HowTo';
 import { Sheet } from '../../ui/Sheet';
 import layout from '../../ui/layout.module.css';
 import styles from './LiftScreen.module.css';
@@ -56,6 +57,7 @@ export function PickSheet({
                 <span className={styles.name}>{c.name}</span>
                 <span className={styles.meta}>{c.detail}</span>
               </button>
+              <HowTo id={c.id} name={c.name} />
             </li>
           ))}
         </ul>
