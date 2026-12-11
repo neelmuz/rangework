@@ -25,6 +25,7 @@ export interface Settings {
   autoAdvance: boolean;
   sound: boolean;
   vibration: boolean;
+  sameLoadAllSets: boolean;
   /** Seconds of easy movement before the first stretch. */
   stretchWarmupSec: number;
   /** Hold time for a new stretch. */
@@ -48,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoAdvance: true,
   sound: true,
   vibration: true,
+  sameLoadAllSets: true,
   stretchWarmupSec: 300,
   defaultHoldSec: 30,
   backupReminderDays: 14,

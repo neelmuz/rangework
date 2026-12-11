@@ -22,6 +22,7 @@ import {
 } from '../profile/fields';
 import { SettingsPage } from './Page';
 import { Loading } from '../../ui/Loading';
+import layout from '../../ui/layout.module.css';
 
 const CLASS_LABELS: Record<IncrementClass, string> = {
   lower_compound: 'Lower body compounds',
@@ -102,6 +103,17 @@ export function UnitsSettings() {
           onUnits={(next) => saveSettings({ units: next })}
           onWeekStart={(weekStart) => saveSettings({ weekStart })}
         />
+      </Section>
+      <Section title="Logging a lift">
+        <Switch
+          label="Same weight for every set"
+          checked={settings.sameLoadAllSets}
+          onChange={(sameLoadAllSets) => saveSettings({ sameLoadAllSets })}
+        />
+        <p className={layout.hint}>
+          Enter the weight once for each exercise. It applies to every set not marked
+          done. Warm-ups keep their own weights. Turn this off to set each set's weight.
+        </p>
       </Section>
       <Section title={`Load increments (${units})`}>
         {INCREMENT_CLASSES.map((cls) => {

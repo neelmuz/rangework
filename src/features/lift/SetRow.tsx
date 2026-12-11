@@ -9,6 +9,10 @@ interface Props {
   label: string;
   /** Show a load stepper. Bands and bodyweight work have none. */
   showLoad: boolean;
+  /** The exercise has one weight box for all its sets, so a set with no load points there. */
+  sharedLoad?: boolean;
+  /** The set needs a load before it can be marked done. */
+  requiresLoad: boolean;
   /** The jump of the load stepper. */
   increment: number;
   /** A hold counts seconds, not reps. */
@@ -23,6 +27,8 @@ export function SetRow({
   set,
   label,
   showLoad,
+  sharedLoad,
+  requiresLoad,
   increment,
   hold,
   onToggleDone,
@@ -30,11 +36,13 @@ export function SetRow({
   onRemove,
 }: Props) {
   // A load set must have a load, and the failure set must have the reps that were done.
-  const needsLoad = showLoad && set.load === 0;
+  const needsLoad = requiresLoad && set.load === 0;
   const needsReps = set.kind === 'failure' && set.reps === 0;
   const blocked = !set.done && (needsLoad || needsReps);
   const why = needsLoad
-    ? 'Pick a load first.'
+    ? sharedLoad
+      ? 'Set the weight for all sets first.'
+      : 'Pick a load first.'
     : needsReps
       ? 'Enter the reps you did.'
       : '';

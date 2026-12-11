@@ -4,6 +4,7 @@ import * as signals from '../stretch/signals';
 import { App } from '../../App';
 import { db } from '../../data/db';
 import { getActiveSession } from '../../data/lift';
+import { saveSettings } from '../../data/repos';
 import { onboard } from '../../test/liftHelpers';
 
 function renderAt(path = '/lift') {
@@ -288,5 +289,73 @@ describe('review fixes in the UI', () => {
     fireEvent.click(button('Finish session'));
     const next = await screen.findByRole('list', { name: 'Next time' });
     expect(next).toHaveTextContent('Push-up progression: 3 x 6: Incline push-up');
+  });
+});
+
+describe('same weight for every set', () => {
+  async function startChestOnly() {
+    renderAt();
+    await waitFor(() => expect(names()).toHaveLength(4));
+    for (const n of [
+      'Overhead shoulder press',
+      'Overhead triceps extension',
+      'Triceps pushdown',
+    ]) {
+      fireEvent.click(button(`Remove ${n}`));
+    }
+    fireEvent.click(button('Start session'));
+    return screen.findByRole('region', { name: 'Chest press' });
+  }
+
+  const loadOf = async (setNo: number) =>
+    (await db.liftSets.toArray()).filter(
+      (s) => s.exerciseId === 'chest_press' && s.kind === 'working',
+    )[setNo - 1].load;
+
+  it('shows one weight box per exercise and sets every set from it', async () => {
+    const chest = await startChestOnly();
+    // No weight box on the working sets.
+    expect(within(chest).queryByRole('group', { name: /Set 1 load/ })).toBeNull();
+    await typeValue(chest, /starting load: .*Tap to type/, '100');
+    await waitFor(async () => {
+      expect(await loadOf(1)).toBe(100);
+      expect(await loadOf(5)).toBe(100);
+    });
+  });
+
+  it('a change after a set is done leaves the done set and updates the rest', async () => {
+    const chest = await startChestOnly();
+    await typeValue(chest, /starting load: .*Tap to type/, '100');
+    await waitFor(async () => expect(await loadOf(5)).toBe(100));
+    const set1 = within(chest).getByRole('button', { name: 'Mark done, Set 1' });
+    await waitFor(() => expect(set1).toBeEnabled());
+    fireEvent.click(set1);
+    await waitFor(async () =>
+      expect(await db.liftSets.filter((r) => r.done).count()).toBe(1),
+    );
+    await typeValue(chest, /(starting load|weight for all sets): .*Tap to type/, '110');
+    await waitFor(async () => expect(await loadOf(2)).toBe(110));
+    expect(await loadOf(1)).toBe(100);
+    expect(await loadOf(5)).toBe(110);
+  });
+
+  it('blocks a set until the shared weight is set', async () => {
+    const chest = await startChestOnly();
+    expect(
+      within(chest).getAllByText('Set the weight for all sets first.').length,
+    ).toBeGreaterThan(0);
+    expect(
+      within(chest).getByRole('button', { name: 'Mark done, Set 1' }),
+    ).toBeDisabled();
+  });
+
+  it('turned off, every set has its own weight box', async () => {
+    await saveSettings({ sameLoadAllSets: false });
+    const chest = await startChestOnly();
+    await typeValue(chest, /starting load: .*Tap to type/, '100');
+    await waitFor(() =>
+      expect(within(chest).getAllByText('100 lb').length).toBeGreaterThan(1),
+    );
+    expect(within(chest).getByRole('group', { name: /Set 1 load/ })).toBeInTheDocument();
   });
 });

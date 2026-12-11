@@ -148,6 +148,7 @@ function Logger({
         };
         const labeled = mine.map((s) => ({ s, name: label(s) }));
         const hold = plan.measure === 'hold';
+        const shared = settings.sameLoadAllSets && plan.scheme === 'load';
 
         return (
           <section
@@ -163,12 +164,14 @@ function Logger({
               </p>
             ))}
 
-            {plan.scheme === 'load' && plan.needsStart ? (
+            {plan.scheme === 'load' && (plan.needsStart || shared) ? (
               <div className={styles.field}>
-                <span className={layout.fieldLabel}>Starting load</span>
+                <span className={layout.fieldLabel}>
+                  {plan.needsStart || !shared ? 'Starting load' : 'Weight for all sets'}
+                </span>
                 <Stepper
-                  label={`${details[entry.exerciseId]?.name} starting load`}
-                  value={firstWork?.load ?? 0}
+                  label={`${details[entry.exerciseId]?.name} ${plan.needsStart || !shared ? 'starting load' : 'weight for all sets'}`}
+                  value={(working.find((s) => !s.done) ?? firstWork)?.load ?? 0}
                   min={0}
                   max={2000}
                   step={increment}
@@ -183,7 +186,9 @@ function Logger({
                   }
                 />
                 <p className={layout.hint}>
-                  Pick a load you judge easy for the first set.
+                  {plan.needsStart
+                    ? 'Pick a load you judge easy for the first set.'
+                    : 'Applies to every set not marked done.'}
                 </p>
               </div>
             ) : null}
@@ -219,7 +224,10 @@ function Logger({
                   key={s.id}
                   set={s}
                   label={name}
-                  showLoad={plan.scheme === 'load'}
+                  // With one shared weight box, only warm-ups keep a weight box of their own.
+                  showLoad={plan.scheme === 'load' && (!shared || s.kind === 'warmup')}
+                  sharedLoad={shared && s.kind !== 'warmup'}
+                  requiresLoad={plan.scheme === 'load'}
                   increment={increment}
                   hold={hold}
                   onAdjust={(d) => void adjustSet(s.id, d)}

@@ -121,6 +121,8 @@ export const settingsSchema = z.object({
   autoAdvance: z.boolean(),
   sound: z.boolean(),
   vibration: z.boolean(),
+  /** One weight box per exercise sets every working set. Old rows and backups read as on. */
+  sameLoadAllSets: z.boolean().default(true),
   stretchWarmupSec: z.number().int().min(0).max(600).default(300),
   defaultHoldSec: z.number().int().min(5).max(600).default(30),
   backupReminderDays: z.union([z.literal(0), z.literal(14), z.literal(30)]).default(14),
