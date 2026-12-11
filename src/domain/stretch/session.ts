@@ -15,7 +15,8 @@ export interface Step {
   total: number;
 }
 
-export type SessionRegion = number | 'quick';
+/** A region 0 to 6, a quick full body, or a cool-down matched to the day's lift. */
+export type SessionRegion = number | 'quick' | 'paired';
 
 export const WARMUP_STEP_SECS = 60;
 

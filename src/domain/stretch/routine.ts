@@ -112,14 +112,95 @@ export function generateRoutine(input: GenerateInput): RoutineRow[] {
     return rowFor(id, secs, ROUNDS, input.exercises);
   });
 
-  const cap = input.minutes * 60;
-  while (totalSeconds(rows, input.warmupSec) > cap) {
+  return trimToSession(rows, input.minutes, input.warmupSec);
+}
+
+/** Trims holds, 5 s at a time from the first row above 30 s, until the session fits. */
+function trimToSession(
+  rows: RoutineRow[],
+  minutes: SessionMinutes,
+  warmupSec: number,
+): RoutineRow[] {
+  const cap = minutes * 60;
+  while (totalSeconds(rows, warmupSec) > cap) {
     const row = rows.find((r) => r.secs > MIN_HOLD_SECS);
     if (!row) break;
     row.secs -= 5;
   }
   return rows;
 }
+
+/** A hold stretch that can be matched to muscle groups. */
+export interface PairCandidate {
+  id: string;
+  muscles: readonly string[];
+  /** The difficulty level the stretch was written for, 0 to 3. */
+  level: number;
+  /** The region the stretch belongs to, 0 to 6. */
+  region: number;
+}
+
+export interface PairedInput {
+  /** The muscle groups the lift worked. */
+  groups: readonly string[];
+  minutes: SessionMinutes;
+  warmupSec: number;
+  candidates: ReadonlyArray<PairCandidate>;
+  /** The user's band, 0 to 3, for a region. */
+  bandOf: (region: number) => number;
+  exercises: ExerciseLookup;
+}
+
+/**
+ * A cool-down for the muscles a lift worked. Picks stretches one at a time. Each pick covers
+ * the most lift groups that are still uncovered, then the most lift groups overall, then the
+ * level closest to the user's band for that stretch's region, then the id. Once every group is
+ * covered, the next picks repeat the groups with the most stretches left. Dynamic stretches
+ * are left out. Holds follow the band, then are trimmed to the session length.
+ */
+export function generatePairedRoutine(input: PairedInput): RoutineRow[] {
+  const wanted = new Set(input.groups);
+  const covered = new Set<string>();
+  const chosen: PairCandidate[] = [];
+  const pool = input.candidates.filter(
+    (c) => input.exercises[c.id]?.kind === 'Hold' && c.muscles.some((m) => wanted.has(m)),
+  );
+  const count = stretchCountFor(input.minutes);
+  while (chosen.length < count) {
+    let best: PairCandidate | undefined;
+    let bestKey: number[] = [];
+    for (const c of pool) {
+      if (chosen.includes(c)) continue;
+      const hits = c.muscles.filter((m) => wanted.has(m));
+      const fresh = hits.filter((m) => !covered.has(m)).length;
+      const gap = Math.abs(c.level - clampBand(input.bandOf(c.region)));
+      const key = [fresh, hits.length, -gap];
+      const better =
+        best === undefined ||
+        compareKeys(key, bestKey) > 0 ||
+        (compareKeys(key, bestKey) === 0 && c.id < best.id);
+      if (better) {
+        best = c;
+        bestKey = key;
+      }
+    }
+    if (!best) break;
+    chosen.push(best);
+    for (const m of best.muscles) if (wanted.has(m)) covered.add(m);
+  }
+  const rows = chosen.map((c) =>
+    rowFor(c.id, HOLD_SECS[clampBand(input.bandOf(c.region))], ROUNDS, input.exercises),
+  );
+  return trimToSession(rows, input.minutes, input.warmupSec);
+}
+
+/** Lexicographic compare. Positive when `a` is the stronger key. */
+function compareKeys(a: number[], b: number[]): number {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
+}
+
+const clampBand = (b: number) => Math.max(0, Math.min(3, b));
 
 export interface QuickInput {
   /** Pools for all 7 regions: region, then band, then ids. */

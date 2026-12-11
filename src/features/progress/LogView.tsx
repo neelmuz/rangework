@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { db } from '../../data/db';
 import { deleteStretchSession } from '../../data/stretch';
 import { detailsOf } from '../../data/liftContext';
-import { STRETCH_REGIONS } from '../../data/seed';
+import { stretchSessionLabel } from '../stretch/plan';
 import type { LiftSession, StretchSession } from '../../data/schemas';
 import { Button } from '../../ui/Button';
 import { Loading } from '../../ui/Loading';
@@ -127,7 +127,7 @@ export function LogView() {
                 onClick={() => setOpen(e.session)}
               >
                 <span>
-                  {`${dayOf(e.date)}. Stretch: ${e.session.quick ? 'Quick full body' : STRETCH_REGIONS[e.session.region].title}, ${Math.max(1, Math.round(e.session.durationSec / 60))} min`}
+                  {`${dayOf(e.date)}. Stretch: ${stretchSessionLabel(e.session)}, ${Math.max(1, Math.round(e.session.durationSec / 60))} min`}
                 </span>
               </button>
             )}
@@ -152,7 +152,7 @@ export function LogView() {
         {open ? (
           <>
             <p>
-              {open.quick ? 'Quick full body' : STRETCH_REGIONS[open.region].title},{' '}
+              {stretchSessionLabel(open)},{' '}
               {Math.max(1, Math.round(open.durationSec / 60))} min.
             </p>
             <p>Deleting removes it from your log and the week dots. Band levels stay.</p>

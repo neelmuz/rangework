@@ -108,6 +108,7 @@ export interface SessionRecord {
   date: string;
   region: number;
   quick: boolean;
+  paired?: boolean;
   rows: RoutineRow[];
   durationSec: number;
 }
@@ -121,6 +122,7 @@ export async function recordSession(
     date: record.date,
     region: record.region,
     quick: record.quick,
+    ...(record.paired ? { paired: true } : {}),
     rows: record.rows,
     durationSec: Math.max(0, Math.round(record.durationSec)),
     completed: true,

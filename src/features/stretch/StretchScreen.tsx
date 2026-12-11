@@ -12,7 +12,7 @@ import { Section } from '../../ui/Section';
 import { Sheet } from '../../ui/Sheet';
 import layout from '../../ui/layout.module.css';
 import { useStretchContext } from './hooks';
-import { buildPlan, todaysRegion } from './plan';
+import { buildPlan, hasPairedLift, todaysRegion } from './plan';
 import styles from './StretchScreen.module.css';
 import { Loading } from '../../ui/Loading';
 
@@ -38,16 +38,24 @@ export function StretchScreen() {
       ? from
       : null;
   });
+  // True once the user chose the regular routine on a lift day.
+  const [regular, setRegular] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [problem, setProblem] = useState('');
 
   if (!ctx) return <Loading />;
 
   const today = todayISO();
-  const region = picked ?? todaysRegion(ctx);
+  // After a lift today, the suggestion matches that lift. The user can swap to the regular routine.
+  const pairedAvailable = hasPairedLift(ctx);
+  const region: SessionRegion =
+    picked === 'paired' && !pairedAvailable
+      ? todaysRegion(ctx)
+      : (picked ?? (pairedAvailable && !regular ? 'paired' : todaysRegion(ctx)));
   const plan = buildPlan(ctx, region, today);
   const minutes = Math.max(1, Math.round(plan.totalSec / 60));
-  const quick = region === 'quick';
+  const paired = region === 'paired';
+  const quick = region === 'quick' || paired;
 
   async function restoreSuggested() {
     setProblem('');
@@ -66,7 +74,9 @@ export function StretchScreen() {
       <div>
         <h1 className={layout.titleStretch}>Stretch</h1>
         <p>
-          {picked === null && !quick
+          {paired
+            ? 'You lifted today, so this routine matches the muscles you worked.'
+            : picked === null && !quick
             ? 'Suggested next. Pick another region any time.'
             : 'Pick a region, then start.'}
         </p>
@@ -77,9 +87,16 @@ export function StretchScreen() {
       <Section title="Region">
         <ChoiceChips
           label="Region"
-          options={REGION_OPTIONS}
+          options={
+            pairedAvailable
+              ? [{ value: 'paired' as SessionRegion, label: 'Match today’s lift' }, ...REGION_OPTIONS]
+              : REGION_OPTIONS
+          }
           value={region}
-          onChange={(value) => setPicked(value)}
+          onChange={(value) => {
+            setPicked(value);
+            setRegular(value !== 'paired');
+          }}
         />
       </Section>
 
@@ -89,7 +106,11 @@ export function StretchScreen() {
           {plan.manual ? <span className={styles.badge}>Edited</span> : null}
         </div>
         <p className={styles.meta}>
-          {quick ? 'Short holds, one round' : `${plan.bandName} · Week ${plan.week}`}
+          {region === 'quick'
+            ? 'Short holds, one round'
+            : paired
+              ? 'Cool-down for the muscles you lifted'
+              : `${plan.bandName} · Week ${plan.week}`}
           {` · about ${minutes} min with warm-up`}
         </p>
         {isLongSession(plan.totalSec) ? (
@@ -112,6 +133,17 @@ export function StretchScreen() {
           <p className={layout.error} role="alert">
             {problem}
           </p>
+        ) : null}
+        {paired ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setPicked(null);
+              setRegular(true);
+            }}
+          >
+            Use regular routine
+          </Button>
         ) : null}
         {quick ? null : (
           <Button variant="secondary" onClick={() => navigate(`/stretch/edit/${region}`)}>

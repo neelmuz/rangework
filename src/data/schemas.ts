@@ -183,6 +183,8 @@ export const stretchSessionSchema = z.object({
   rows: z.array(routineRowSchema),
   // Quick full body sessions do not belong to one region and do not move the rotation. Missing means false.
   quick: z.boolean().optional(),
+  // A cool-down matched to the day's lift. Stored with quick true, so it does not move the rotation.
+  paired: z.boolean().optional(),
   durationSec: z.number().int().min(0),
   completed: z.boolean(),
 });

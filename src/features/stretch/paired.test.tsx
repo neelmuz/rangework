@@ -1,0 +1,91 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { App } from '../../App';
+import { db } from '../../data/db';
+import { completeOnboarding } from '../../data/onboarding';
+import { seedStretches } from '../../data/seed';
+import { recordSession } from '../../data/stretch';
+import { todayISO } from '../../domain/dates';
+import { defaultDraft } from '../../domain/onboarding';
+import { stretchSessionLabel } from './plan';
+
+function renderAt(path = '/stretch') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+async function liftToday(exerciseIds: string[]) {
+  await db.liftSessions.put({
+    id: 'lift-1',
+    date: todayISO(),
+    location: 'gym',
+    focus: 'legs',
+    startedAt: new Date().toISOString(),
+    endedAt: new Date().toISOString(),
+    status: 'done',
+    exercises: exerciseIds.map((exerciseId) => ({ exerciseId })),
+  });
+}
+
+const routineNames = () =>
+  within(screen.getByRole('list', { name: 'Routine' }))
+    .getAllByRole('listitem')
+    .map((li) => li.textContent ?? '');
+
+beforeEach(async () => {
+  await Promise.all(db.tables.map((t) => t.clear()));
+  await completeOnboarding(defaultDraft());
+});
+
+describe('paired stretch', () => {
+  it('shows the regular suggestion when there was no lift today', async () => {
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Front of hips & quads' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Match today’s lift' })).not.toBeInTheDocument();
+  });
+
+  it('matches a leg day, then swaps to the regular routine', async () => {
+    await liftToday(['squat', 'leg_extension']);
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Matched to today’s lift' }),
+    ).toBeInTheDocument();
+    // Squat and leg extension are quads. The routine is quad and hip stretches, no upper body.
+    const shown = routineNames().map((t) => seedStretches().find((x) => t.startsWith(x.name)));
+    expect(shown.length).toBeGreaterThan(0);
+    for (const x of shown) expect(x?.muscles, x?.id).toContain('quads');
+    expect(screen.getByRole('radio', { name: 'Match today’s lift' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use regular routine' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Front of hips & quads' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use regular routine' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Match today’s lift' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Matched to today’s lift' }),
+    ).toBeInTheDocument();
+  });
+
+  it('records a paired session without moving the rotation', async () => {
+    const row = await recordSession({
+      date: todayISO(),
+      region: 0,
+      quick: true,
+      paired: true,
+      rows: [],
+      durationSec: 600,
+    });
+    expect(row.paired).toBe(true);
+    expect(stretchSessionLabel(row)).toBe('Matched to lift');
+  });
+});

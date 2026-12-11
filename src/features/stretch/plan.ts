@@ -2,8 +2,10 @@ import { weekIndex } from '../../domain/dates';
 import { checkInOn } from '../../domain/progress';
 import { bandInWeek, feedbackByWeek } from '../../domain/stretch/bands';
 import {
+  generatePairedRoutine,
   generateQuickFullBody,
   generateRoutine,
+  type PairCandidate,
   totalSeconds,
   type ExerciseLookup,
   type RoutineRow,
@@ -32,6 +34,8 @@ export interface StretchContext {
   routines: StretchRoutine[];
   sessions: StretchSession[];
   custom: StretchExercise[];
+  /** Muscle group keys of today's lift sessions. Empty or missing when there was no lift today. */
+  liftGroups?: string[];
 }
 
 export interface Plan {
@@ -49,6 +53,24 @@ export interface Plan {
 }
 
 const POOLS = STRETCH_REGIONS.map((r) => r.pools);
+
+/** Hold stretches that carry muscle groups, each with its level and the region of its pool. */
+const PAIR_CANDIDATES: PairCandidate[] = (() => {
+  const regionOf = new Map<string, number>();
+  for (const r of STRETCH_REGIONS) for (const pool of r.pools) for (const id of pool) if (!regionOf.has(id)) regionOf.set(id, r.index);
+  return seedStretches()
+    .filter((s) => regionOf.has(s.id))
+    .map((s) => ({ id: s.id, muscles: s.muscles, level: s.level, region: regionOf.get(s.id)! }));
+})();
+
+/** True when there was a lift today that a paired cool-down can follow. */
+export const hasPairedLift = (ctx: StretchContext): boolean => (ctx.liftGroups?.length ?? 0) > 0;
+
+/** The name shown in logs for a stretch session. */
+export function stretchSessionLabel(s: { quick?: boolean; paired?: boolean; region: number }): string {
+  if (s.paired) return 'Matched to lift';
+  return s.quick ? 'Quick full body' : STRETCH_REGIONS[s.region].title;
+}
 
 /** Seed stretches plus custom ones, in the shape the domain code needs. */
 export function lookupFrom(custom: StretchExercise[]): ExerciseLookup {
@@ -150,6 +172,29 @@ export function buildPlan(
   const week = currentWeek(ctx.meta, today);
   const exercises = lookupFrom(ctx.custom);
   const warmupSec = ctx.settings.stretchWarmupSec;
+
+  if (region === 'paired') {
+    const rows = generatePairedRoutine({
+      groups: ctx.liftGroups ?? [],
+      minutes: ctx.profile.stretchMinutes,
+      warmupSec,
+      candidates: PAIR_CANDIDATES,
+      bandOf: (r) => bandForRegion(ctx, r, week, today),
+      exercises,
+    });
+    return {
+      region,
+      title: 'Matched to today’s lift',
+      band: 0,
+      bandName: 'Cool-down',
+      week,
+      rows,
+      manual: false,
+      warmupSec,
+      totalSec: totalSeconds(rows, warmupSec),
+      exercises,
+    };
+  }
 
   if (region === 'quick') {
     const rows = generateQuickFullBody({

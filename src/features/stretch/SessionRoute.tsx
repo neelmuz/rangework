@@ -18,12 +18,12 @@ import styles from './SessionRoute.module.css';
 import { Loading } from '../../ui/Loading';
 
 function parseRegion(param: string | undefined): SessionRegion | null {
-  if (param === 'quick') return 'quick';
+  if (param === 'quick' || param === 'paired') return param;
   if (param !== undefined && /^[0-6]$/.test(param)) return Number(param);
   return null;
 }
 
-/** /stretch/session/:region where region is 0 to 6 or "quick". */
+/** /stretch/session/:region where region is 0 to 6, "quick" or "paired". */
 export function SessionRoute() {
   const { region: param } = useParams();
   const ctx = useStretchContext();
@@ -61,7 +61,9 @@ function ActiveSession({ ctx, region }: { ctx: StretchContext; region: SessionRe
 
   const last = steps.length - 1;
   const step = steps[index];
-  const quick = region === 'quick';
+  // A paired session works like a quick one: no region, no rotation move, no feedback.
+  const quick = region === 'quick' || region === 'paired';
+  const paired = region === 'paired';
 
   // The timer needs an end handler and the handler needs the timer. A ref joins the two.
   const endHandler = useRef<() => void>(() => {});
@@ -82,8 +84,9 @@ function ActiveSession({ ctx, region }: { ctx: StretchContext; region: SessionRe
     try {
       await recordSession({
         date: today,
-        region: quick ? 0 : region,
+        region: typeof region === 'number' ? region : 0,
         quick,
+        paired,
         rows: plan.rows,
         durationSec: (Date.now() - session.startedAt) / 1000,
       });

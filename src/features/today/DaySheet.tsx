@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { placeSession, restDay, restoreDay, skipSession } from '../../data/weekPlan';
 import type { CheckIn, LiftSession, StretchSession, WeekPlan } from '../../data/schemas';
-import { STRETCH_REGIONS } from '../../data/seed';
+import { stretchSessionLabel } from '../stretch/plan';
 import { addDays, weekStartOf } from '../../domain/dates';
 import type { Track } from '../../domain/schedule/week';
 import type { WeekStart } from '../../config/app';
@@ -94,7 +94,7 @@ export function DaySheet(props: Props) {
             <span className={`${styles.mark} ${styles.markStretch}`} aria-hidden="true" />
             <span>
               Stretch done:{' '}
-              {s.quick ? 'Quick full body' : STRETCH_REGIONS[s.region].title},{' '}
+              {stretchSessionLabel(s)},{' '}
               {Math.max(1, Math.round(s.durationSec / 60))} min.
             </span>
           </p>

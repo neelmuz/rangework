@@ -5,12 +5,14 @@ import {
   QUICK_HOLD_SECS,
   QUICK_REGIONS,
   effectiveWarmupSecs,
+  generatePairedRoutine,
   generateQuickFullBody,
   generateRoutine,
   isLongSession,
   pickIds,
   stretchCountFor,
   totalSeconds,
+  type ExerciseLookup,
   type RoutineRow,
   type SessionMinutes,
 } from './routine';
@@ -269,5 +271,60 @@ describe('generateQuickFullBody', () => {
       exercises: SEED_LOOKUP,
     });
     expect(totalSeconds(rows, 300)).toBeLessThan(600);
+  });
+});
+
+describe('generatePairedRoutine', () => {
+  const exercises: ExerciseLookup = Object.fromEntries(
+    ['q1', 'q2', 'h1', 'h2', 'g1', 'c1', 'b1', 'dyn'].map((id) => [
+      id,
+      { name: id, kind: id === 'dyn' ? 'Dynamic' : 'Hold', secs: 30, sides: ['Both'] },
+    ]),
+  );
+  const cand = (id: string, muscles: string[], level = 0, region = 0) => ({
+    id,
+    muscles,
+    level,
+    region,
+  });
+  const candidates = [
+    cand('q1', ['quads']),
+    cand('q2', ['quads', 'glutes']),
+    cand('h1', ['hamstrings', 'calves'], 0, 1),
+    cand('h2', ['hamstrings'], 1, 1),
+    cand('g1', ['glutes'], 0, 5),
+    cand('c1', ['calves'], 0, 6),
+    cand('b1', ['biceps'], 0, 2),
+    cand('dyn', ['quads']),
+  ];
+  const base = { minutes: 10 as const, warmupSec: 300, candidates, bandOf: () => 0, exercises };
+
+  it('covers every lifted group first, so a legs day gives hip and posterior-leg stretches', () => {
+    const rows = generatePairedRoutine({
+      ...base,
+      groups: ['quads', 'hamstrings', 'glutes', 'calves'],
+    });
+    const ids = rows.map((r) => r.id);
+    expect(ids).toEqual(['h1', 'q2', 'c1']);
+    expect(ids).not.toContain('b1');
+    expect(ids).not.toContain('dyn');
+  });
+
+  it('prefers the level closest to the band when coverage ties', () => {
+    const low = generatePairedRoutine({ ...base, groups: ['hamstrings'], candidates: [cand('h1', ['hamstrings']), cand('h2', ['hamstrings'], 1)] });
+    expect(low[0].id).toBe('h1');
+    const high = generatePairedRoutine({
+      ...base,
+      groups: ['hamstrings'],
+      candidates: [cand('h1', ['hamstrings']), cand('h2', ['hamstrings'], 1)],
+      bandOf: () => 1,
+    });
+    expect(high[0].id).toBe('h2');
+  });
+
+  it('returns nothing for groups no stretch covers, and fits the session length', () => {
+    expect(generatePairedRoutine({ ...base, groups: ['abs'] })).toEqual([]);
+    const rows = generatePairedRoutine({ ...base, groups: ['quads', 'hamstrings', 'glutes', 'calves'], bandOf: () => 3 });
+    expect(totalSeconds(rows, 300)).toBeLessThanOrEqual(600);
   });
 });
