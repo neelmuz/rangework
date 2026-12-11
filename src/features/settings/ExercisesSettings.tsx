@@ -24,6 +24,7 @@ const FOCUS: { value: StrengthExercise['focus']; label: string }[] = [
   { value: 'push', label: 'Push' },
   { value: 'pull', label: 'Pull' },
   { value: 'legs', label: 'Legs' },
+  { value: 'core', label: 'Core' },
 ];
 
 function List() {

@@ -4,7 +4,7 @@ import type { FailureSet, Prescription } from '../../domain/strength/prescriptio
 
 export const BAND_NAMES = ['Light', 'Medium', 'Heavy', 'Extra heavy'] as const;
 
-export const FOCUS_LABELS = { push: 'Push', legs: 'Legs', pull: 'Pull' } as const;
+export const FOCUS_LABELS = { push: 'Push', legs: 'Legs', pull: 'Pull', core: 'Core' } as const;
 
 /** Plain words for the extra effort on a failure week. */
 export function failureText(failure: FailureSet | null): string | null {

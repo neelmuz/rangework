@@ -1,5 +1,6 @@
 import { db } from './db';
 import { MUSCLE_GROUPS, groupOf, type MuscleGroupKey } from '../domain/strength/swap';
+import { subgroupOf } from '../domain/strength/muscles';
 import {
   BANDS,
   LADDERS,
@@ -19,7 +20,7 @@ describe('seeds', () => {
     expect(seedStretches()).toHaveLength(45);
     expect(STRETCH_REGIONS).toHaveLength(7);
     expect(BANDS).toHaveLength(4);
-    expect(STRENGTH_EXERCISES).toHaveLength(125);
+    expect(STRENGTH_EXERCISES).toHaveLength(254);
     expect(Object.keys(LADDERS).sort()).toEqual([
       'dip',
       'hinge',
@@ -62,7 +63,7 @@ describe('seeds', () => {
     const all = await allStretches();
     expect(all).toHaveLength(46);
     expect(all.at(-1)?.custom).toBe(true);
-    expect(await allStrengthExercises()).toHaveLength(125);
+    expect(await allStrengthExercises()).toHaveLength(STRENGTH_EXERCISES.length);
   });
 });
 
@@ -80,11 +81,17 @@ describe('strength catalog coverage', () => {
     expect(orphans).toEqual([]);
   });
 
+  it('has 250 to 300 exercises, including face pulls and preacher curls', () => {
+    expect(STRENGTH_EXERCISES.length).toBeGreaterThanOrEqual(250);
+    expect(STRENGTH_EXERCISES.length).toBeLessThanOrEqual(300);
+    expect(ids()).toEqual(expect.arrayContaining(['face_pull', 'preacher_curl']));
+  });
+
   it('gives every muscle group enough exercises at the gym and at home', () => {
     const gym = (k: MuscleGroupKey) => inGroup(k).filter((e) => e.location !== 'home');
     const home = (k: MuscleGroupKey) => inGroup(k).filter((e) => e.location !== 'gym');
     for (const k of keys) {
-      expect(gym(k).length, `${k} at the gym`).toBeGreaterThanOrEqual(5);
+      expect(gym(k).length, `${k} at the gym`).toBeGreaterThanOrEqual(8);
       expect(home(k).length, `${k} at home`).toBeGreaterThanOrEqual(4);
     }
     // Triceps was the group with no swap alternatives.
@@ -109,7 +116,7 @@ describe('strength catalog coverage', () => {
       expect(e.equipment.length, e.id).toBeGreaterThan(0);
       for (const q of e.equipment) expect(equipment.has(q), `${e.id}: ${q}`).toBe(true);
       expect(['load', 'band_level', 'reps', 'ladder']).toContain(e.scheme);
-      expect(['push', 'pull', 'legs']).toContain(e.focus);
+      expect(e.focus, e.id).toBe(subgroupOf(groupOf({ muscles: e.primaryMuscles })!));
       expect(['gym', 'home', 'both']).toContain(e.location);
     }
   });

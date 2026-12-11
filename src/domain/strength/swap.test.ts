@@ -11,15 +11,24 @@ import seed from '../../../seed/strength-exercises.json';
 const item = (id: string, ...muscles: string[]) => ({ id, muscles });
 
 describe('muscle groups', () => {
-  it('has the seven plain groups', () => {
+  it('has the sixteen groups in four subgroups', () => {
     expect(MUSCLE_GROUPS.map((g) => g.label)).toEqual([
       'Chest',
       'Shoulders',
       'Triceps',
-      'Biceps',
+      'Traps',
       'Back',
-      'Legs',
-      'Core',
+      'Rear delts',
+      'Biceps',
+      'Forearms',
+      'Quads',
+      'Hamstrings',
+      'Glutes',
+      'Inner thighs',
+      'Calves',
+      'Abs',
+      'Obliques',
+      'Lower back',
     ]);
   });
 
@@ -75,7 +84,7 @@ describe('similarTo', () => {
 });
 
 describe('groupsWithFit and inGroup', () => {
-  const pool = [item('a', 'chest'), item('b', 'triceps'), item('c', 'rear_delts')];
+  const pool = [item('a', 'chest'), item('b', 'triceps'), item('c', 'side_delts')];
   it('lists only groups with an exercise, in the fixed order', () => {
     expect(groupsWithFit(pool).map((g) => g.label)).toEqual([
       'Chest',

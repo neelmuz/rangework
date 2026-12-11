@@ -1,27 +1,6 @@
-/** The plain muscle groups shown when you want to work a different muscle. */
-export const MUSCLE_GROUPS = [
-  { key: 'chest', label: 'Chest', muscles: ['chest'] },
-  {
-    key: 'shoulders',
-    label: 'Shoulders',
-    muscles: ['front_delts', 'side_delts', 'rear_delts', 'upper_traps'],
-  },
-  { key: 'triceps', label: 'Triceps', muscles: ['triceps'] },
-  {
-    key: 'biceps',
-    label: 'Biceps',
-    muscles: ['biceps', 'brachialis', 'forearm_flexors', 'forearm_extensors'],
-  },
-  { key: 'back', label: 'Back', muscles: ['lats', 'upper_back', 'back_extensors'] },
-  {
-    key: 'legs',
-    label: 'Legs',
-    muscles: ['quads', 'glutes', 'adductors', 'hamstrings', 'calves', 'glute_med'],
-  },
-  { key: 'core', label: 'Core', muscles: ['abs'] },
-] as const;
+import { MUSCLE_GROUPS, groupOfMuscle, type MuscleGroupKey } from './muscles';
 
-export type MuscleGroupKey = (typeof MUSCLE_GROUPS)[number]['key'];
+export { MUSCLE_GROUPS, groupLabel, type MuscleGroupKey } from './muscles';
 
 /** The part of an exercise a swap cares about: its main muscle. */
 export interface SwapItem {
@@ -32,12 +11,8 @@ export interface SwapItem {
 
 /** The group of the main muscle, or undefined for a muscle with no group. */
 export function groupOf(item: Pick<SwapItem, 'muscles'>): MuscleGroupKey | undefined {
-  const main = item.muscles[0];
-  return MUSCLE_GROUPS.find((g) => (g.muscles as readonly string[]).includes(main))?.key;
+  return groupOfMuscle(item.muscles[0]);
 }
-
-export const groupLabel = (key: MuscleGroupKey): string =>
-  MUSCLE_GROUPS.find((g) => g.key === key)!.label;
 
 export const SIMILAR_LIMIT = 3;
 export const GROUP_LIMIT = 4;

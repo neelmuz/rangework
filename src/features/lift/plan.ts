@@ -10,6 +10,7 @@ import {
 } from '../../data/liftContext';
 import type { PickExercise, Focus } from '../../domain/strength/picker';
 import { pickExercises } from '../../domain/strength/picker';
+import { SUBGROUPS } from '../../domain/strength/muscles';
 import {
   prescribe,
   withWarmups,
@@ -77,7 +78,7 @@ export function swapPool(
   exclude: ReadonlySet<string>,
 ): PickExercise[] {
   const favorites = new Set(data.settings.favoriteExercises);
-  const all = (['push', 'pull', 'legs'] as const).flatMap((f) =>
+  const all = SUBGROUPS.flatMap((f) =>
     candidateExercises(data, f, location, exclude),
   );
   // An exercise belongs to one focus, but a custom one might repeat. Keep the first.

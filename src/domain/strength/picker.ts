@@ -1,6 +1,7 @@
 import type { StrengthExerciseInfo } from './types';
+import type { Subgroup } from './muscles';
 
-export type Focus = 'push' | 'pull' | 'legs';
+export type Focus = Subgroup;
 
 /** An exercise the picker can choose. A seed or custom exercise fits. */
 export interface PickExercise extends StrengthExerciseInfo {

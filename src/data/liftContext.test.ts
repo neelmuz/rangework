@@ -17,6 +17,7 @@ import {
   suggestedFocus,
 } from './liftContext';
 import { setMeta } from './repos';
+import { STRENGTH_EXERCISES } from './seed';
 
 beforeEach(async () => {
   await Promise.all(db.tables.map((t) => t.clear()));
@@ -51,8 +52,8 @@ async function logSession(
 }
 
 describe('catalog and details', () => {
-  it('has the 125 seed exercises, then custom ones', async () => {
-    expect(catalogOf([])).toHaveLength(125);
+  it('has the seed exercises, then custom ones', async () => {
+    expect(catalogOf([])).toHaveLength(STRENGTH_EXERCISES.length);
     const custom = {
       id: 'custom_x',
       name: 'Cable fly',
@@ -68,7 +69,7 @@ describe('catalog and details', () => {
       homeAlternatives: [],
       custom: true as const,
     };
-    expect(catalogOf([custom])).toHaveLength(126);
+    expect(catalogOf([custom])).toHaveLength(STRENGTH_EXERCISES.length + 1);
     expect(catalogOf([custom]).at(-1)).toMatchObject({ id: 'custom_x', focus: 'push' });
     expect(detailsOf([custom]).custom_x.name).toBe('Cable fly');
     expect(detailsOf([]).chest_press.name).toBeTruthy();

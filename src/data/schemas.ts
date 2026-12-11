@@ -193,7 +193,7 @@ export const stretchFeedbackSchema = z.object({
 export const strengthExerciseSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  focus: z.enum(['push', 'pull', 'legs']),
+  focus: z.enum(['push', 'pull', 'legs', 'core']),
   primaryMuscles: z.array(z.string()),
   equipment: z.array(z.string()),
   kind: z.enum(['compound', 'isolation']),
@@ -256,7 +256,7 @@ export const liftSessionSchema = z.object({
   id: z.string().min(1),
   date: isoDate,
   location: z.enum(['gym', 'home']),
-  focus: z.enum(['push', 'pull', 'legs']),
+  focus: z.enum(['push', 'pull', 'legs', 'core']),
   startedAt: isoDateTime,
   endedAt: isoDateTime.optional(),
   status: z.enum(['active', 'done']),

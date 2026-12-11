@@ -264,18 +264,19 @@ describe('changing the list', () => {
     const groups = within(within(dialog).getByRole('list', { name: 'Muscles' }))
       .getAllByRole('button')
       .map((b) => b.textContent);
-    expect(groups).toEqual(expect.arrayContaining(['Chest', 'Shoulders', 'Legs']));
+    expect(groups).toEqual(expect.arrayContaining(['Chest', 'Shoulders', 'Quads']));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Shoulders' }));
     const shown = within(
       within(dialog).getByRole('list', { name: 'Exercises' }),
     ).getAllByRole('button');
     expect(shown.length).toBeLessThanOrEqual(4);
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Lateral raises/ }));
+    const picked = shown[0].querySelector('span')!.textContent!;
+    fireEvent.click(shown[0]);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(names()).toEqual([
       'Chest press',
       'Overhead shoulder press',
-      'Lateral raises',
+      picked,
       'Overhead triceps extension',
     ]);
   });
@@ -288,7 +289,7 @@ describe('changing the list', () => {
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Work a different muscle' }),
     );
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Legs' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Quads' }));
     const count = () =>
       within(within(dialog).getByRole('list', { name: 'Exercises' })).getAllByRole(
         'button',

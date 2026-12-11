@@ -142,6 +142,7 @@ function Form({ existing }: { existing?: StrengthExercise }) {
               { value: 'push', label: 'Push' },
               { value: 'pull', label: 'Pull' },
               { value: 'legs', label: 'Legs' },
+              { value: 'core', label: 'Core' },
             ]}
           />
         </Field>

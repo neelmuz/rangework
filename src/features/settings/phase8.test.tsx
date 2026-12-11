@@ -143,21 +143,21 @@ describe('Exercises settings', () => {
     expect(await db.strengthExercises.count()).toBe(0);
 
     fireEvent.change(screen.getByLabelText('Name'), {
-      target: { value: 'Landmine press' },
+      target: { value: 'Paused floor press' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Chest' }));
     fireEvent.click(screen.getByRole('button', { name: 'Barbell' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save exercise' }));
     expect(
-      await screen.findByRole('button', { name: 'Favorite Landmine press' }),
+      await screen.findByRole('button', { name: 'Favorite Paused floor press' }),
     ).toBeInTheDocument();
     const [row] = await db.strengthExercises.toArray();
-    expect(row.name).toBe('Landmine press');
+    expect(row.name).toBe('Paused floor press');
     expect(row.custom).toBe(true);
-    expect(row.id.startsWith('custom-landmine-press')).toBe(true);
+    expect(row.id.startsWith('custom-paused-floor-press')).toBe(true);
     expect(row.scheme).toBe('load');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Favorite Landmine press' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Favorite Paused floor press' }));
     await waitFor(async () =>
       expect((await getSettings()).favoriteExercises).toContain(row.id),
     );

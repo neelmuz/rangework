@@ -85,9 +85,9 @@ describe('gym sessions', () => {
     for (const focus of ['push', 'legs', 'pull'] as const) {
       expect(pick({ focus, count: 4 }).every((e) => e.location !== 'home')).toBe(true);
     }
-    // A pull-day isolation with location "both" can be offered at the gym.
+    // A core isolation with location "both" can be offered at the gym.
     const pool = pickExercises({
-      focus: 'pull',
+      focus: 'core',
       location: 'gym',
       count: 20,
       catalog: CATALOG,
@@ -302,14 +302,15 @@ describe('home sessions (TRAINING_RULES 6.4)', () => {
   });
 
   it('picks another slot when one cannot be filled', () => {
-    // With bodyweight only the pull slots mostly fail. The rest of the focus fills the session.
-    const list = home([], { focus: 'pull', count: 3 });
+    // With bodyweight only the Pallof press slot fails (it needs bands). The rest fills the session.
+    const list = home([], { focus: 'core', count: 3 });
     expect(list.length).toBeGreaterThan(0);
-    expect(list.every((e) => e.focus === 'pull')).toBe(true);
+    expect(list.every((e) => e.focus === 'core')).toBe(true);
+    expect(ids(list)).not.toContain('band_pallof_press');
   });
 
   it('offers a gym exercise that is also done at home (location "both") as itself', () => {
-    const list = home([], { focus: 'pull', count: 20 });
+    const list = home([], { focus: 'core', count: 20 });
     expect(ids(list)).toContain('reverse_crunch');
   });
 
